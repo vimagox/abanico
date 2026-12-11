@@ -69,6 +69,8 @@ Look at the PNGs after a change to the app's look: they are the quickest way to 
 - `site/` is the page template, `site.css`, the landing page (`index.html`) and the fonts (OFL, with their licences). The logos come from
   `brand/`: copy the brand's files, never redraw them.
 - `./gradlew :abanico-site:site` writes the site to `abanico-site/build/site`, with the samples' catalog in `catalog/`. Every link is
-  relative. To publish it, copy that folder to `abanico/` in the vimagox.co repository and push it: Vercel deploys that repository.
+  relative. CI publishes it: after every Java version passes on main, the `publish` job copies the Java 21 job's site to `abanico/`
+  in the vimagox.co repository and pushes (with the deploy key `VIMAGOX_CO_DEPLOY_KEY`), and Vercel deploys that repository. Never edit
+  `abanico/` there by hand: the next publish replaces it.
 - The brand: the four fan colours appear together, in order, as solid steps (never a blend), and never mean success or error. Sora for
   headings, Inter for text, JetBrains Mono for code.

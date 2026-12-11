@@ -78,3 +78,36 @@ jobs:
         with:
           name: test-reports-java-${{ matrix.java }}
           path: '**/build/reports/tests'
+
+  # Publishes the site built by the Java 21 job to vimagox.co/abanico: the site's files go into abanico/ in the
+  # vimagox/vimagox.co repository, and Vercel deploys that repository's main. Only for pushes to this
+  # repository's main, after every Java version passed; the key (VIMAGOX_CO_DEPLOY_KEY) can write only to vimagox.co.
+  publish:
+    name: Publish vimagox.co/abanico
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'vimagox/abanico'
+    runs-on: ubuntu-latest
+    concurrency:
+      group: publish-site
+      cancel-in-progress: false
+    steps:
+      - uses: actions/download-artifact@v5
+        with:
+          name: site
+          path: site
+      - uses: actions/checkout@v5
+        with:
+          repository: vimagox/vimagox.co
+          ssh-key: ${{ secrets.VIMAGOX_CO_DEPLOY_KEY }}
+          path: vimagox.co
+      - name: Copy, commit and push (only when the site changed)
+        working-directory: vimagox.co
+        run: |
+          rsync -a --delete ../site/ abanico/
+          git add -A abanico
+          if git diff --cached --quiet; then echo "The site has not changed."; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -q -m "Abanico's site, from vimagox/abanico@${GITHUB_SHA::7}" -m "${{ github.server_url }}/${{ github.repository }}/commit/${GITHUB_SHA}"
+          for i in 1 2 3; do git push origin HEAD:main && exit 0; git pull --rebase origin main; done
+          exit 1
