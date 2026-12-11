@@ -1,0 +1,235 @@
+package co.vimagox.abanico.app;
+
+import co.vimagox.abanico.Catalog;
+import co.vimagox.abanico.ComponentSpec;
+import javafx.beans.property.BooleanProperty;
+import javafx.beans.property.SimpleBooleanProperty;
+import javafx.geometry.Orientation;
+import javafx.geometry.Rectangle2D;
+import javafx.scene.Node;
+import javafx.scene.control.Button;
+import javafx.scene.control.SplitPane;
+import javafx.scene.input.KeyCode;
+import javafx.scene.input.KeyCodeCombination;
+import javafx.scene.input.KeyCombination;
+import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.StackPane;
+import javafx.stage.Screen;
+import javafx.stage.Stage;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * An Abanico window's content: the sidebar, the page (home, or the component open), and the Console under them. It remembers the component
+ * open, the recent ones, the layout, the toggles, the sidebar's width and the window's place between runs.
+ *
+ * <p>Its own style sheet ({@code abanico.css}) and any given by {@link Abanico#appStylesheet} apply to it; the components' style sheets apply to
+ * the variants' stages only.
+ */
+public final class AbanicoWindow extends BorderPane {
+    static final double SIDEBAR_WIDTH = 280;
+
+    private final Abanico.Settings settings;
+    private final State state;
+    private final Sources sources;
+    private final Sidebar sidebar;
+    private final StackPane content = new StackPane();
+    private final SplitPane split;
+    private final SplitPane withConsole;
+    private final BooleanProperty fanLayout = new SimpleBooleanProperty();
+    private final BooleanProperty showSource = new SimpleBooleanProperty();
+    private final BooleanProperty consoleShown = new SimpleBooleanProperty();
+    private final BooleanProperty dark = new SimpleBooleanProperty();
+    private Node console;
+    private String open;
+    private Stage stage;
+
+    AbanicoWindow(Abanico.Settings settings) {
+        this.settings = settings;
+        this.state = new State(settings.stateKey);
+        this.sources = new Sources(settings.sourceRoots);
+        // The text face goes on the app's own parts (sidebar, home, console, headings), never on this root: the variants would inherit it.
+        getStyleClass().add("abanico");
+        getStylesheets().add(AbanicoWindow.class.getResource("abanico.css").toExternalForm());
+        getStylesheets().addAll(settings.chromeStylesheets);
+
+        fanLayout.set(state.getBoolean("fan", false));
+        showSource.set(state.getBoolean("source", false));
+        dark.set(state.getBoolean("dark", false));
+        fanLayout.addListener((o, was, now) -> state.putBoolean("fan", now));
+        showSource.addListener((o, was, now) -> state.putBoolean("source", now));
+        dark.addListener((o, was, now) -> {
+            state.putBoolean("dark", now);
+            applyTheme();
+        });
+        applyTheme();
+
+        Button consoleButton = new Button("Console");
+        consoleButton.getStyleClass().add("abanico-link");
+        consoleButton.setOnAction(e -> consoleShown.set(!consoleShown.get()));
+        consoleButton.setVisible(settings.console);
+        consoleButton.setManaged(settings.console);
+        Button theme = new Button();
+        theme.getStyleClass().add("abanico-link");
+        theme.textProperty().bind(javafx.beans.binding.Bindings.when(dark).then("Light").otherwise("Dark"));
+        theme.setOnAction(e -> dark.set(!dark.get()));
+
+        sidebar = new Sidebar(settings.catalog, this::open, this::home, consoleButton, theme);
+        content.getStyleClass().add("abanico-content");
+        split = new SplitPane(sidebar, content);
+        split.getStyleClass().add("abanico-split");
+        SplitPane.setResizableWithParent(sidebar, false);
+        withConsole = new SplitPane(split);
+        withConsole.setOrientation(Orientation.VERTICAL);
+        withConsole.getStyleClass().add("abanico-split");
+        setCenter(withConsole);
+
+        consoleShown.addListener((o, was, now) -> {
+            state.putBoolean("console", now);
+            showConsole(now);
+        });
+        consoleShown.set(settings.console && state.getBoolean("console", false));
+
+        sceneProperty().addListener((o, was, scene) -> {
+            if (scene == null) return;
+            scene.getAccelerators().put(new KeyCodeCombination(KeyCode.F, KeyCombination.SHORTCUT_DOWN), () -> {
+                sidebar.search().requestFocus();
+                sidebar.search().selectAll();
+            });
+            javafx.application.Platform.runLater(() -> split.setDividerPositions(sidebarFraction()));
+        });
+
+        String last = state.get("open", null);
+        if (last != null && settings.catalog.find(last) != null) open(last); else home();
+    }
+
+    private void applyTheme() {
+        getStyleClass().remove("dark");
+        if (dark.get()) getStyleClass().add("dark");
+    }
+
+    private double sidebarFraction() {
+        double width = getWidth() > 0 ? getWidth() : 1200;
+        return Math.min(0.5, state.getDouble("sidebar", SIDEBAR_WIDTH) / width);
+    }
+
+    private void showConsole(boolean show) {
+        if (show) {
+            if (console == null) {
+                console = new Console(() -> consoleShown.set(false));
+                console.setStyle(Fonts.style(Fonts.TEXT));
+            }
+            if (!withConsole.getItems().contains(console)) {
+                withConsole.getItems().add(console);
+                withConsole.setDividerPositions(state.getDouble("consoleDivider", 0.72));
+            }
+        } else if (console != null) {
+            if (withConsole.getDividers().size() > 0) state.putDouble("consoleDivider", withConsole.getDividers().get(0).getPosition());
+            withConsole.getItems().remove(console);
+        }
+    }
+
+    /** The catalog shown. */
+    public Catalog catalog() {
+        return settings.catalog;
+    }
+
+    /** The id of the component open, or {@code null} on the home page. */
+    public String current() {
+        return open;
+    }
+
+    /** Opens the component whose id is [id]; an unknown id opens the home page. */
+    public void open(String id) {
+        ComponentSpec c = settings.catalog.find(id);
+        if (c == null || c.variants().isEmpty()) {
+            home();
+            return;
+        }
+        open = id;
+        state.put("open", id);
+        state.opened(id);
+        content.getChildren().setAll(new ComponentView(c, settings.stylesheets, sources, fanLayout, showSource));
+        sidebar.select(id);
+    }
+
+    /** Opens the home page. */
+    public void home() {
+        open = null;
+        state.put("open", null);
+        content.getChildren().setAll(new HomeView(settings.title, settings.catalog, state.recents(), this::open));
+        sidebar.select(null);
+    }
+
+    /** The variant cards of the component open (none on the home page). */
+    List<VariantCard> cards() {
+        if (content.getChildren().isEmpty() || !(content.getChildren().get(0) instanceof ComponentView)) return new ArrayList<>();
+        return ((ComponentView) content.getChildren().get(0)).cards();
+    }
+
+    Sidebar sidebar() {
+        return sidebar;
+    }
+
+    /** Whether the variants stand side by side (a fan) rather than one under the other (a list). */
+    public BooleanProperty fanLayoutProperty() {
+        return fanLayout;
+    }
+
+    /** Whether each variant shows its source under it. */
+    public BooleanProperty sourceShownProperty() {
+        return showSource;
+    }
+
+    /** Whether the Console panel shows. */
+    public BooleanProperty consoleShownProperty() {
+        return consoleShown;
+    }
+
+    /** Whether the app is dark (the variants keep their own look). */
+    public BooleanProperty darkProperty() {
+        return dark;
+    }
+
+    State state() {
+        return state;
+    }
+
+    /** Puts [stage] where it was last time, if that is still on a screen, and has it saved when it closes. */
+    void restoreBounds(Stage stage) {
+        this.stage = stage;
+        double x = state.getDouble("x", Double.NaN), y = state.getDouble("y", Double.NaN);
+        double w = state.getDouble("w", 1200), h = state.getDouble("h", 800);
+        stage.setWidth(w);
+        stage.setHeight(h);
+        if (!Double.isNaN(x) && !Double.isNaN(y) && !Screen.getScreensForRectangle(new Rectangle2D(x, y, Math.min(w, 200), Math.min(h, 200))).isEmpty()) {
+            stage.setX(x);
+            stage.setY(y);
+        } else {
+            stage.centerOnScreen();
+        }
+        stage.setMaximized(state.getBoolean("maximized", false));
+        stage.setOnHiding(e -> save());
+    }
+
+    /** Saves what the window remembers. Called as it closes. */
+    public void save() {
+        if (stage != null) {
+            state.putBoolean("maximized", stage.isMaximized());
+            if (!stage.isMaximized() && !stage.isIconified()) {
+                state.putDouble("x", stage.getX());
+                state.putDouble("y", stage.getY());
+                state.putDouble("w", stage.getWidth());
+                state.putDouble("h", stage.getHeight());
+            }
+        }
+        if (!split.getDividers().isEmpty() && getWidth() > 0) {
+            state.putDouble("sidebar", split.getDividers().get(0).getPosition() * getWidth());
+        }
+        if (consoleShown.get() && withConsole.getDividers().size() > 0) {
+            state.putDouble("consoleDivider", withConsole.getDividers().get(0).getPosition());
+        }
+        state.flush();
+    }
+}

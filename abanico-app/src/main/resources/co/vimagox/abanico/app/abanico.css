@@ -1,0 +1,390 @@
+/*
+ * Abanico's own look. Every rule here names an abanico-* class, so none reaches a variant: the variants' stages (.abanico-stage, which is also
+ * a .root) take the components' style sheets only.
+ *
+ * To restyle the app, give Abanico.create().appStylesheet(...) a sheet that sets these looked-up colours on .abanico (and .abanico.dark).
+ */
+.abanico {
+    -abanico-sun: #FFC93C;
+    -abanico-orange: #FF8A3D;
+    -abanico-pink: #F2465B;
+    -abanico-plum: #9B2C8F;
+    -abanico-brand-ink: #1E1530;
+
+    -abanico-ground: #F8F4F4;
+    -abanico-surface: #FFFFFF;
+    -abanico-ink: #1E1530;
+    -abanico-ink-muted: #5A5068;
+    -abanico-border: #E6DFE6;
+    -abanico-link: #9B2C8F;
+    -abanico-hover: #F1EAF0;
+    -abanico-selected: #EBDDEA;
+    -abanico-stage: #FFFFFF;
+
+    -fx-background-color: -abanico-ground;
+}
+
+.abanico.dark {
+    -abanico-ground: #1E1530;
+    -abanico-surface: #2A2140;
+    -abanico-ink: #F8F4F4;
+    -abanico-ink-muted: #B9AFC6;
+    -abanico-border: #3E3356;
+    -abanico-link: #FF8A3D;
+    -abanico-hover: #342950;
+    -abanico-selected: #43345F;
+}
+
+/* ---------------------------------------------------------------- layout */
+
+.abanico-split {
+    -fx-background-color: -abanico-ground;
+    -fx-padding: 0;
+    -fx-box-border: transparent;
+}
+
+.abanico-split > .split-pane-divider {
+    -fx-background-color: -abanico-border;
+    -fx-padding: 0 0.5 0 0.5;
+}
+
+.abanico-content {
+    -fx-background-color: -abanico-ground;
+}
+
+/* ---------------------------------------------------------------- sidebar */
+
+.abanico-sidebar {
+    -fx-background-color: -abanico-surface;
+    -fx-min-width: 180;
+}
+
+.abanico-sidebar-header {
+    -fx-padding: 16 16 8 12;
+}
+
+.abanico-home-button {
+    -fx-background-color: transparent;
+    -fx-padding: 4;
+    -fx-cursor: hand;
+    -fx-background-radius: 6;
+}
+
+.abanico-home-button:hover {
+    -fx-background-color: -abanico-hover;
+}
+
+.abanico-logo-letters {
+    -fx-fill: -abanico-ink;
+}
+
+.abanico-search {
+    -fx-background-color: -abanico-ground;
+    -fx-background-radius: 6;
+    -fx-border-color: -abanico-border;
+    -fx-border-radius: 6;
+    -fx-text-fill: -abanico-ink;
+    -fx-prompt-text-fill: -abanico-ink-muted;
+    -fx-highlight-fill: -abanico-selected;
+    -fx-highlight-text-fill: -abanico-ink;
+    -fx-padding: 7 10 7 10;
+}
+
+.abanico-search:focused {
+    -fx-border-color: -abanico-plum;
+}
+
+.abanico-sidebar .abanico-search {
+    -fx-max-width: infinity;
+}
+
+.abanico-tree {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-padding: 4 8 4 8;
+}
+
+.abanico-tree .tree-cell {
+    -fx-background-color: transparent;
+    -fx-background-radius: 6;
+    -fx-text-fill: -abanico-ink;
+    -fx-padding: 5 8 5 4;
+}
+
+.abanico-tree .tree-cell .label {
+    -fx-text-fill: -abanico-ink;
+}
+
+.abanico-tree .tree-cell:hover {
+    -fx-background-color: -abanico-hover;
+}
+
+.abanico-tree .tree-cell:selected {
+    -fx-background-color: -abanico-selected;
+}
+
+.abanico-tree .tree-cell.abanico-tree-group .label {
+    -fx-font-weight: bold;
+}
+
+.abanico-tree .tree-cell .abanico-tree-count {
+    -fx-text-fill: -abanico-ink-muted;
+    -fx-font-size: 0.85em;
+}
+
+.abanico-tree .tree-disclosure-node > .arrow {
+    -fx-background-color: -abanico-ink-muted;
+}
+
+.abanico-tree .scroll-bar {
+    -fx-background-color: transparent;
+}
+
+.abanico-tree .scroll-bar .thumb {
+    -fx-background-color: -abanico-border;
+    -fx-background-radius: 999;
+}
+
+.abanico-tree .scroll-bar .increment-button,
+.abanico-tree .scroll-bar .decrement-button {
+    -fx-padding: 0;
+    -fx-shape: "";
+}
+
+.abanico-tree .scroll-bar .increment-arrow,
+.abanico-tree .scroll-bar .decrement-arrow {
+    -fx-padding: 0;
+    -fx-shape: "";
+}
+
+.abanico-tree .corner {
+    -fx-background-color: transparent;
+}
+
+.abanico-sidebar-foot {
+    -fx-padding: 8 12 12 16;
+    -fx-border-color: -abanico-border transparent transparent transparent;
+}
+
+/* ---------------------------------------------------------------- shared */
+
+.abanico-link {
+    -fx-background-color: transparent;
+    -fx-text-fill: -abanico-link;
+    -fx-padding: 3 6 3 6;
+    -fx-background-radius: 6;
+    -fx-cursor: hand;
+}
+
+.abanico-link:hover,
+.abanico-link:focused {
+    -fx-background-color: -abanico-hover;
+}
+
+.abanico-muted,
+.abanico-count {
+    -fx-text-fill: -abanico-ink-muted;
+}
+
+.abanico-count {
+    -fx-font-size: 0.95em;
+}
+
+/* ---------------------------------------------------------------- pages */
+
+.abanico-page-scroll {
+    -fx-background-color: -abanico-ground;
+    -fx-background: -abanico-ground;
+    -fx-padding: 0;
+}
+
+.abanico-page-scroll > .viewport {
+    -fx-background-color: -abanico-ground;
+}
+
+.abanico-page {
+    -fx-padding: 28 32 40 32;
+    -fx-border-color: linear-gradient(to right, -abanico-sun 0%, -abanico-sun 25%, -abanico-orange 25%, -abanico-orange 50%, -abanico-pink 50%, -abanico-pink 75%, -abanico-plum 75%, -abanico-plum 100%) transparent transparent transparent;
+    -fx-border-width: 4 0 0 0;
+}
+
+.abanico-crumbs {
+    -fx-text-fill: -abanico-ink-muted;
+}
+
+.abanico-h1 {
+    -fx-font-size: 28px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -abanico-ink;
+}
+
+.abanico-h3 {
+    -fx-font-size: 17px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -abanico-ink;
+}
+
+.abanico-lead {
+    -fx-font-size: 15px;
+    -fx-text-fill: -abanico-ink-muted;
+}
+
+.abanico-empty {
+    -fx-text-fill: -abanico-ink;
+    -fx-background-color: -abanico-surface;
+    -fx-background-radius: 12;
+    -fx-border-color: -abanico-border;
+    -fx-border-radius: 12;
+    -fx-padding: 16;
+}
+
+.abanico-section-card {
+    -fx-background-color: -abanico-surface;
+    -fx-background-radius: 12;
+    -fx-border-color: -abanico-border;
+    -fx-border-radius: 12;
+    -fx-padding: 16;
+}
+
+.abanico-component-link {
+    -fx-text-fill: -abanico-link;
+    -fx-border-color: transparent;
+    -fx-padding: 1 0 1 0;
+    -fx-underline: false;
+}
+
+.abanico-component-link:hover {
+    -fx-underline: true;
+}
+
+.abanico-component-link:visited {
+    -fx-text-fill: -abanico-link;
+}
+
+/* ---------------------------------------------------------------- toolbar */
+
+.abanico-toolbar {
+    -fx-padding: 0 0 4 0;
+}
+
+.abanico-segments {
+    -fx-background-color: -abanico-surface;
+    -fx-background-radius: 999;
+    -fx-border-color: -abanico-border;
+    -fx-border-radius: 999;
+    -fx-padding: 2;
+}
+
+.abanico-segment {
+    -fx-background-color: transparent;
+    -fx-background-radius: 999;
+    -fx-text-fill: -abanico-ink;
+    -fx-padding: 4 14 4 14;
+    -fx-cursor: hand;
+}
+
+.abanico-segment:selected {
+    -fx-background-color: -abanico-plum;
+    -fx-text-fill: #F8F4F4;
+}
+
+.abanico-toggle {
+    -fx-background-color: -abanico-surface;
+    -fx-background-radius: 999;
+    -fx-border-color: -abanico-border;
+    -fx-border-radius: 999;
+    -fx-text-fill: -abanico-ink;
+    -fx-padding: 5 14 5 14;
+    -fx-cursor: hand;
+}
+
+.abanico-toggle:selected {
+    -fx-background-color: -abanico-plum;
+    -fx-border-color: -abanico-plum;
+    -fx-text-fill: #F8F4F4;
+}
+
+.abanico-segment:focused,
+.abanico-toggle:focused {
+    -fx-effect: dropshadow(gaussian, -abanico-pink, 4, 0.4, 0, 0);
+}
+
+/* ---------------------------------------------------------------- cards */
+
+.abanico-card {
+    -fx-background-color: -abanico-surface;
+    -fx-background-radius: 12;
+    -fx-border-color: -abanico-border;
+    -fx-border-radius: 12;
+    -fx-padding: 14 16 16 16;
+}
+
+.abanico-card-title {
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -abanico-ink;
+}
+
+.abanico-card-index {
+    -fx-text-fill: -abanico-ink-muted;
+    -fx-font-size: 0.9em;
+}
+
+.abanico-card-description {
+    -fx-text-fill: -abanico-ink-muted;
+}
+
+.abanico-stage {
+    -fx-background-color: -abanico-stage;
+    -fx-background-radius: 6;
+    -fx-border-color: -abanico-border;
+    -fx-border-radius: 6;
+    -fx-border-style: dashed;
+    -fx-padding: 12;
+}
+
+.abanico-source,
+.abanico-console-text {
+    -fx-font-size: 12.5px;
+    -fx-background-color: -abanico-border, -abanico-surface;
+    -fx-background-insets: 0, 1;
+    -fx-background-radius: 6;
+    -fx-text-fill: -abanico-ink;
+    -fx-highlight-fill: -abanico-selected;
+    -fx-highlight-text-fill: -abanico-ink;
+}
+
+.abanico-source .content,
+.abanico-console-text .content {
+    -fx-background-color: -abanico-surface;
+}
+
+.abanico-failure {
+    -fx-background-color: #FDEEF0;
+    -fx-background-radius: 6;
+    -fx-border-color: -abanico-pink;
+    -fx-border-radius: 6;
+    -fx-padding: 10;
+}
+
+.abanico-failure-title {
+    -fx-text-fill: #1E1530;
+    -fx-font-weight: bold;
+}
+
+/* ---------------------------------------------------------------- console */
+
+.abanico-console {
+    -fx-background-color: -abanico-surface;
+    -fx-padding: 0 8 8 8;
+}
+
+.abanico-console-bar {
+    -fx-padding: 6 4 6 8;
+    -fx-alignment: center-left;
+}
+
+.abanico-console-title {
+    -fx-font-weight: bold;
+    -fx-text-fill: -abanico-ink;
+}

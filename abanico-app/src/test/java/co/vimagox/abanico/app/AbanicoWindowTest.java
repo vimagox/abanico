@@ -1,0 +1,178 @@
+package co.vimagox.abanico.app;
+
+import co.vimagox.abanico.Catalog;
+import co.vimagox.abanico.ComponentSpec;
+import co.vimagox.abanico.VariantSet;
+import javafx.scene.Node;
+import javafx.scene.Scene;
+import javafx.scene.control.Button;
+import javafx.scene.control.Label;
+import javafx.scene.control.TreeItem;
+import javafx.scene.layout.Background;
+import javafx.scene.layout.Region;
+import javafx.scene.paint.Color;
+import javafx.scene.paint.Paint;
+import org.junit.After;
+import org.junit.Before;
+import org.junit.Test;
+
+import java.util.List;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertTrue;
+
+public class AbanicoWindowTest extends FxTest {
+    static final String KEY = "abanico-window-test";
+
+    public static final class Set implements VariantSet {
+        @Override
+        public void describe(Catalog catalog) {
+            ComponentSpec b = catalog.component("Controls", "Buttons", "Button").description("A button.");
+            b.variant("Default", () -> new Button("Save"));
+            b.variant("Disabled", () -> {
+                Button x = new Button("Save");
+                x.setDisable(true);
+                return x;
+            }).description("Cannot run now.");
+            catalog.component("Controls", "Text", "Label").variant("Plain", () -> new Label("Hello"));
+            catalog.component("Charts", "Gauge").variant("Broken", () -> {
+                throw new IllegalStateException("no gauge today");
+            });
+        }
+    }
+
+    private AbanicoWindow window;
+
+    private AbanicoWindow show() throws Exception {
+        return fx(() -> {
+            AbanicoWindow w = Abanico.create().title("Test").stateKey(KEY).console(false)
+                    .catalog(Catalog::new).add(new Set())
+                    .stylesheet("/co/vimagox/abanico/app/red-buttons.css")
+                    .window();
+            stage.setScene(new Scene(w, 1100, 700));
+            stage.show();
+            return w;
+        });
+    }
+
+    @Before
+    public void fresh() {
+        new State(KEY).clear();
+    }
+
+    @After
+    public void forget() throws Exception {
+        fx(() -> stage.hide());
+        new State(KEY).clear();
+    }
+
+    @Test
+    public void opensOnTheHomePage_withTheTreeOfEveryComponent() throws Exception {
+        window = show();
+        assertNull(window.current());
+        TreeItem<Object> root = window.sidebar().tree().getRoot();
+        // Charts, Controls
+        assertEquals(2, root.getChildren().size());
+        assertEquals("Charts", root.getChildren().get(0).getValue());
+        assertEquals("Controls", root.getChildren().get(1).getValue());
+    }
+
+    @Test
+    public void openingAComponent_showsACardPerVariant_andSelectsItInTheTree() throws Exception {
+        window = show();
+        fx(() -> window.open("Controls/Buttons/Button"));
+        List<VariantCard> cards = fx(window::cards);
+        assertEquals(2, cards.size());
+        assertEquals("Default", cards.get(0).variant().title());
+        assertTrue(cards.get(1).component() instanceof Button);
+        Object chosen = fx(() -> window.sidebar().tree().getSelectionModel().getSelectedItem().getValue());
+        assertEquals("Controls/Buttons/Button", ((ComponentSpec) chosen).id());
+        assertEquals("Controls/Buttons/Button", window.current());
+    }
+
+    @Test
+    public void aVariantThatThrows_showsWhatItThrew() throws Exception {
+        window = show();
+        fx(() -> window.open("Charts/Gauge"));
+        VariantCard card = fx(() -> window.cards().get(0));
+        assertNull(card.component());
+        assertNotNull(card.failure());
+        assertEquals("no gauge today", card.failure().getMessage());
+        assertNotNull(card.stage().lookup(".abanico-failure"));
+    }
+
+    @Test
+    public void theComponentsStyleSheet_reachesTheVariants_andNeverTheApp() throws Exception {
+        window = show();
+        fx(() -> window.open("Controls/Buttons/Button"));
+        Paint variant = fx(() -> {
+            Button b = (Button) window.cards().get(0).component();
+            b.applyCss();
+            return firstFill(b);
+        });
+        assertEquals(Color.RED, variant);
+        Paint app = fx(() -> {
+            Button home = (Button) window.sidebar().lookup(".abanico-home-button");
+            home.applyCss();
+            return firstFill(home);
+        });
+        assertFalse("the app's own buttons keep their look: " + app, Color.RED.equals(app));
+        // and the stage is a root of its own, with the components' sheet only
+        Node stageNode = fx(() -> window.cards().get(0).stage());
+        assertTrue(stageNode.getStyleClass().contains("root"));
+        assertEquals(1, ((Region) stageNode).getStylesheets().size());
+    }
+
+    private static Paint firstFill(Region r) {
+        Background bg = r.getBackground();
+        return bg == null || bg.getFills().isEmpty() ? null : bg.getFills().get(bg.getFills().size() - 1).getFill();
+    }
+
+    @Test
+    public void searching_narrowsTheTree_andEnterOpensTheFirstFound() throws Exception {
+        window = show();
+        fx(() -> window.sidebar().search().setText("disab"));
+        TreeItem<Object> root = fx(() -> window.sidebar().tree().getRoot());
+        assertEquals("only Controls holds a match", 1, root.getChildren().size());
+        assertTrue("groups open while searching", root.getChildren().get(0).isExpanded());
+        fx(() -> window.sidebar().search().fireEvent(new javafx.event.ActionEvent()));
+        assertEquals("Controls/Buttons/Button", window.current());
+    }
+
+    @Test
+    public void theNextWindow_opensWhereTheLastOneWas_andRemembersTheToggles() throws Exception {
+        window = show();
+        fx(() -> {
+            window.open("Controls/Text/Label");
+            window.fanLayoutProperty().set(true);
+            window.sourceShownProperty().set(true);
+            window.save();
+        });
+        AbanicoWindow next = show();
+        assertEquals("Controls/Text/Label", next.current());
+        assertTrue(next.fanLayoutProperty().get());
+        assertTrue(next.sourceShownProperty().get());
+        assertEquals("Controls/Text/Label", next.state().recents().get(0));
+    }
+
+    @Test
+    public void anIdNoLongerInTheCatalog_opensTheHomePage() throws Exception {
+        new State(KEY).put("open", "Gone/Away");
+        window = show();
+        assertNull(window.current());
+        fx(() -> window.open("Nope"));
+        assertNull(window.current());
+    }
+
+    @Test
+    public void theSourceTab_showsTheSetsFile_whenGivenTheSourceFolder() throws Exception {
+        Sources sources = new Sources(java.util.Collections.singletonList(java.nio.file.Paths.get("src/test/java").toAbsolutePath()));
+        String text = sources.of(Set.class);
+        assertNotNull(text);
+        assertTrue(text.contains("class AbanicoWindowTest"));
+        assertNull(new Sources(java.util.Collections.<java.nio.file.Path>emptyList()).of(Set.class));
+    }
+}

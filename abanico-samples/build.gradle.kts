@@ -1,0 +1,38 @@
+plugins {
+    id("abanico-java-library")
+    application
+}
+
+description = "A small component library shown with Abanico: the samples the README points to."
+
+dependencies {
+    implementation(project(":abanico-app"))
+    testImplementation(libs.testfx.junit)
+}
+
+val abanicoJava = (findProperty("abanico.java") as String? ?: "8").toInt()
+
+application {
+    mainClass.set("co.vimagox.abanico.samples.SamplesApp")
+}
+
+tasks.named<JavaExec>("run") {
+    workingDir = projectDir
+    javaLauncher.set(javaToolchains.launcherFor { languageVersion.set(JavaLanguageVersion.of(abanicoJava)) })
+    if (abanicoJava >= 9) {
+        // OpenJFX is compileOnly in the library modules: the app brings it
+        val platform = run {
+            val os = System.getProperty("os.name").lowercase()
+            val arm = System.getProperty("os.arch").let { it == "aarch64" || it == "arm64" }
+            when {
+                os.contains("win") -> "win"
+                os.contains("mac") -> if (arm) "mac-aarch64" else "mac"
+                else -> if (arm) "linux-aarch64" else "linux"
+            }
+        }
+        val fx = if (abanicoJava >= 23) "25.0.5" else if (abanicoJava >= 17) "21.0.13" else "17.0.13"
+        classpath += configurations.detachedConfiguration(
+            *listOf("base", "graphics", "controls").map { dependencies.create("org.openjfx:javafx-$it:$fx:$platform") }.toTypedArray()
+        )
+    }
+}

@@ -1,0 +1,115 @@
+package co.vimagox.abanico.app;
+
+import co.vimagox.abanico.Catalog;
+import co.vimagox.abanico.ComponentSpec;
+import javafx.geometry.Pos;
+import javafx.scene.control.Hyperlink;
+import javafx.scene.control.Label;
+import javafx.scene.control.ScrollPane;
+import javafx.scene.layout.FlowPane;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.VBox;
+
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.function.Consumer;
+
+/**
+ * The page the app opens on: the catalog's name and size, the components opened last, and a card per section (the first part of a
+ * component's path) with what is in it.
+ */
+final class HomeView extends ScrollPane {
+    static final int PER_SECTION = 6;
+
+    HomeView(String title, Catalog catalog, List<String> recents, Consumer<String> open) {
+        getStyleClass().add("abanico-page-scroll");
+        setFitToWidth(true);
+        VBox page = new VBox(24);
+        page.getStyleClass().addAll("abanico-page", "abanico-home");
+        page.setStyle(Fonts.style(Fonts.TEXT));
+
+        VBox hero = new VBox(8);
+        hero.getChildren().add(Brand.logo(44, false));
+        if (!"Abanico".equals(title)) {
+            Label name = new Label(title);
+            name.getStyleClass().add("abanico-h1");
+            name.setStyle(Fonts.style(Fonts.DISPLAY));
+            hero.getChildren().add(name);
+        }
+        int components = catalog.components().size();
+        int variants = catalog.variantCount();
+        Label size = new Label(components + (components == 1 ? " component, " : " components, ")
+                + variants + (variants == 1 ? " variant" : " variants"));
+        size.getStyleClass().add("abanico-lead");
+        hero.getChildren().add(size);
+        page.getChildren().add(hero);
+
+        if (components == 0) {
+            Label none = new Label("Nothing to show yet. Register a co.vimagox.abanico.VariantSet in "
+                    + "META-INF/services/co.vimagox.abanico.VariantSet, or add one with Abanico.create().add(...).");
+            none.setWrapText(true);
+            none.getStyleClass().add("abanico-empty");
+            page.getChildren().add(none);
+        }
+
+        List<ComponentSpec> recent = new ArrayList<>();
+        for (String id : recents) {
+            ComponentSpec c = catalog.find(id);
+            if (c != null && !c.variants().isEmpty()) recent.add(c);
+        }
+        if (!recent.isEmpty()) {
+            VBox box = new VBox(6, heading("Opened recently"));
+            FlowPane links = new FlowPane(12, 6);
+            for (ComponentSpec c : recent) links.getChildren().add(link(c, open));
+            box.getChildren().add(links);
+            page.getChildren().add(box);
+        }
+
+        Map<String, List<ComponentSpec>> sections = new LinkedHashMap<>();
+        for (ComponentSpec c : catalog.components()) {
+            String section = c.path().size() > 1 ? c.path().get(0) : "Components";
+            sections.computeIfAbsent(section, k -> new ArrayList<>()).add(c);
+        }
+        FlowPane cards = new FlowPane(16, 16);
+        cards.getStyleClass().add("abanico-sections");
+        for (Map.Entry<String, List<ComponentSpec>> e : sections.entrySet()) {
+            VBox card = new VBox(6);
+            card.getStyleClass().add("abanico-section-card");
+            card.setPrefWidth(300);
+            Label name = new Label(e.getKey());
+            name.getStyleClass().add("abanico-h3");
+            name.setStyle(Fonts.style(Fonts.DISPLAY));
+            int n = e.getValue().size();
+            Label count = new Label(n == 1 ? "1 component" : n + " components");
+            count.getStyleClass().add("abanico-count");
+            HBox head = new HBox(8, name, count);
+            head.setAlignment(Pos.BASELINE_LEFT);
+            card.getChildren().add(head);
+            for (int i = 0; i < Math.min(PER_SECTION, n); i++) card.getChildren().add(link(e.getValue().get(i), open));
+            if (n > PER_SECTION) {
+                Label more = new Label("and " + (n - PER_SECTION) + " more in the tree");
+                more.getStyleClass().add("abanico-muted");
+                card.getChildren().add(more);
+            }
+            cards.getChildren().add(card);
+        }
+        page.getChildren().add(cards);
+        setContent(page);
+    }
+
+    private static Label heading(String text) {
+        Label l = new Label(text);
+        l.getStyleClass().add("abanico-h3");
+        l.setStyle(Fonts.style(Fonts.DISPLAY));
+        return l;
+    }
+
+    private static Hyperlink link(ComponentSpec c, Consumer<String> open) {
+        Hyperlink link = new Hyperlink(c.name());
+        link.getStyleClass().add("abanico-component-link");
+        link.setOnAction(e -> open.accept(c.id()));
+        return link;
+    }
+}

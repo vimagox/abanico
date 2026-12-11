@@ -1,0 +1,29 @@
+package co.vimagox.abanico;
+
+import javafx.scene.Node;
+
+/**
+ * One variant of a component, as a class of its own: a named intent or state ("Disabled", "A long label", "An error"). The class is what the
+ * variant's Source tab shows, so a variant that is a class is also an example to copy.
+ *
+ * <p>Register it with {@link ComponentSpec#variant(Variant)}. A variant that is a few lines is shorter as a lambda:
+ * {@link ComponentSpec#variant(String, java.util.function.Supplier)}.
+ */
+public interface Variant {
+
+    /** The variant's name, as the fan and the tree show it. */
+    String getTitle();
+
+    /** What the variant shows and why, in a sentence or two; {@code null} for none. */
+    default String getDescription() {
+        return null;
+    }
+
+    /** A new instance of the component in this variant. Called each time the variant is shown, so it must not reuse a node. */
+    Node getComponent();
+
+    /** The least height, in pixels, the variant is given. */
+    default int getMinHeight() {
+        return 200;
+    }
+}

@@ -1,0 +1,4 @@
+/* A components' style sheet that colours every button: it must reach the variants and not the app. */
+.button {
+    -fx-background-color: red;
+}

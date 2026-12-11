@@ -1,0 +1,20 @@
+/* The samples' own style sheet. Abanico applies it to the variants only. */
+.root {
+    -samples-good: #1F7A4D;
+    -samples-warning: #8A5A00;
+    -samples-bad: #B3261E;
+}
+
+.badge {
+    -fx-background-color: #ECE9F1;
+    -fx-background-radius: 999;
+    -fx-padding: 2 9 2 9;
+    -fx-font-size: 12px;
+    -fx-text-fill: #3A3346;
+    -fx-text-overrun: ellipsis;
+    -fx-wrap-text: false;
+}
+
+.badge.good { -fx-background-color: #DFF3E8; -fx-text-fill: -samples-good; }
+.badge.warning { -fx-background-color: #FBEFD5; -fx-text-fill: -samples-warning; }
+.badge.bad { -fx-background-color: #FBE2E0; -fx-text-fill: -samples-bad; }

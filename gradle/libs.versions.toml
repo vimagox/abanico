@@ -1,0 +1,10 @@
+[versions]
+junit4 = "4.13.2"
+hamcrest = "2.2"
+testfx = "4.0.18"
+
+[libraries]
+junit4 = { module = "junit:junit", version.ref = "junit4" }
+hamcrest = { module = "org.hamcrest:hamcrest", version.ref = "hamcrest" }
+testfx-core = { module = "org.testfx:testfx-core", version.ref = "testfx" }
+testfx-junit = { module = "org.testfx:testfx-junit", version.ref = "testfx" }
