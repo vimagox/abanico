@@ -10,6 +10,7 @@ public final class SamplesApp {
         Abanico.create()
                 .title("Abanico samples")
                 .stylesheet("/co/vimagox/abanico/samples/samples.css")
+                .theme("Dark", "/co/vimagox/abanico/samples/samples-dark.css")
                 .sourceRoot("src/main/java")
                 .launch(args);
     }

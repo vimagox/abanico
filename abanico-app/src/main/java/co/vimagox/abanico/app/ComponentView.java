@@ -31,8 +31,11 @@ final class ComponentView extends ScrollPane {
     private final VBox list = new VBox(16);
     private final FlowPane fan = new FlowPane(16, 16);
     private final VBox page = new VBox(16);
+    private final FlowPane pluginTools = new FlowPane(6, 6);
+    private final Plugins plugins;
 
-    ComponentView(ComponentSpec component, List<String> stylesheets, Sources sources, BooleanProperty fanLayout, BooleanProperty showSource) {
+    ComponentView(ComponentSpec component, List<String> stylesheets, Sources sources, Plugins plugins, BooleanProperty fanLayout,
+                  BooleanProperty showSource) {
         this.component = component;
         getStyleClass().add("abanico-page-scroll");
         setFitToWidth(true);
@@ -90,11 +93,14 @@ final class ComponentView extends ScrollPane {
         ToggleButton source = new ToggleButton("Source");
         source.getStyleClass().add("abanico-toggle");
         source.selectedProperty().bindBidirectional(showSource);
-        Region gap = new Region();
-        HBox.setHgrow(gap, Priority.ALWAYS);
         HBox segments = new HBox(asFan, asList);
         segments.getStyleClass().add("abanico-segments");
-        HBox tools = new HBox(8, segments, gap, source);
+        // the plugins' tools, made before the cards: they read what was chosen, which the cards are then shown with
+        this.plugins = plugins;
+        pluginTools.getStyleClass().add("abanico-plugin-tools");
+        pluginTools.getChildren().setAll(plugins.toolbar());
+        HBox.setHgrow(pluginTools, Priority.ALWAYS);
+        HBox tools = new HBox(12, segments, pluginTools, source);
         tools.setAlignment(Pos.CENTER_LEFT);
         tools.getStyleClass().add("abanico-toolbar");
         tools.setStyle(Fonts.style(Fonts.TEXT));
@@ -102,7 +108,7 @@ final class ComponentView extends ScrollPane {
 
         int i = 0;
         for (VariantSpec v : component.variants()) {
-            cards.add(new VariantCard(v, ++i, n, stylesheets, sources, showSource));
+            cards.add(new VariantCard(v, ++i, n, stylesheets, sources, plugins, showSource));
         }
         fan.getStyleClass().add("abanico-fan");
         list.getStyleClass().add("abanico-list");
@@ -138,6 +144,11 @@ final class ComponentView extends ScrollPane {
             dots.getChildren().add(new Circle(4, c));
         }
         return dots;
+    }
+
+    /** Makes the plugins' tools again, as they are now. */
+    void remakeTools() {
+        pluginTools.getChildren().setAll(plugins.toolbar());
     }
 
     ComponentSpec component() {

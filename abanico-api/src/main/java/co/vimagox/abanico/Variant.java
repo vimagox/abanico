@@ -8,6 +8,8 @@ import javafx.scene.Node;
  *
  * <p>Register it with {@link ComponentSpec#variant(Variant)}. A variant that is a few lines is shorter as a lambda:
  * {@link ComponentSpec#variant(String, java.util.function.Supplier)}.
+ *
+ * <p>Implement {@link #getComponent()}, or {@link #getComponent(VariantContext)} for a variant with inputs and outputs.
  */
 public interface Variant {
 
@@ -20,7 +22,14 @@ public interface Variant {
     }
 
     /** A new instance of the component in this variant. Called each time the variant is shown, so it must not reuse a node. */
-    Node getComponent();
+    default Node getComponent() {
+        throw new UnsupportedOperationException(getClass().getName() + " implements neither getComponent() nor getComponent(VariantContext)");
+    }
+
+    /** Like {@link #getComponent()}, with a context to declare the variant's inputs and outputs in. By default, {@link #getComponent()}. */
+    default Node getComponent(VariantContext context) {
+        return getComponent();
+    }
 
     /** The least height, in pixels, the variant is given. */
     default int getMinHeight() {

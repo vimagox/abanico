@@ -12,7 +12,7 @@ running, with its description and its source. It runs on **Java 8 and on Java 11
 
 ## Status
 
-Early: `0.1.0-SNAPSHOT`, not on Maven Central yet. The API may change before 1.0. What is here is phase 1 of the [roadmap](#roadmap).
+Early: `0.1.0-SNAPSHOT`, not on Maven Central yet. The API may change before 1.0. What is here is phases 1 and 2 of the [roadmap](#roadmap).
 
 ## A component and its variants
 
@@ -43,6 +43,47 @@ public final class BadgeVariants implements VariantSet {
 - A **catalog** holds them all. Register your `VariantSet`s in `META-INF/services/co.vimagox.abanico.VariantSet` (one class name a line), and
   `Catalog.discover()` finds them.
 
+## Inputs and outputs
+
+A variant made with `variantWith` gets a `VariantContext`. It declares there what the component reads (its **inputs**) and what it puts out
+(its **outputs**). A component whose inputs and outputs are all declared is one that can be checked, and moved to a library, on its own.
+
+```java
+button.variantWith("Clicks", ctx -> {
+    Button b = new Button();
+    b.textProperty().bind(ctx.text("Text", "Save"));         // an input Abanico makes
+    b.disableProperty().bind(ctx.bool("Disabled", false));
+    ctx.input("Default", b.defaultButtonProperty());           // a property of the node's own, as an input
+    b.setOnAction(ctx.handler("action"));                      // each click, as an output
+    return b;
+});
+
+slider.variantWith("Volume", ctx -> {
+    Slider s = new Slider(0, 11, 5);
+    ctx.input("Value", s.valueProperty(), 0, 11);              // a number in a range: a slider
+    ctx.watch("value", s.valueProperty());                     // every change, as an output
+    return s;
+});
+```
+
+- **Inputs**: `text`, `bool`, `integer` and `number` (in a range or not), `choice` (an enum, or a list), `color`, or `input(name, property)`
+  for a property the node already has (its kind is its value's). Each is a control in the card's **Inputs** tab. **Reset** puts the values
+  back. **Rebuild** makes the variant again with them, for a value it reads only once.
+- **Outputs**: `handler(name)` for events, `output(name)` for values (a `Consumer`), `watch(name, observable)` for changes, `emit(name, value)`.
+  The **Outputs** tab logs them with the time since the variant was made, and its label counts them.
+- In a test, make a variant with values of your own and read what it put out:
+
+  ```java
+  VariantContext ctx = new VariantContext(spec).preset("Text", "Delete").preset("Disabled", true);
+  Button b = (Button) spec.create(ctx);
+  ...
+  assertEquals(1, ctx.outputs("action").size());
+  ```
+
+A class variant overrides `getComponent(VariantContext)` instead of `getComponent()`.
+
+![A button's inputs and its clicks, in the dark app](docs/inputs-outputs.png)
+
 ## Show them
 
 ```java
@@ -60,7 +101,10 @@ In the window:
 - **The tree** of components, and a search that narrows it as you type (Enter opens the first match, Escape clears it, ⌘F / Ctrl+F gets
   there). The home page has your sections and the components you opened last.
 - **Fan or List**: the variants side by side, as many to a row as fit, or one under the other at the full width.
-- **Source** under each variant, scrolled to where the variant is described.
+- Under each variant, the tabs **Inputs**, **Outputs**, **Source** (scrolled to where the variant is described) and **Inspect** (what the
+  pointer is over: its place in the variant, id, style classes, pseudo-classes, size). The Source button opens every card's source.
+- **Tools** for every variant on the page: the components' **Theme**, the stage's **Width** (320 to 1024), **Text** size (to 200%),
+  **RTL**, **Backdrop**, and **Outlines** around every region.
 - A variant that **throws** shows what it threw, in its card and in the Console.
 - **Console**: what `System.out` and `System.err` print, without leaving the app.
 - **Light and dark** for the app (your variants keep their own look).
@@ -68,6 +112,52 @@ In the window:
 
 Each variant runs on its own stage: a node with the style class `root` and **only your style sheets**. Your `.root` colours apply to it, and
 nothing of Abanico's look reaches it. To put Abanico in a window of your own, `Abanico.create()...show(stage)` or `.window()`.
+
+### Themes of your components
+
+```java
+Abanico.create().stylesheet("/acme/acme.css").theme("Dark", "/acme/acme-dark.css")
+```
+
+The Theme tool lists "Default" (your sheets alone) and each theme (its sheets added after yours).
+
+### Plugins
+
+Everything in the toolbar and the Inspect tab is a plugin, and yours can do the same: a tool for the toolbar, a change to every variant's
+stage, a panel under every variant.
+
+```java
+public final class Zoom implements Plugin {
+    private PluginHost host;
+    private String zoom;
+
+    public String name() { return "Zoom"; }
+
+    public void init(PluginHost host) {                    // once: read what was chosen last time
+        this.host = host;
+        zoom = host.get("zoom", "100%");
+    }
+
+    public Node toolbar(PluginHost host) {
+        return Tool.choice("Zoom", Arrays.asList("100%", "200%"), zoom, picked -> {
+            zoom = picked;
+            host.put("zoom", picked);
+            host.refresh();                                // apply() again to every variant
+        });
+    }
+
+    public void apply(VariantStage stage) {                // set what you change, also back
+        double scale = zoom.equals("200%") ? 2 : 1;
+        if (stage.node() != null) { stage.node().setScaleX(scale); stage.node().setScaleY(scale); }
+    }
+
+    public Node panel(VariantStage stage) { return null; } // or a node: a tab named name() under each variant
+}
+```
+
+`Abanico.create().plugin(new Zoom())`, or list it in `META-INF/services/co.vimagox.abanico.app.Plugin`. A `VariantStage` gives the
+variant, its context (inputs and outputs), its node, the stage, a part of the stage's inline style of your own (`style(key, css)`) and a
+layer above the variant to draw on (`overlay()`). `builtInPlugins(false)` leaves Abanico's out.
 
 ### Restyle the app
 
@@ -106,15 +196,15 @@ Abanico depends on JavaFX at compile time only: your application brings the Java
 
 | Module            | What it is                                                                         |
 |-------------------|------------------------------------------------------------------------------------|
-| `abanico-api`     | `Catalog`, `ComponentSpec`, `VariantSpec`, `Variant`, `VariantSet`. JavaFX only.   |
-| `abanico-app`     | The window: `Abanico` to start it, `AbanicoWindow` to drive it.                     |
+| `abanico-api`     | `Catalog`, `ComponentSpec`, `VariantSpec`, `Variant`, `VariantSet`, `VariantContext` (inputs and outputs). JavaFX only. |
+| `abanico-app`     | The window: `Abanico` to start it, `AbanicoWindow` to drive it, `Plugin` to add to it, and the plugins it has. |
 | `abanico-samples` | A small component library shown with Abanico.                                      |
 
 ## Roadmap
 
-1. **The window and the API** (this release).
-2. **Inputs and outputs**: a component's typed inputs (with the controls to change them, made from JavaFX properties) and outputs (the events
-   it fires, in a log). Plugins: themes, sizes, right to left, font scale, reduced motion, layout outlines, a scene inspector.
+1. **The window and the API**. Done.
+2. **Inputs and outputs, plugins**: typed inputs with their controls, outputs in a log; themes, widths, text size, right to left, backdrops,
+   layout outlines, an inspector, and plugins of your own. Done.
 3. **Checks**: every variant as a JUnit test, headless; pictures compared with approved ones; accessibility checks; a person's approval of
    a variant, kept with its picture.
 4. **A command line and a Gradle plugin**: `list`, `render` (a variant to PNG), `check`, `export` (a static site), `new` (a component's files)

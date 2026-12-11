@@ -2,6 +2,13 @@ package co.vimagox.abanico.app;
 
 import co.vimagox.abanico.Catalog;
 import co.vimagox.abanico.VariantSet;
+import co.vimagox.abanico.app.plugins.Backdrop;
+import co.vimagox.abanico.app.plugins.Direction;
+import co.vimagox.abanico.app.plugins.Inspect;
+import co.vimagox.abanico.app.plugins.Outlines;
+import co.vimagox.abanico.app.plugins.TextSize;
+import co.vimagox.abanico.app.plugins.Themes;
+import co.vimagox.abanico.app.plugins.Width;
 import javafx.application.Application;
 import javafx.application.Platform;
 import javafx.scene.Scene;
@@ -12,7 +19,10 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.ServiceLoader;
 import java.util.function.Supplier;
 
 /**
@@ -42,6 +52,10 @@ public final class Abanico {
     private final List<String> chromeStylesheets = new ArrayList<>();
     private final List<Path> sourceRoots = new ArrayList<>();
     private boolean console = true;
+    private final Map<String, List<String>> themes = new LinkedHashMap<>();
+    private final List<Plugin> plugins = new ArrayList<>();
+    private boolean builtInPlugins = true;
+    private boolean discoverPlugins = true;
 
     private Abanico() {}
 
@@ -98,6 +112,35 @@ public final class Abanico {
         return this;
     }
 
+    /**
+     * A theme of the components: style sheets added after theirs on every variant's stage while it is chosen (the Theme tool lists the
+     * themes, after "Default", their own sheets alone).
+     */
+    public Abanico theme(String name, String... stylesheets) {
+        List<String> urls = new ArrayList<>();
+        for (String s : stylesheets) urls.add(resolve(s));
+        themes.put(name, urls);
+        return this;
+    }
+
+    /** Adds [plugin], after Abanico's own and before those found. */
+    public Abanico plugin(Plugin plugin) {
+        plugins.add(plugin);
+        return this;
+    }
+
+    /** Whether Abanico's own plugins (theme, width, text size, direction, backdrop, outlines, inspect) are there. On by default. */
+    public Abanico builtInPlugins(boolean on) {
+        this.builtInPlugins = on;
+        return this;
+    }
+
+    /** Whether the plugins listed in {@code META-INF/services/co.vimagox.abanico.app.Plugin} are found and added. On by default. */
+    public Abanico discoverPlugins(boolean on) {
+        this.discoverPlugins = on;
+        return this;
+    }
+
     /** Whether the Console panel (a copy of {@code System.out} and {@code System.err}) is offered. On by default. */
     public Abanico console(boolean console) {
         this.console = console;
@@ -131,7 +174,27 @@ public final class Abanico {
         if (console) Console.install();
         Catalog c = catalog.get();
         for (VariantSet s : extraSets) c.add(s);
-        return new AbanicoWindow(new Settings(title, stateKey == null ? title : stateKey, c, stylesheets, chromeStylesheets, sourceRoots, console));
+        return new AbanicoWindow(new Settings(title, stateKey == null ? title : stateKey, c, stylesheets, chromeStylesheets, sourceRoots, console,
+                allPlugins()));
+    }
+
+    private List<Plugin> allPlugins() {
+        List<Plugin> all = new ArrayList<>();
+        if (builtInPlugins) {
+            all.add(new Themes(themes));
+            all.add(new Width());
+            all.add(new TextSize());
+            all.add(new Direction());
+            all.add(new Backdrop());
+            all.add(new Outlines());
+            all.add(new Inspect());
+        }
+        all.addAll(plugins);
+        if (discoverPlugins) {
+            ClassLoader loader = Thread.currentThread().getContextClassLoader();
+            for (Plugin p : ServiceLoader.load(Plugin.class, loader != null ? loader : Abanico.class.getClassLoader())) all.add(p);
+        }
+        return all;
     }
 
     private static String resolve(String stylesheet) {
@@ -152,9 +215,10 @@ public final class Abanico {
         final List<String> chromeStylesheets;
         final List<Path> sourceRoots;
         final boolean console;
+        final List<Plugin> plugins;
 
         Settings(String title, String stateKey, Catalog catalog, List<String> stylesheets, List<String> chromeStylesheets, List<Path> sourceRoots,
-                 boolean console) {
+                 boolean console, List<Plugin> plugins) {
             this.title = title;
             this.stateKey = stateKey;
             this.catalog = catalog;
@@ -162,6 +226,7 @@ public final class Abanico {
             this.chromeStylesheets = Collections.unmodifiableList(new ArrayList<>(chromeStylesheets));
             this.sourceRoots = Collections.unmodifiableList(new ArrayList<>(sourceRoots));
             this.console = console;
+            this.plugins = Collections.unmodifiableList(new ArrayList<>(plugins));
         }
     }
 

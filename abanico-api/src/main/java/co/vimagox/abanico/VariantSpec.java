@@ -3,18 +3,17 @@ package co.vimagox.abanico;
 import javafx.scene.Node;
 
 import java.util.Objects;
-import java.util.function.Supplier;
 
-/** One variant of a {@link ComponentSpec}: its title, description and the factory that makes its node. */
+/** One variant of a {@link ComponentSpec}: its title, description and the factory that makes its node, with its inputs and outputs. */
 public final class VariantSpec {
     private final ComponentSpec component;
     private final String title;
-    private final Supplier<? extends Node> factory;
+    private final VariantFactory factory;
     private String description;
     private int minHeight = 200;
     private Class<?> source;
 
-    VariantSpec(ComponentSpec component, String title, Supplier<? extends Node> factory) {
+    VariantSpec(ComponentSpec component, String title, VariantFactory factory) {
         this.component = component;
         this.title = Objects.requireNonNull(title, "title");
         this.factory = Objects.requireNonNull(factory, "factory");
@@ -64,9 +63,14 @@ public final class VariantSpec {
         return component.id() + "/" + title;
     }
 
-    /** A new node of the variant. Throws what the factory throws. */
+    /** A new node of the variant, with a context of its own. Throws what the factory throws. */
     public Node create() {
-        Node node = factory.get();
+        return create(new VariantContext(this));
+    }
+
+    /** A new node of the variant, made with [context] (preset it to show the variant with other input values). Throws what the factory throws. */
+    public Node create(VariantContext context) {
+        Node node = factory.create(context);
         if (node == null) throw new IllegalStateException("Variant " + id() + " made no node");
         return node;
     }

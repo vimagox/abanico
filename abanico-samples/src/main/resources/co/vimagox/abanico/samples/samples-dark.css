@@ -1,0 +1,9 @@
+/* The samples' dark theme: Modena's colours from a dark base, after samples.css. */
+.root {
+    -fx-base: #34343A;
+    -fx-background: #1C1C1E;
+    -fx-control-inner-background: #2A2A2E;
+    -fx-accent: #FF8A3D;
+    -fx-focus-color: #FF8A3D;
+    -fx-background-color: #1C1C1E;
+}

@@ -34,6 +34,12 @@ public final class SampleVariants implements VariantSet {
             return b;
         }).minHeight(60);
         badge.variant(new BadgeLong());
+        badge.variantWith("Any text", ctx -> {
+            Badge b = new Badge("");
+            b.textProperty().bind(ctx.text("Text", "in review"));
+            ctx.input("Tone", b.toneProperty()).description("What the badge says about the thing it labels");
+            return b;
+        }).description("Its inputs as controls: change the text and the tone in the Inputs tab.").minHeight(60);
 
         ComponentSpec field = catalog.component("Samples", "Input", "TextField")
                 .description("JavaFX's own text field, under the samples' style sheet.");
@@ -49,6 +55,17 @@ public final class SampleVariants implements VariantSet {
             return f;
         }).description("Shown while there is nothing the person can change.").minHeight(60);
 
+        ComponentSpec button = catalog.component("Samples", "Input", "Button")
+                .description("JavaFX's own button. Its clicks are its output.");
+        button.variantWith("Clicks", ctx -> {
+            Button b = new Button();
+            b.textProperty().bind(ctx.text("Text", "Save"));
+            b.disableProperty().bind(ctx.bool("Disabled", false));
+            b.defaultButtonProperty().bind(ctx.bool("Default", true));
+            b.setOnAction(ctx.handler("action"));
+            return b;
+        }).description("Click it: each click is in the Outputs tab.").minHeight(60);
+
         ComponentSpec slider = catalog.component("Samples", "Input", "Slider");
         slider.variant("With ticks", () -> {
             Slider s = new Slider(0, 100, 40);
@@ -57,6 +74,17 @@ public final class SampleVariants implements VariantSet {
             s.setMajorTickUnit(25);
             return s;
         }).minHeight(80);
+        slider.variantWith("Volume", ctx -> {
+            Slider s = new Slider(0, 11, 5);
+            s.setShowTickMarks(true);
+            s.setMajorTickUnit(1);
+            s.setMinorTickCount(0);
+            s.setSnapToTicks(true);
+            ctx.input("Value", s.valueProperty(), 0, 11);
+            s.disableProperty().bind(ctx.bool("Disabled", false));
+            ctx.watch("value", s.valueProperty());
+            return s;
+        }).description("A property of the slider's own as an input, and its every change as an output.").minHeight(60);
 
         ComponentSpec progress = catalog.component("Samples", "Status", "ProgressBar");
         progress.variant("Steps", () -> {

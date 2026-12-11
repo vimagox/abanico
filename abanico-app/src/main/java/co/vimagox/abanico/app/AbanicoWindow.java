@@ -34,6 +34,7 @@ public final class AbanicoWindow extends BorderPane {
     private final State state;
     private final Sources sources;
     private final Sidebar sidebar;
+    private final Plugins plugins;
     private final StackPane content = new StackPane();
     private final SplitPane split;
     private final SplitPane withConsole;
@@ -49,6 +50,7 @@ public final class AbanicoWindow extends BorderPane {
         this.settings = settings;
         this.state = new State(settings.stateKey);
         this.sources = new Sources(settings.sourceRoots);
+        this.plugins = new Plugins(this, settings.plugins);
         // The text face goes on the app's own parts (sidebar, home, console, headings), never on this root: the variants would inherit it.
         getStyleClass().add("abanico");
         getStylesheets().add(AbanicoWindow.class.getResource("abanico.css").toExternalForm());
@@ -150,7 +152,7 @@ public final class AbanicoWindow extends BorderPane {
         open = id;
         state.put("open", id);
         state.opened(id);
-        content.getChildren().setAll(new ComponentView(c, settings.stylesheets, sources, fanLayout, showSource));
+        content.getChildren().setAll(new ComponentView(c, settings.stylesheets, sources, plugins, fanLayout, showSource));
         sidebar.select(id);
     }
 
@@ -166,6 +168,32 @@ public final class AbanicoWindow extends BorderPane {
     List<VariantCard> cards() {
         if (content.getChildren().isEmpty() || !(content.getChildren().get(0) instanceof ComponentView)) return new ArrayList<>();
         return ((ComponentView) content.getChildren().get(0)).cards();
+    }
+
+    /** Its plugins, in order: Abanico's own first, unless left out, then those given and found. */
+    public List<Plugin> plugins() {
+        return plugins.list();
+    }
+
+    /** The plugin of type [type], or {@code null}. */
+    public <P extends Plugin> P plugin(Class<P> type) {
+        for (Plugin p : plugins.list()) if (type.isInstance(p)) return type.cast(p);
+        return null;
+    }
+
+    /** Applies every plugin again to every variant of the page open, and makes the toolbar's tools again: after a plugin is changed in code. */
+    public void refreshPlugins() {
+        plugins.refresh();
+        if (!content.getChildren().isEmpty() && content.getChildren().get(0) instanceof ComponentView) {
+            ((ComponentView) content.getChildren().get(0)).remakeTools();
+        }
+    }
+
+    /** The stages of the variants of the page open, in order; none on the home page. */
+    public List<VariantStage> stages() {
+        List<VariantStage> stages = new ArrayList<>();
+        for (VariantCard card : cards()) stages.add(card.view());
+        return stages;
     }
 
     Sidebar sidebar() {

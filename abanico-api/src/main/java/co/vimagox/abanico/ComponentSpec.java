@@ -50,6 +50,16 @@ public final class ComponentSpec {
 
     /** Adds a variant made by [factory]. Its source is the {@link VariantSet} adding it. A title already used by this component is refused. */
     public VariantSpec variant(String title, Supplier<? extends Node> factory) {
+        Objects.requireNonNull(factory, "factory");
+        return variantWith(title, context -> factory.get());
+    }
+
+    /**
+     * Adds a variant made by [factory] from a {@link VariantContext}, where it declares its inputs and outputs. Its source is the
+     * {@link VariantSet} adding it. A title already used by this component is refused. (Not an overload of {@code variant}: a constructor
+     * reference such as {@code Button::new} would fit both.)
+     */
+    public VariantSpec variantWith(String title, VariantFactory factory) {
         Objects.requireNonNull(title, "title");
         for (VariantSpec v : variants) {
             if (v.title().equals(title)) throw new IllegalArgumentException(id() + " already has a variant \"" + title + "\"");
@@ -62,7 +72,7 @@ public final class ComponentSpec {
     /** Adds a variant that is a class of its own; its class is the variant's source. */
     public VariantSpec variant(Variant variant) {
         Objects.requireNonNull(variant, "variant");
-        return variant(variant.getTitle(), variant::getComponent)
+        return variantWith(variant.getTitle(), variant::getComponent)
                 .description(variant.getDescription())
                 .minHeight(variant.getMinHeight())
                 .source(variant.getClass());

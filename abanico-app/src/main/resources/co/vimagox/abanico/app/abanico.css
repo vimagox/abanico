@@ -372,6 +372,154 @@
     -fx-font-weight: bold;
 }
 
+/* ---------------------------------------------------------------- a card's tabs: inputs, outputs, source, plugins */
+
+.abanico-tabs {
+    -fx-padding: 2 0 0 0;
+}
+
+.abanico-tab {
+    -fx-background-color: transparent;
+    -fx-background-radius: 6;
+    -fx-text-fill: -abanico-ink-muted;
+    -fx-padding: 3 10 3 10;
+    -fx-cursor: hand;
+}
+
+.abanico-tab:hover {
+    -fx-background-color: -abanico-hover;
+    -fx-text-fill: -abanico-ink;
+}
+
+.abanico-tab:selected {
+    -fx-background-color: -abanico-selected;
+    -fx-text-fill: -abanico-ink;
+}
+
+.abanico-tab:focused {
+    -fx-effect: dropshadow(gaussian, -abanico-pink, 4, 0.4, 0, 0);
+}
+
+.abanico-panel {
+    -fx-padding: 2 0 0 0;
+}
+
+.abanico-input-name {
+    -fx-text-fill: -abanico-ink;
+}
+
+.abanico-input-value {
+    -fx-text-fill: -abanico-ink-muted;
+}
+
+.abanico-inputs .text-field,
+.abanico-inputs .choice-box,
+.abanico-inputs .color-picker {
+    -fx-background-color: -abanico-border, -abanico-surface;
+    -fx-background-insets: 0, 1;
+    -fx-background-radius: 6, 5;
+    -fx-text-fill: -abanico-ink;
+    -fx-prompt-text-fill: -abanico-ink-muted;
+}
+
+.abanico-inputs .text-field:focused,
+.abanico-inputs .choice-box:focused,
+.abanico-inputs .color-picker:focused {
+    -fx-background-color: -abanico-plum, -abanico-surface;
+}
+
+.abanico-inputs .choice-box > .label,
+.abanico-inputs .color-picker > .color-picker-label {
+    -fx-text-fill: -abanico-ink;
+}
+
+.abanico-inputs .choice-box > .open-button > .arrow {
+    -fx-background-color: -abanico-ink-muted;
+}
+
+.abanico-inputs .text-field.abanico-input-error {
+    -fx-background-color: -abanico-pink, -abanico-surface;
+}
+
+.abanico-inputs .check-box > .box {
+    -fx-background-color: -abanico-border, -abanico-surface;
+    -fx-background-insets: 0, 1;
+    -fx-background-radius: 4, 3;
+}
+
+.abanico-inputs .check-box:selected > .box {
+    -fx-background-color: -abanico-plum;
+}
+
+.abanico-inputs .check-box:selected > .box > .mark {
+    -fx-background-color: #F8F4F4;
+}
+
+/* radii no larger than the shape: a larger one draws wrong in the software pipeline */
+.abanico-inputs .slider > .track {
+    -fx-background-color: -abanico-border;
+    -fx-background-insets: 0;
+    -fx-background-radius: 2;
+}
+
+.abanico-inputs .slider > .thumb {
+    -fx-background-color: -abanico-plum;
+    -fx-background-insets: 0;
+    -fx-background-radius: 8;
+}
+
+.abanico-log {
+    -fx-background-color: -abanico-border, -abanico-surface;
+    -fx-background-insets: 0, 1;
+    -fx-background-radius: 6;
+    -fx-font-size: 12.5px;
+}
+
+.abanico-log .list-cell {
+    -fx-background-color: transparent;
+    -fx-text-fill: -abanico-ink;
+    -fx-padding: 2 8 2 8;
+}
+
+.abanico-log .list-cell:filled:selected {
+    -fx-background-color: -abanico-selected;
+}
+
+.abanico-log .placeholder .label {
+    -fx-text-fill: -abanico-ink-muted;
+}
+
+/* ---------------------------------------------------------------- plugin tools */
+
+.abanico-tool {
+    -fx-background-color: -abanico-border, -abanico-surface;
+    -fx-background-insets: 0, 1;
+    -fx-background-radius: 999;
+    -fx-padding: 4 12 4 12;
+    -fx-cursor: hand;
+}
+
+.abanico-tool > .label {
+    -fx-text-fill: -abanico-ink;
+}
+
+.abanico-tool > .arrow-button > .arrow {
+    -fx-background-color: -abanico-ink-muted;
+}
+
+.abanico-tool:showing,
+.abanico-tool:hover {
+    -fx-background-color: -abanico-plum, -abanico-hover;
+}
+
+.abanico-tool:focused {
+    -fx-effect: dropshadow(gaussian, -abanico-pink, 4, 0.4, 0, 0);
+}
+
+.abanico-plugin-tools {
+    -fx-alignment: center-left;
+}
+
 /* ---------------------------------------------------------------- console */
 
 .abanico-console {

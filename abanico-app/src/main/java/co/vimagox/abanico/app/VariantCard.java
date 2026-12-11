@@ -1,11 +1,18 @@
 package co.vimagox.abanico.app;
 
+import co.vimagox.abanico.VariantContext;
 import co.vimagox.abanico.VariantSpec;
+import javafx.beans.binding.Bindings;
 import javafx.beans.property.BooleanProperty;
+import javafx.beans.value.ChangeListener;
+import javafx.beans.value.WeakChangeListener;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextArea;
+import javafx.scene.control.Toggle;
+import javafx.scene.control.ToggleButton;
+import javafx.scene.control.ToggleGroup;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
@@ -14,21 +21,42 @@ import javafx.scene.layout.VBox;
 
 import java.io.PrintWriter;
 import java.io.StringWriter;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
- * One variant in a component's page: its number, title and description, the variant itself on its stage, and its source when the Source
- * toggle is on. The stage has the style class {@code root} and the components' style sheets of its own, so their rules (their {@code .root}
- * colours too) apply to the variant and never to the app around it. A variant that fails to build shows what it threw instead.
+ * One variant in a component's page: its number, title and description, the variant itself on its stage, and under it the tabs Inputs (its
+ * inputs as controls), Outputs (what it put out), Source, and one for each plugin with a panel. The stage has the style class {@code root}
+ * and the components' style sheets of its own, so their rules (their {@code .root} colours too) apply to the variant and never to the app
+ * around it. A variant that fails to build shows what it threw instead.
  */
 final class VariantCard extends VBox {
+    static final String INPUTS = "Inputs";
+    static final String OUTPUTS = "Outputs";
+    static final String SOURCE = "Source";
+
     private final VariantSpec variant;
     private final StackPane stage = new StackPane();
+    private final VariantStage view;
+    private final Sources sources;
+    private final Plugins plugins;
+    private final HBox tabs = new HBox(2);
+    private final StackPane panel = new StackPane();
+    private final ToggleGroup group = new ToggleGroup();
+    /** The tabs' panels by name, in order; {@code null} for one not made yet (Source is made when first opened). */
+    private final Map<String, Node> panels = new LinkedHashMap<>();
+    private final ChangeListener<Boolean> followSource;
+    private VariantContext context;
     private Node component;
     private Throwable failure;
+    private TextArea source;
 
-    VariantCard(VariantSpec variant, int number, int of, List<String> stylesheets, Sources sources, BooleanProperty showSource) {
+    VariantCard(VariantSpec variant, int number, int of, List<String> stylesheets, Sources sources, Plugins plugins, BooleanProperty showSource) {
         this.variant = variant;
+        this.sources = sources;
+        this.plugins = plugins;
         getStyleClass().add("abanico-card");
         setSpacing(8);
 
@@ -58,37 +86,134 @@ final class VariantCard extends VBox {
         stage.setMinHeight(variant.minHeight());
         stage.setAlignment(Pos.TOP_LEFT);
         VBox.setVgrow(stage, Priority.ALWAYS);
+        view = new VariantStage(this, stage, stylesheets);
+        getChildren().add(stage);
+
+        tabs.getStyleClass().add("abanico-tabs");
+        tabs.setStyle(Fonts.style(Fonts.TEXT));
+        panel.getStyleClass().add("abanico-panel");
+        panel.setAlignment(Pos.TOP_LEFT);
+        getChildren().addAll(tabs, panel);
+        group.selectedToggleProperty().addListener((o, was, now) -> showPanel(now == null ? null : (String) now.getUserData()));
+
+        // The page's Source toggle opens every card's Source tab, and turning it off gives each its first tab back.
+        followSource = (o, was, now) -> select(now ? SOURCE : firstTab());
+        showSource.addListener(new WeakChangeListener<>(followSource));
+
+        build(new VariantContext(variant));
+        select(showSource.get() ? SOURCE : firstTab());
+    }
+
+    /** Makes the variant's node with [ctx], puts it on the stage, applies the plugins and remakes the tabs. */
+    private void build(VariantContext ctx) {
+        context = ctx;
+        component = null;
+        failure = null;
+        Node shown;
         try {
-            component = variant.create();
-            stage.getChildren().add(component);
+            component = variant.create(ctx);
+            shown = component;
         } catch (Throwable t) {
             failure = t;
             System.err.println("Abanico: variant " + variant.id() + " failed to build");
             t.printStackTrace();
-            stage.getChildren().add(failure(t));
+            shown = failure(t);
         }
-        getChildren().add(stage);
+        // an overlay a plugin added stays, above the new node
+        stage.getChildren().removeIf(n -> !n.getStyleClass().contains("abanico-overlay"));
+        stage.getChildren().add(0, shown);
+        plugins.apply(view);
+        makeTabs();
+    }
 
-        TextArea source = new TextArea();
+    /** Makes the variant again with the values its inputs have now; the tab open stays open. */
+    void rebuild() {
+        String open = selected();
+        build(new VariantContext(variant).preset(context.values()));
+        select(open);
+    }
+
+    /** Inputs and Outputs are the context's, so they are made again; Source and the plugins' panels are kept. */
+    private void makeTabs() {
+        Map<String, Node> kept = new LinkedHashMap<>(panels);
+        panels.clear();
+        tabs.getChildren().clear();
+        group.getToggles().clear();
+        if (!context.inputs().isEmpty()) {
+            panels.put(INPUTS, new InputsPane(context, this::rebuild));
+            tab(INPUTS).setText(INPUTS + "  " + context.inputs().size());
+        }
+        if (!context.outputNames().isEmpty()) {
+            panels.put(OUTPUTS, new OutputsPane(context));
+            tab(OUTPUTS).textProperty().bind(Bindings.concat(OUTPUTS + "  ", Bindings.size(context.outputs())));
+        }
+        panels.put(SOURCE, kept.get(SOURCE));
+        tab(SOURCE);
+        for (Plugin p : plugins.list()) {
+            Node made = kept.containsKey(p.name()) ? kept.get(p.name()) : plugins.panel(p, view);
+            if (made != null) {
+                panels.put(p.name(), made);
+                tab(p.name());
+            }
+        }
+    }
+
+    private ToggleButton tab(String name) {
+        ToggleButton t = new ToggleButton(name);
+        t.getStyleClass().add("abanico-tab");
+        t.setUserData(name);
+        t.setToggleGroup(group);
+        tabs.getChildren().add(t);
+        return t;
+    }
+
+    /** The tab a card opens with: Inputs, when it has some. */
+    private String firstTab() {
+        return context != null && !context.inputs().isEmpty() ? INPUTS : null;
+    }
+
+    /** Opens the tab [name]; {@code null}, or one the card does not have, closes them. */
+    void select(String name) {
+        for (Toggle t : group.getToggles()) {
+            if (t.getUserData().equals(name)) {
+                group.selectToggle(t);
+                return;
+            }
+        }
+        group.selectToggle(null);
+    }
+
+    /** The tab open, or {@code null}. */
+    String selected() {
+        return group.getSelectedToggle() == null ? null : (String) group.getSelectedToggle().getUserData();
+    }
+
+    /** The names of its tabs, in order. */
+    List<String> tabNames() {
+        return new ArrayList<>(panels.keySet());
+    }
+
+    private void showPanel(String name) {
+        if (SOURCE.equals(name) && panels.get(SOURCE) == null) panels.put(SOURCE, sourcePane());
+        Node shown = name == null ? null : panels.get(name);
+        if (shown == null) panel.getChildren().clear(); else panel.getChildren().setAll(shown);
+        panel.setVisible(shown != null);
+        panel.setManaged(shown != null);
+    }
+
+    private TextArea sourcePane() {
+        source = new TextArea();
         source.setEditable(false);
         source.getStyleClass().add("abanico-source");
         source.setStyle(Fonts.style(Fonts.MONO));
-        source.visibleProperty().bind(showSource);
-        source.managedProperty().bind(showSource);
-        javafx.beans.value.ChangeListener<Boolean> fill = (o, was, now) -> {
-            if (now && source.getText().isEmpty()) showSource(source, sources);
-        };
-        // weak: the window's toggle outlives the pages it shows
-        showSource.addListener(new javafx.beans.value.WeakChangeListener<>(fill));
-        source.setUserData(fill);
-        if (showSource.get()) showSource(source, sources);
         source.setPrefRowCount(16);
-        getChildren().add(source);
+        showSource(source);
+        return source;
     }
 
     /** Fills [area] with the variant's source, scrolled to the line that names the variant (its title in quotes) when there is one. */
-    private void showSource(TextArea area, Sources sources) {
-        String text = sourceText(sources);
+    private void showSource(TextArea area) {
+        String text = sourceText();
         area.setText(text);
         int at = text.indexOf("\"" + variant.title() + "\"");
         if (at < 0) return;
@@ -99,13 +224,13 @@ final class VariantCard extends VBox {
         final int target = Math.max(0, line - 1);
         final int total = lines;
         javafx.application.Platform.runLater(() -> {
-            javafx.scene.Node content = area.lookup(".content");
+            Node content = area.lookup(".content");
             double h = content == null ? 0 : content.getBoundsInLocal().getHeight();
             if (h > 0) area.setScrollTop(h * target / total);
         });
     }
 
-    private String sourceText(Sources sources) {
+    private String sourceText() {
         Class<?> cls = variant.source();
         if (cls == null) return "// This variant names no source.";
         String text = sources.of(cls);
@@ -138,6 +263,11 @@ final class VariantCard extends VBox {
         return variant;
     }
 
+    /** The context the variant's node was made with. */
+    VariantContext context() {
+        return context;
+    }
+
     /** The variant's node, or {@code null} when it failed to build. */
     Node component() {
         return component;
@@ -150,5 +280,20 @@ final class VariantCard extends VBox {
 
     StackPane stage() {
         return stage;
+    }
+
+    /** The variant's stage as plugins see it. */
+    VariantStage view() {
+        return view;
+    }
+
+    /** The panel of the tab [name], or {@code null} when it is not there or not made yet. */
+    Node panel(String name) {
+        return panels.get(name);
+    }
+
+    /** The Source tab's text area, once opened. */
+    TextArea source() {
+        return source;
     }
 }
