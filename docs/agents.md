@@ -1,0 +1,47 @@
+# With AI agents
+
+Abanico is built so that an AI agent can build a component the way a person would: read the catalog, write a component and its variants,
+look at them, run the checks, and hand the pictures to a person to approve. The agent reaches Abanico through an MCP (Model Context
+Protocol) server for your project.
+
+## Set it up
+
+```sh
+./gradlew abanicoMcp
+```
+
+writes `build/abanico/mcp/abanico-mcp` (and `abanico-mcp.bat`) and prints what to add to the agent's MCP settings, such as `.mcp.json`
+for Claude Code:
+
+```json
+{
+  "mcpServers": {
+    "abanico": { "command": "/path/to/acme-workbench/build/abanico/mcp/abanico-mcp" }
+  }
+}
+```
+
+Write it again after your build's dependencies change. Before each tool that reads your project, the server compiles it
+(`./gradlew -q --offline classes`) and reads its classes again when they changed, so the agent sees its last edit without a restart. A
+compile error is the tool's answer.
+
+## The tools
+
+| Tool | What it does |
+|---|---|
+| `guide` | how to build a component with Abanico: the agent reads it first |
+| `list_variants` | the components and their variants' ids |
+| `manifest` | the catalog as JSON: each variant's description, source, inputs (kind, starting value, choices, range) and outputs |
+| `render_variant` | a variant as a picture, with input values of the agent's own: the agent sees it |
+| `check_variants` | the checks, as JSON, with a picture of each variant that changed or failed (the difference in pink) |
+| `new_component` | a new component's files |
+| `promote_component` | moves a done component to its library; refuses, and says why, until it is done |
+| `export_site` | the catalog as a static web site |
+
+**There is no tool to approve a picture**, and promote cannot be forced through the server. Approval is a person's: the agent says which
+pictures wait, and why it thinks they are right. See [Workflows](workflows.md) for how a person and an agent work together.
+
+## Without MCP
+
+An agent that runs commands can use the Gradle tasks directly: `abanicoManifest`, `abanicoRender` (and then read the PNG),
+`abanicoCheck`, `abanicoNew`, `abanicoPromote`. The repository's `AGENTS.md` and [the guide](guide.md) are written for agents too.

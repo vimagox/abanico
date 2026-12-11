@@ -51,6 +51,7 @@ public class AbanicoPlugin implements Plugin<Project> {
         ext.getReceived().convention("build/abanico");
         ext.getWidth().convention(640.0);
         ext.getHeadless().convention(true);
+        ext.getTitle().convention(project.getName());
         JavaPluginExtension java = project.getExtensions().getByType(JavaPluginExtension.class);
         ext.getJavaVersion().convention(project.provider(() -> java.getToolchain().getLanguageVersion().isPresent()
                 ? java.getToolchain().getLanguageVersion().get().asInt() : Integer.parseInt(JavaVersion.current().getMajorVersion())));
@@ -110,7 +111,7 @@ public class AbanicoPlugin implements Plugin<Project> {
                 });
         task(project, ext, tools, "abanicoExport", "The catalog as a static web site, in build/abanico/site. [-Pout=dir] [-Ptitle=name]", p -> {
             List<String> a = list("export", "--out", project.file(optional(p, "out", "build/abanico/site")).getPath(), "--title",
-                    optional(p, "title", project.getName()));
+                    optional(p, "title", ext.getTitle().get()));
             for (String s : ext.getExcept().get()) a.addAll(list("--except", s));
             return a;
         });

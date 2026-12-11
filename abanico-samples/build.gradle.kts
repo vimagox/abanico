@@ -8,6 +8,7 @@ abanico {
     stylesheets.add("/co/vimagox/abanico/samples/samples.css")
     // fails on purpose: it shows how Abanico reports a variant that throws
     except.add("Samples/Status/ProgressBar/Broken")
+    title.set("Abanico samples")
 }
 
 description = "A small component library shown with Abanico: the samples the README points to."

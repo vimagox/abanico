@@ -27,8 +27,11 @@ a { color: var(--link); }
 .top { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 16px; padding: 12px 24px; background: var(--surface);
   border-bottom: 1px solid var(--border); }
 .top::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 3px;
-  background: linear-gradient(90deg, var(--sun), var(--orange), var(--pink), var(--plum)); }
+  background: linear-gradient(90deg, var(--sun) 0 25%, var(--orange) 25% 50%, var(--pink) 50% 75%, var(--plum) 75%); } /* four steps, never a blend */
 .top h1 { margin: 0; font-size: 18px; font-weight: 650; }
+.top .home { align-self: stretch; display: flex; align-items: center; padding-right: 16px; border-right: 1px solid var(--border);
+  color: var(--muted); font-size: 13px; text-decoration: none; }
+.top .home:hover { color: var(--link); }
 .top .summary { margin: 0; color: var(--muted); font-size: 13px; }
 .top input { margin-left: auto; width: min(260px, 40vw); padding: 6px 10px; border: 1px solid var(--border); border-radius: 6px;
   background: var(--ground); color: var(--ink); font: inherit; }
@@ -78,6 +81,7 @@ footer { padding: 24px 32px 40px 244px; color: var(--muted); font-size: 13px; }
 </head>
 <body>
 <div class="top">
+  {{home}}
   <div>
     <h1>{{title}}</h1>
     <p class="summary">{{summary}}</p>

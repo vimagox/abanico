@@ -60,3 +60,15 @@ Look at the PNGs after a change to the app's look: they are the quickest way to 
 - A tool runs the command of the same name (`McpServer.call` builds its command line): add a command first, then its tool.
 - Nothing but protocol on stdout: `Main.main` sends `System.out` to stderr while the server runs.
 - No tool approves a picture or forces a promote. Keep it so.
+
+## The site and the docs
+
+- The docs are Markdown in `docs/`, read on GitHub and rendered for vimagox.co/abanico by `abanico-site`. `site/docs.txt` lists the pages
+  in order; a new page goes there too. Link between docs by file name (`workflows.md`); the site turns those into its pages, and any other
+  file of the repository into a GitHub link.
+- `site/` is the page template, `site.css`, the landing page (`index.html`) and the fonts (OFL, with their licences). The logos come from
+  `brand/`: copy the brand's files, never redraw them.
+- `./gradlew :abanico-site:site` writes the site to `abanico-site/build/site`, with the samples' catalog in `catalog/`. Every link is
+  relative. To publish it, copy that folder to `abanico/` in the vimagox.co repository and push it: Vercel deploys that repository.
+- The brand: the four fan colours appear together, in order, as solid steps (never a blend), and never mean success or error. Sora for
+  headings, Inter for text, JetBrains Mono for code.

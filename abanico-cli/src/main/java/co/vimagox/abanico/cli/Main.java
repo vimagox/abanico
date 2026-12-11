@@ -51,7 +51,7 @@ public final class Main {
             "                                the files of a new component: the component, its variants, a test",
             "  promote --package com.acme.name --to <library module> [--from <workbench module>] [--dry-run] [--force]",
             "                                moves a checked and approved component, and its tests, to its library",
-            "  export [--out build/abanico/site] [--title name]",
+            "  export [--out build/abanico/site] [--title name] [--home url --home-label text]",
             "                                the catalog as a static web site: every variant's picture, checks, inputs and outputs",
             "  mcp [--classpath dirs] [--compile command]",
             "                                an MCP server on stdin and stdout: these commands as tools, for AI agents (not approve).",

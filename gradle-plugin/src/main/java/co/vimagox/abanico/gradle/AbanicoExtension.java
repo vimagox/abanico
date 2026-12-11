@@ -24,6 +24,9 @@ public abstract class AbanicoExtension {
     /** Variants abanicoCheck leaves out, by the start of their ids: one that fails on purpose, to show how a failure looks. */
     public abstract ListProperty<String> getExcept();
 
+    /** The catalog's title, in abanicoExport's site: the project's name by default. */
+    public abstract Property<String> getTitle();
+
     /** The approved pictures' folder, from the project's. {@code src/test/abanico} by default. */
     public abstract Property<String> getApproved();
 

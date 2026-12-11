@@ -2,6 +2,8 @@
 
 <p align="center"><b>Every variant, side by side.</b><br>A JavaFX library to develop, showcase, document and test UI components and all their variants.</p>
 
+<p align="center"><a href="https://vimagox.co/abanico/">Site</a> · <a href="https://vimagox.co/abanico/docs/getting-started.html">Getting started</a> · <a href="https://vimagox.co/abanico/docs/workflows.html">Workflows</a> · <a href="https://vimagox.co/abanico/catalog/">A catalog</a></p>
+
 ---
 
 *Abanico* is Spanish for "a hand fan", and *un abanico de opciones* means "a range of options". You describe a component and its **variants**
@@ -12,7 +14,7 @@ running, with its description and its source. It runs on **Java 8 and on Java 11
 
 ## Status
 
-Early: `0.1.0-SNAPSHOT`, not on Maven Central yet. The API may change before 1.0. What is here is phases 1 to 5 of the [roadmap](#roadmap).
+Early: `0.1.0-SNAPSHOT`, not on Maven Central yet. The API may change before 1.0. What is here is phases 1 to 6 of the [roadmap](#roadmap). The docs are in [docs/](docs), and on [the site](https://vimagox.co/abanico/docs/getting-started.html).
 
 ## A component and its variants
 
@@ -282,6 +284,7 @@ Abanico depends on JavaFX at compile time only: your application brings the Java
 | `abanico-cli`     | The command line (list, manifest, render, check, approve, new, promote, export, guide) and the MCP server. |
 | `gradle-plugin`   | The `co.vimagox.abanico` Gradle plugin: the command line as tasks.                 |
 | `abanico-samples` | A small component library shown with Abanico.                                      |
+| `abanico-site`    | Abanico's web site, from `site/` and `docs/`: `./gradlew :abanico-site:site`. Not published. |
 
 ## Roadmap
 
@@ -294,7 +297,8 @@ Abanico depends on JavaFX at compile time only: your application brings the Java
    (a component's files), `promote` (from the workbench to your library, once checked and approved), and a guide for people and agents.
    Done.
 5. **For AI agents, and to share**: an MCP server with the same commands, and `export`, the catalog as a static web site. Done.
-6. A site, at vimagox.co/abanico.
+6. **A site**, at [vimagox.co/abanico](https://vimagox.co/abanico/): the docs (with [workflows](docs/workflows.md) for people and agents),
+   and the samples' catalog. Done.
 
 ## License
 

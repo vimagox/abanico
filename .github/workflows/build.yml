@@ -54,6 +54,15 @@ jobs:
           printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{}}}' \
             '{"jsonrpc":"2.0","id":2,"method":"tools/list"}' | abanico-samples/build/abanico/mcp/abanico-mcp | tee mcp.out
           grep -q '"render_variant"' mcp.out
+      - name: The site (vimagox.co/abanico)
+        if: matrix.java == 21
+        run: ./gradlew :abanico-site:site -Pabanico.java=21 -Porg.gradle.java.installations.auto-download=false
+      - name: Keep the site
+        if: matrix.java == 21
+        uses: actions/upload-artifact@v5
+        with:
+          name: site
+          path: abanico-site/build/site
       - name: Screenshots
         if: always()
         uses: actions/upload-artifact@v5

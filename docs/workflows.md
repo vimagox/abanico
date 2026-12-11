@@ -1,0 +1,102 @@
+# Workflows
+
+Abanico is built around one way of making components: each is built **on its own, in a workbench**, shown in all its variants, checked,
+looked at by a person, and only then **moved to your library**. This page describes that way for a person working alone, for an AI agent
+with a person reviewing, and for a team with continuous integration (CI). Take what fits.
+
+## The parts and who does what
+
+| Part | What it is |
+|------|------------|
+| **Workbench** | A project (or module) where components are built: Abanico's window runs there, and the checks. |
+| **Library** | Where finished components live, and what your applications depend on. |
+| **Variants** | The states a component has, each with the inputs it reads and the outputs it gives. Written by the author. |
+| **Checks** | Run by machines: each variant builds, keeps the accessibility rules, and looks like its approved picture. |
+| **Approval** | A person's decision that a picture is right. Kept in version control with who, when and with what inputs. |
+
+An **author** writes the component, its variants and its tests: a person or an agent. A **reviewer** looks at the pictures and approves
+them: always a person. The checks hold the line in between.
+
+Two rules make this work:
+
+1. **A picture is approved by a person who looked at it.** An agent never approves, and a changed picture is never approved to make a
+   check pass: a change is either a bug to fix or a decision a person makes.
+2. **A component is promoted only when it is done**: every variant passes and every picture is approved. `abanicoPromote` refuses before
+   then, and says why.
+
+## A person, alone
+
+1. **Start it**: `./gradlew abanicoNew -Pcomponent=Status/Pill -Ppackage=com.acme.pill`.
+2. **Describe its variants** in `PillVariants.java`: one for each state (empty, filled, disabled, an error, a long text, right to left),
+   each with its inputs and outputs. See [Variants, inputs and outputs](variants.md).
+3. **Build it in the window.** Run the workbench and keep the Pill open. Try the inputs in each variant's Inputs tab, watch the Outputs
+   tab, switch the Width, Text size, RTL and Theme tools: the states you did not think of show up here, and each is a new variant.
+4. **Test what it does**: tests that make a variant with values of their own and read its outputs.
+5. **Check it**: `./gradlew test` (or `abanicoCheck`). Fix what fails in the component: a label for a field, a name for a button, a
+   colour with enough contrast.
+6. **Approve it**: in the window, each variant's Checks tab shows its picture. Look at it at full size; approve what is right.
+7. **Promote it**: `./gradlew abanicoPromote -Ppackage=com.acme.pill -Pto=../acme-components -PdryRun=true` says what will move; without
+   `dryRun`, it moves the component and its tests. The variants stay in the workbench, which now depends on the library to show it.
+8. **Commit** the component, its tests and its approved pictures (`src/test/abanico`) together.
+
+## An agent, with a person reviewing
+
+The agent does the author's work; the person decides what is right and approves.
+
+**Set it up once.** `./gradlew abanicoMcp` writes an MCP server for the workbench and prints the lines for the agent's settings
+(`.mcp.json` for Claude Code, and most agents take the same). See [With AI agents](agents.md).
+
+**Ask for a component** the way you would ask a person: what it is for, the states it has, what it reads and what it gives, and the
+component it is like. For example:
+
+> Build a Pill in Status: a short word in a rounded box, in four tones (neutral, good, warning, bad), that can be dismissed with a small
+> close button. Its inputs are the text, the tone and whether it can be dismissed; its output is the dismissal. Follow Abanico's guide.
+
+**The agent then works in a loop**, with the server's tools:
+
+1. `guide`, once: the steps and the rules.
+2. `new_component`, then it writes the component and its variants.
+3. `render_variant` for each variant, with input values of its own (a long text, each tone, disabled): it sees each picture and fixes
+   what looks wrong. The server compiles first, so it sees its last edit; a compile error comes back as the answer.
+4. `check_variants` after each change, until every variant builds and keeps the rules. New pictures are not failures: they wait for you.
+5. It tells you which pictures wait for approval, and why it thinks they are right.
+
+**You review**: open the workbench, look at each variant and its Checks tab, try the inputs, and either approve or ask for changes. The
+agent never approves, and the server has no tool for it.
+
+**Then promote**: you, or the agent with `promote_component` (which refuses until every picture is approved). Review the move as you would
+any change, and commit.
+
+Agents work best with small, concrete components and with the states named up front. Ask for variants of the states that go wrong (an
+empty list, a very long name, an error): they are what reviewers look for.
+
+## Changing a component
+
+A change to a component changes its pictures. The checks say which:
+
+- **Changed** pictures fail, with the approved picture, the received one and their difference, in pink. In the window, the Checks tab
+  shows the three side by side.
+- If the change is a **bug**, fix it until the picture is the approved one again.
+- If the change is **wanted** (a new colour, a new spacing), a person looks at each changed picture and approves it. The approval record
+  says who and when, and the diff in version control shows the old picture and the new.
+
+A change to a shared style sheet can change many pictures at once. Look at each: that is the review.
+
+## With pull requests and CI
+
+- Run `./gradlew test` (or `abanicoCheck`) in CI. A changed picture fails the build; a new one is skipped until it is approved.
+- Keep the received and diff pictures as build artifacts (`build/abanico`), so a reviewer sees what changed without running anything.
+- Approve locally, in the window, and push the approved pictures with the change. A reviewer of the pull request sees them in the diff.
+- Pictures are kept **per platform** (`mac-fx21`, `linux-fx8`...), because text is drawn a little differently on each. Approve on the
+  platform CI runs on (a person on that platform, or from CI's received pictures after looking at them), or CI skips the picture checks.
+
+## Share the catalog
+
+`./gradlew abanicoExport -Ptitle="Acme components"` writes the catalog as a static web site: every variant's picture, what its checks say,
+its inputs and outputs. Publish it from CI on every change to your main branch, and designers, reviewers and other teams see the
+components as they are, without running anything. [The samples' catalog](https://vimagox.co/abanico/catalog/) is one.
+
+## More to come
+
+These are the workflows Abanico is built for today. Next: designers in the review, a library with many workbenches, and moving a component
+that already exists into Abanico. [Tell us](https://github.com/vimagox/abanico/issues) how you work.

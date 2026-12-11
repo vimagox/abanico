@@ -1,0 +1,129 @@
+<section class="hero">
+  <div class="wrap">
+    <h1>Every variant, side by side.</h1>
+    <p class="lead">Abanico is a JavaFX library to develop, showcase, document and test UI components. Describe each state a component has,
+      with its inputs and outputs, and Abanico shows them in a window, checks every one of them, and moves the component to your library
+      once a person has looked at it.</p>
+    <div class="actions">
+      <a class="button primary" href="{{root}}docs/getting-started.html">Get started</a>
+      <a class="button secondary" href="{{root}}catalog/">See a catalog</a>
+      <a class="button secondary" href="https://github.com/vimagox/abanico">GitHub</a>
+    </div>
+    <p class="versions">Java 8, and Java 11 to 25 with OpenJFX. MIT licensed. Early: 0.1.0-SNAPSHOT.</p>
+    <figure class="shot">
+      <img src="{{root}}docs/badge.png" alt="Abanico's window: a tree of components on the left, and a Badge in four variants, each in its card with a description" width="1280" height="820">
+      <figcaption>A Badge in its variants: each one running, with its description, inputs, outputs, source and checks.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <h2>From the workbench to your library</h2>
+    <p class="intro">A component is built on its own, in a workbench app, by a person or an AI agent. It moves to your library once every
+      variant passes its checks and a person has approved how it looks.</p>
+    <ol class="steps">
+      <li>
+        <h3>Describe</h3>
+        <p>Every state the component has is a variant: empty, filled, disabled, an error, a long text, right to left. Each declares the
+          inputs it reads and the outputs it gives.</p>
+        <span class="who">Person or agent</span>
+      </li>
+      <li>
+        <h3>Check</h3>
+        <p>Each variant builds, keeps the accessibility rules (names, labels, contrast) and looks like its approved picture. As JUnit tests,
+          or <code>abanicoCheck</code>.</p>
+        <span class="who">Automatic</span>
+      </li>
+      <li>
+        <h3>Approve</h3>
+        <p>A person looks at each new or changed picture in Abanico's Checks tab, side by side with the last one, and approves it. An agent
+          never does.</p>
+        <span class="who">Person</span>
+      </li>
+      <li>
+        <h3>Promote</h3>
+        <p><code>abanicoPromote</code> moves the component and its tests to your library. It refuses, and says why, until it is done.</p>
+        <span class="who">Person or agent</span>
+      </li>
+    </ol>
+    <p class="more"><a href="{{root}}docs/workflows.html">Workflows for people, agents, and both together →</a></p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap split">
+    <div>
+      <h3>A component and its variants</h3>
+      <p>A variant is a factory for a node. Declare what it reads and what it gives, and Abanico makes a control for each input, logs each
+        output, and can set them from a test, the command line or an agent.</p>
+      <p><a href="{{root}}docs/variants.html">Variants, inputs and outputs →</a></p>
+    </div>
+<pre><code>public final class BadgeVariants implements VariantSet {
+    public void describe(Catalog catalog) {
+        ComponentSpec badge = catalog.component("Status", "Badge")
+                .description("A word in a pill that says how something is.");
+
+        badge.variantWith("Any text", ctx -> {
+            Badge b = new Badge();
+            b.textProperty().bind(ctx.text("Text", "in review"));
+            ctx.input("Tone", b.toneProperty());
+            return b;
+        });
+    }
+}</code></pre>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <h2>What it does</h2>
+    <p class="intro">One library, in four parts you can take one at a time.</p>
+    <div class="features">
+      <div>
+        <h3>A window for your components</h3>
+        <p>A tree of components, a search, and each variant running in a card: side by side or one under the other, with its inputs,
+          outputs, source, checks and an inspector.</p>
+      </div>
+      <div>
+        <h3>Tools for every variant</h3>
+        <p>Your themes, widths from 320 to 1024, text up to 200%, right to left, backdrops and layout outlines. Plugins of your own do the
+          same.</p>
+      </div>
+      <div>
+        <h3>Checks as tests</h3>
+        <p>Every variant as a JUnit test, headless: it builds, keeps the WCAG rules JavaFX can tell, and matches its approved picture,
+          kept per platform in version control.</p>
+      </div>
+      <div>
+        <h3>A command line and Gradle</h3>
+        <p>List, render a variant to PNG with values of your own, check, approve, start a component and promote it: as tasks of the
+          <code>co.vimagox.abanico</code> plugin.</p>
+      </div>
+      <div>
+        <h3>For AI agents</h3>
+        <p>An MCP server for your project: the agent reads the catalog, sees the variants it renders, runs the checks and gets a picture of
+          what changed. It compiles first, so it sees its last edit.</p>
+      </div>
+      <div>
+        <h3>A catalog to share</h3>
+        <p><code>abanicoExport</code> writes your components as a static web site: every variant's picture, its inputs and outputs, and
+          what its checks say. <a href="{{root}}catalog/">Like this one</a>.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap split">
+    <div>
+      <h3>Checks a person signs off</h3>
+      <p>A changed picture is a failure, shown with the approved and received pictures and the difference in pink. A new one waits for a
+        person. Approving keeps the picture with a record of who, when, and with which input values.</p>
+      <p><a href="{{root}}docs/checks.html">Checks and approvals →</a></p>
+    </div>
+    <figure class="shot flush">
+      <img src="{{root}}docs/checks.png" alt="The Checks tab: an approved picture next to a changed one, and their difference" width="1280" height="820">
+    </figure>
+  </div>
+</section>

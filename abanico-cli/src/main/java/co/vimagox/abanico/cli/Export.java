@@ -27,6 +27,9 @@ import java.util.Map;
  * where it is described. Also the manifest, as manifest.json. Each variant is checked, so its received picture is updated, as by check.
  */
 final class Export {
+    /** Where the link home goes when --home is not given: a site that puts the catalog in its pages writes its own link there. */
+    static final String HOME = "<!-- abanico:home -->";
+
     private final Args args;
     private final Main main;
 
@@ -38,6 +41,7 @@ final class Export {
     int run() throws Exception {
         Path site = Paths.get(args.get("out", "build/abanico/site")).toAbsolutePath().normalize();
         String title = args.get("title", "Components");
+        String home = args.get("home", null);
         Catalog catalog = main.catalog(args);
         VariantCheck.Options options = main.options(args);
         List<String> only = args.all("only"), except = args.all("except");
@@ -80,6 +84,7 @@ final class Export {
         if (section != null) nav.append("</ul>\n");
 
         String page = template()
+                .replace("{{home}}", home == null ? HOME : "<a class=\"home\" href=\"" + h(home) + "\">← " + h(args.get("home-label", "Home")) + "</a>")
                 .replace("{{title}}", h(title))
                 .replace("{{summary}}", h(variants + " variants of " + countComponents(manifest) + " components · " + approved + " approved · "
                         + failed + " failing · " + Approvals.platform()))
