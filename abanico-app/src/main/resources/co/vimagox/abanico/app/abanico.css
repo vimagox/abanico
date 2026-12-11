@@ -78,6 +78,30 @@
     -fx-fill: -abanico-ink;
 }
 
+/* an app's own brand (Abanico.create().brand(...)): its logo as given; with a dark logo, the two swap in the dark app */
+.abanico-brand-name {
+    -fx-text-fill: -abanico-ink;
+    -fx-font-weight: bold;
+}
+
+.abanico-brand-dark,
+.abanico.dark .abanico-brand-light {
+    visibility: hidden;
+}
+
+.abanico.dark .abanico-brand-dark {
+    visibility: visible;
+}
+
+.abanico-built-with {
+    -fx-padding: 8 0 0 0;
+    -fx-opacity: 0.8;
+}
+
+.abanico-built-with .abanico-muted {
+    -fx-font-size: 11px;
+}
+
 .abanico-search {
     -fx-background-color: -abanico-ground;
     -fx-background-radius: 6;

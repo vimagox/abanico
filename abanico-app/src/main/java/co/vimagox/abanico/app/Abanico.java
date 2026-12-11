@@ -59,6 +59,7 @@ public final class Abanico {
     private boolean builtInPlugins = true;
     private boolean discoverPlugins = true;
     private Approvals approvals;
+    private AppBrand brand;
 
     private Abanico() {}
 
@@ -99,9 +100,31 @@ public final class Abanico {
         return this;
     }
 
-    /** A style sheet for the app itself, after its own: to restyle Abanico (its colours are {@code -abanico-*} looked-up colours). */
+    /**
+     * A style sheet for the app itself, after its own: to restyle Abanico. Its colours are {@code -abanico-*} looked-up colours set on
+     * {@code .abanico} (and {@code .abanico.dark} for the dark app): {@code -abanico-link} is the accent (links, the chosen tool), with
+     * {@code -abanico-selected} and {@code -abanico-hover}. Its faces are three classes: {@code .abanico-font-display} (headings),
+     * {@code .abanico-font-text} and {@code .abanico-font-mono}; set {@code -fx-font-family} on them. Nothing here reaches the variants.
+     */
     public Abanico appStylesheet(String stylesheet) {
         chromeStylesheets.add(resolve(stylesheet));
+        return this;
+    }
+
+    /**
+     * The app's own brand, where Abanico's logo is (the sidebar's top left and the home page), with a quiet "Built with Abanico" kept on the
+     * home page. [name] is the logo's accessible text, and is shown instead when there is no logo. [logo] is a file, shown as it is: a PNG
+     * (or JPEG, GIF), not an SVG, which JavaFX does not read; as a classpath resource ({@code /acme/logo.png}), a URL or a path on disk.
+     * Give it at twice the height it is shown at (52 pixels in the sidebar, 88 on the home page) for sharp screens; {@code null} for the name
+     * in text.
+     */
+    public Abanico brand(String name, String logo) {
+        return brand(name, logo, null);
+    }
+
+    /** {@link #brand(String, String)}, with [darkLogo] shown instead in the dark app ({@code null}: the same logo in both). */
+    public Abanico brand(String name, String logo, String darkLogo) {
+        this.brand = new AppBrand(name, image(logo), image(darkLogo));
         return this;
     }
 
@@ -188,7 +211,7 @@ public final class Abanico {
         Catalog c = catalog.get();
         for (VariantSet s : extraSets) c.add(s);
         return new AbanicoWindow(new Settings(title, stateKey == null ? title : stateKey, c, stylesheets, chromeStylesheets, sourceRoots, console,
-                allPlugins()));
+                allPlugins(), brand));
     }
 
     private List<Plugin> allPlugins() {
@@ -220,6 +243,24 @@ public final class Abanico {
         return url.toExternalForm();
     }
 
+    /** [file] as a URL: a URL as it is, else a classpath resource, else a path on disk. {@code null} stays {@code null}. */
+    static String image(String file) {
+        if (file == null) return null;
+        if (file.toLowerCase(java.util.Locale.ROOT).matches(".*\\.svgz?([?#].*)?")) {
+            throw new IllegalArgumentException("JavaFX cannot show an SVG logo (" + file + "): give a PNG, at twice the height it is shown at");
+        }
+        // a scheme of two letters or more (http:, file:, jar:), not a Windows drive (C:)
+        if (file.matches("[A-Za-z][A-Za-z0-9+.-]+:.*")) return file;
+        String name = file.startsWith("/") ? file.substring(1) : file;
+        ClassLoader loader = Thread.currentThread().getContextClassLoader();
+        URL url = loader == null ? null : loader.getResource(name);
+        if (url == null) url = Abanico.class.getResource("/" + name);
+        if (url != null) return url.toExternalForm();
+        Path path = Paths.get(file);
+        if (java.nio.file.Files.isRegularFile(path)) return path.toAbsolutePath().toUri().toString();
+        throw new IllegalArgumentException("No logo " + file + " on the classpath or on disk");
+    }
+
     /** What a window is made from. */
     static final class Settings {
         final String title;
@@ -230,9 +271,11 @@ public final class Abanico {
         final List<Path> sourceRoots;
         final boolean console;
         final List<Plugin> plugins;
+        /** The app's own brand, or {@code null} for Abanico's. */
+        final AppBrand brand;
 
         Settings(String title, String stateKey, Catalog catalog, List<String> stylesheets, List<String> chromeStylesheets, List<Path> sourceRoots,
-                 boolean console, List<Plugin> plugins) {
+                 boolean console, List<Plugin> plugins, AppBrand brand) {
             this.title = title;
             this.stateKey = stateKey;
             this.catalog = catalog;
@@ -241,6 +284,7 @@ public final class Abanico {
             this.sourceRoots = Collections.unmodifiableList(new ArrayList<>(sourceRoots));
             this.console = console;
             this.plugins = Collections.unmodifiableList(new ArrayList<>(plugins));
+            this.brand = brand;
         }
     }
 

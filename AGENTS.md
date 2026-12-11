@@ -11,13 +11,23 @@ and panels; Abanico's own are in `co.vimagox.abanico.app.plugins`); `abanico-tes
 `abanico-cli` is the command line (list, manifest, render, check, approve, new, promote, export, guide) and the MCP server (`mcp`), and
 `gradle-plugin` (an included build, plugin id `co.vimagox.abanico`) runs it as tasks; `abanico-samples` is a small library that uses all of it.
 
+## Two ways to use it
+
+- **(a) An app repository with a workbench**: a component is built in the workbench, a person approves its pictures, and
+  `abanicoPromote` moves it into a library. The approved pictures guard its look from then on.
+- **(b) A library repository**: the components are written in place in the library; the workbench module holds only variants; nothing
+  is promoted; pictures are optional or off (`abanico { pictures.set(false) }`, `@AbanicoChecks(pictures = false)`, and the app
+  launched without `.checks(...)`). Such a library checks its looks in its own tests and has a person look at the workbench live.
+
+Abanico serves both: a change for one must not break the other (above all, the picture flow of (a): approve, compare, promote).
+
 Building a component *with* Abanico (not working on Abanico): follow [docs/guide.md](docs/guide.md) (`./gradlew abanicoGuide`). The guide
 is the CLI's resource `guide.md`; keep the two the same.
 
 ## Build and test
 
 ```sh
-./gradlew build                                   # Java 8 (a JDK 8 that bundles JavaFX), tests headless
+./gradlew build                                   # Java 8 (a JDK 8 that bundles JavaFX), tests headless; the Gradle plugin's too
 ./gradlew test -Pabanico.java=17                  # or 21, 25: OpenJFX from Maven Central
 ./gradlew :abanico-samples:run                    # the samples in a window
 ./gradlew :abanico-samples:test                   # also writes the window as PNGs to abanico-samples/build/screenshots
@@ -33,7 +43,8 @@ Look at the PNGs after a change to the app's look: they are the quickest way to 
 - **JavaFX is compileOnly** in the libraries: the application brings its own. Do not add it as an `api` or `implementation` dependency.
 - **No other runtime dependencies** in `abanico-api` and `abanico-app`.
 - **Isolation**: every rule in `abanico.css` names an `abanico-*` class, so none reaches a variant. Never style a bare `.button`, `.label` or
-  `.root` there. Fonts go on the app's own nodes, never on `AbanicoWindow` itself (variants would inherit them).
+  `.root` there. Fonts go on the app's own nodes, as a face class (`Fonts.use`) an app's sheet can override, never as an inline style and never on
+  `AbanicoWindow` itself (variants would inherit them).
 - **Plugins** use the public API only (`Plugin`, `PluginHost`, `VariantStage`, `Tool`): Abanico's own plugins are in their own package to
   keep it so. A plugin's `apply` sets what it changes, also back, and adds nothing twice: it runs again on every refresh.
 - **Overloads and lambdas**: no two public methods that a lambda or a constructor reference could both fit (that is why

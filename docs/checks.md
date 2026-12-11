@@ -15,6 +15,10 @@ Every variant is checked, headless: as a JUnit test of its own, with `abanicoChe
 
 A variant with **no approved picture** yet is skipped, not failed: a person approves it.
 
+Pictures can be turned off, for a library that checks its looks another way (see [Workflows](workflows.md)): `@AbanicoChecks(pictures =
+false)`, `abanico { pictures.set(false) }` for `abanicoCheck` and the MCP server, `--pictures false` on the command line. The checks are then
+1 and 2, and `abanicoCheck` says `pictures: off`.
+
 ## As JUnit tests
 
 ```java

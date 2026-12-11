@@ -17,25 +17,26 @@ import java.util.Map;
 import java.util.function.Consumer;
 
 /**
- * The page the app opens on: the catalog's name and size, the components opened last, and a card per section (the first part of a
- * component's path) with what is in it.
+ * The page the app opens on: the logo (Abanico's, or the app's own with a quiet "Built with Abanico" at the foot), the catalog's name
+ * and size, the components opened last, and a card per section (the first part of a component's path) with what is in it.
  */
 final class HomeView extends ScrollPane {
     static final int PER_SECTION = 6;
 
-    HomeView(String title, Catalog catalog, List<String> recents, Consumer<String> open) {
+    /** [brand]: the app's own name and logo, or {@code null} for Abanico's. */
+    HomeView(String title, AppBrand brand, Catalog catalog, List<String> recents, Consumer<String> open) {
         getStyleClass().add("abanico-page-scroll");
         setFitToWidth(true);
         VBox page = new VBox(24);
         page.getStyleClass().addAll("abanico-page", "abanico-home");
-        page.setStyle(Fonts.style(Fonts.TEXT));
+        Fonts.use(page, Fonts.TEXT);
 
         VBox hero = new VBox(8);
-        hero.getChildren().add(Brand.logo(44, false));
-        if (!"Abanico".equals(title)) {
+        hero.getChildren().add(brand != null ? brand.logo(44) : Brand.logo(44, false));
+        if (!"Abanico".equals(title) && (brand == null || !brand.name.equals(title))) {
             Label name = new Label(title);
             name.getStyleClass().add("abanico-h1");
-            name.setStyle(Fonts.style(Fonts.DISPLAY));
+            Fonts.use(name, Fonts.DISPLAY);
             hero.getChildren().add(name);
         }
         int components = catalog.components().size();
@@ -80,7 +81,7 @@ final class HomeView extends ScrollPane {
             card.setPrefWidth(300);
             Label name = new Label(e.getKey());
             name.getStyleClass().add("abanico-h3");
-            name.setStyle(Fonts.style(Fonts.DISPLAY));
+            Fonts.use(name, Fonts.DISPLAY);
             int n = e.getValue().size();
             Label count = new Label(n == 1 ? "1 component" : n + " components");
             count.getStyleClass().add("abanico-count");
@@ -96,13 +97,24 @@ final class HomeView extends ScrollPane {
             cards.getChildren().add(card);
         }
         page.getChildren().add(cards);
+        if (brand != null) page.getChildren().add(builtWith());
         setContent(page);
+    }
+
+    /** "Built with Abanico", small and muted, with the fan: Abanico's line on an app that shows its own brand. */
+    static HBox builtWith() {
+        Label text = new Label("Built with Abanico");
+        text.getStyleClass().add("abanico-muted");
+        HBox line = new HBox(6, Brand.mark(12), text);
+        line.setAlignment(Pos.CENTER_LEFT);
+        line.getStyleClass().add("abanico-built-with");
+        return line;
     }
 
     private static Label heading(String text) {
         Label l = new Label(text);
         l.getStyleClass().add("abanico-h3");
-        l.setStyle(Fonts.style(Fonts.DISPLAY));
+        Fonts.use(l, Fonts.DISPLAY);
         return l;
     }
 

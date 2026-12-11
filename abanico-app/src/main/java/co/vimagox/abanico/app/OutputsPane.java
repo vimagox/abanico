@@ -20,7 +20,7 @@ final class OutputsPane extends VBox {
     OutputsPane(VariantContext context) {
         super(6);
         getStyleClass().add("abanico-outputs");
-        setStyle(Fonts.style(Fonts.TEXT));
+        Fonts.use(this, Fonts.TEXT);
 
         Label declared = new Label(context.outputNames().isEmpty() ? "No outputs declared" : String.join(" · ", context.outputNames()));
         declared.getStyleClass().add("abanico-muted");
@@ -44,7 +44,7 @@ final class OutputsPane extends VBox {
                 setText(empty || item == null ? null : line(item));
             }
         });
-        log.setStyle(Fonts.style(Fonts.MONO));
+        Fonts.use(log, Fonts.MONO);
         context.outputs().addListener((ListChangeListener<Output>) c -> {
             if (!log.getItems().isEmpty()) log.scrollTo(log.getItems().size() - 1);
         });
@@ -54,7 +54,7 @@ final class OutputsPane extends VBox {
     private static Label placeholder() {
         Label none = new Label("Nothing yet: use the variant");
         none.getStyleClass().add("abanico-muted");
-        none.setStyle(Fonts.style(Fonts.TEXT));
+        Fonts.use(none, Fonts.TEXT);
         return none;
     }
 

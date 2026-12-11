@@ -10,6 +10,7 @@ import org.gradle.api.provider.Property;
  * abanico {
  *     stylesheets.add("/acme/acme.css")
  *     approved.set("src/test/abanico")
+ *     pictures.set(false)   // a library that checks its looks otherwise: abanicoCheck checks builds and accessibility only
  * }
  * </pre>
  */
@@ -29,6 +30,12 @@ public abstract class AbanicoExtension {
 
     /** The approved pictures' folder, from the project's. {@code src/test/abanico} by default. */
     public abstract Property<String> getApproved();
+
+    /**
+     * Whether abanicoCheck takes each variant's picture and compares it with the approved one. On by default. Off, it checks only that each
+     * variant builds and keeps the accessibility rules, as {@code @AbanicoChecks(pictures = false)} does, and says "pictures: off".
+     */
+    public abstract Property<Boolean> getPictures();
 
     /** The received pictures' folder. {@code build/abanico} by default. */
     public abstract Property<String> getReceived();

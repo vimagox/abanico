@@ -1,8 +1,14 @@
 # Workflows
 
-Abanico is built around one way of making components: each is built **on its own, in a workbench**, shown in all its variants, checked,
-looked at by a person, and only then **moved to your library**. This page describes that way for a person working alone, for an AI agent
-with a person reviewing, and for a team with continuous integration (CI). Take what fits.
+Abanico is used in two ways:
+
+- **An app repository with a workbench**: each component is built **on its own, in a workbench**, shown in all its variants, checked,
+  looked at by a person, its pictures approved, and only then **moved to your library**. Most of this page describes that way, for a
+  person working alone, for an AI agent with a person reviewing, and for a team with continuous integration (CI).
+- **A library repository**: the components are written in the library itself, and a workbench holds only their variants. See
+  [A library repository](#a-library-repository), at the end.
+
+Take what fits.
 
 ## The parts and who does what
 
@@ -95,6 +101,40 @@ A change to a shared style sheet can change many pictures at once. Look at each:
 `./gradlew abanicoExport -Ptitle="Acme components"` writes the catalog as a static web site: every variant's picture, what its checks say,
 its inputs and outputs. Publish it from CI on every change to your main branch, and designers, reviewers and other teams see the
 components as they are, without running anything. [The samples' catalog](https://vimagox.co/abanico/catalog/) is one.
+
+## A library repository
+
+When the repository is the component library itself, there is nothing to promote: each component is written in place, in its final
+package, with its tests, and a workbench module beside it holds only the variants and the Abanico checks.
+
+```
+settings.gradle.kts         include("library", "workbench")
+library/                    the components and their tests; no dependency on Abanico
+workbench/                  the variants (a VariantSet per component), the checks, and a main that opens Abanico
+```
+
+Pictures are optional here. An approved picture proves a look is unchanged, not that it is right, and pictures differ from one machine to
+the next. A library may instead check each state's look in its own tests, from the styles JavaFX resolved (the border, fill and text colour
+of each state), and have a person look at the real thing in the workbench, on each JavaFX version it supports, before a release. Then:
+
+```kotlin
+// workbench/build.gradle.kts
+plugins { id("co.vimagox.abanico") }
+dependencies { implementation(project(":library")) }
+abanico { pictures.set(false) }
+```
+
+```java
+@RunWith(AbanicoRunner.class)
+@AbanicoChecks(pictures = false)
+public class WorkbenchChecksTest {}
+```
+
+and open the workbench without `.checks(...)`: its Checks tab shows the accessibility rules only. `abanicoCheck` says `pictures: off`, and
+checks that every variant builds and keeps the accessibility rules; so does an agent's `check_variants`. Keep pictures where they are the
+best proof (a component that is drawn rather than styled, such as a chart), in a workbench of its own with pictures on.
+
+The rest of this page still holds: variants for every state, an agent that never approves a look for a person, the catalog shared as a site.
 
 ## More to come
 

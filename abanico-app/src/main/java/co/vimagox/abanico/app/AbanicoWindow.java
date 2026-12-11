@@ -54,6 +54,9 @@ public final class AbanicoWindow extends BorderPane {
         // The text face goes on the app's own parts (sidebar, home, console, headings), never on this root: the variants would inherit it.
         getStyleClass().add("abanico");
         getStylesheets().add(AbanicoWindow.class.getResource("abanico.css").toExternalForm());
+        String faces = Fonts.stylesheet();
+        if (faces != null) getStylesheets().add(faces);
+        // an app's own sheets last, so they win over both
         getStylesheets().addAll(settings.chromeStylesheets);
 
         fanLayout.set(state.getBoolean("fan", false));
@@ -77,7 +80,7 @@ public final class AbanicoWindow extends BorderPane {
         theme.textProperty().bind(javafx.beans.binding.Bindings.when(dark).then("Light").otherwise("Dark"));
         theme.setOnAction(e -> dark.set(!dark.get()));
 
-        sidebar = new Sidebar(settings.catalog, this::open, this::home, consoleButton, theme);
+        sidebar = new Sidebar(settings.catalog, this::open, this::home, consoleButton, theme, settings.brand);
         content.getStyleClass().add("abanico-content");
         split = new SplitPane(sidebar, content);
         split.getStyleClass().add("abanico-split");
@@ -120,7 +123,7 @@ public final class AbanicoWindow extends BorderPane {
         if (show) {
             if (console == null) {
                 console = new Console(() -> consoleShown.set(false));
-                console.setStyle(Fonts.style(Fonts.TEXT));
+                Fonts.use(console, Fonts.TEXT);
             }
             if (!withConsole.getItems().contains(console)) {
                 withConsole.getItems().add(console);
@@ -160,7 +163,7 @@ public final class AbanicoWindow extends BorderPane {
     public void home() {
         open = null;
         state.put("open", null);
-        content.getChildren().setAll(new HomeView(settings.title, settings.catalog, state.recents(), this::open));
+        content.getChildren().setAll(new HomeView(settings.title, settings.brand, settings.catalog, state.recents(), this::open));
         sidebar.select(null);
     }
 

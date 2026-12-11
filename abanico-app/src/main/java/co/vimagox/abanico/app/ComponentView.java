@@ -46,17 +46,17 @@ final class ComponentView extends ScrollPane {
         if (!where.isEmpty()) {
             Label crumbs = new Label(String.join("  ›  ", where));
             crumbs.getStyleClass().add("abanico-crumbs");
-            crumbs.setStyle(Fonts.style(Fonts.TEXT));
+            Fonts.use(crumbs, Fonts.TEXT);
             page.getChildren().add(crumbs);
         }
 
         Label name = new Label(component.name());
         name.getStyleClass().add("abanico-h1");
-        name.setStyle(Fonts.style(Fonts.DISPLAY));
+        Fonts.use(name, Fonts.DISPLAY);
         int n = component.variants().size();
         Label count = new Label(n == 1 ? "1 variant" : n + " variants");
         count.getStyleClass().add("abanico-count");
-        count.setStyle(Fonts.style(Fonts.TEXT));
+        Fonts.use(count, Fonts.TEXT);
         HBox title = new HBox(12, name, fanDots(), count);
         title.setAlignment(Pos.CENTER_LEFT);
         page.getChildren().add(title);
@@ -64,7 +64,7 @@ final class ComponentView extends ScrollPane {
         if (component.description() != null && !component.description().trim().isEmpty()) {
             Label description = new Label(component.description());
             description.getStyleClass().add("abanico-lead");
-            description.setStyle(Fonts.style(Fonts.TEXT));
+            Fonts.use(description, Fonts.TEXT);
             description.setWrapText(true);
             page.getChildren().add(description);
         }
@@ -103,7 +103,7 @@ final class ComponentView extends ScrollPane {
         HBox tools = new HBox(12, segments, pluginTools, source);
         tools.setAlignment(Pos.CENTER_LEFT);
         tools.getStyleClass().add("abanico-toolbar");
-        tools.setStyle(Fonts.style(Fonts.TEXT));
+        Fonts.use(tools, Fonts.TEXT);
         page.getChildren().add(tools);
 
         int i = 0;

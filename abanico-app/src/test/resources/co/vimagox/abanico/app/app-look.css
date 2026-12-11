@@ -1,0 +1,8 @@
+/* An app's own look for Abanico: an accent of its own and a text face of its own. It must not reach the variants. */
+.abanico {
+    -abanico-link: #00AA00;
+}
+
+.abanico-font-text {
+    -fx-font-family: "Monospaced";
+}

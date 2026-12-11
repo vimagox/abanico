@@ -43,8 +43,9 @@ public final class Main {
             "                                the catalog as JSON: components, variants, inputs, outputs, sources",
             "  render <variant id> --out f.png [--width 640] [--set Name=value]...",
             "                                a variant as a picture, with input values of your own",
-            "  check [--only prefix]... [--except prefix]... [--json]",
+            "  check [--only prefix]... [--except prefix]... [--pictures false] [--json]",
             "                                every variant: builds, keeps the accessibility rules, is its approved picture",
+            "                                (with --pictures false, no picture is taken or compared)",
             "  approve <variant id> [--by name]",
             "                                keeps a variant's received picture as approved (a person looked at it)",
             "  new <Section/Name> --package com.acme.name [--src dir] [--resources dir] [--test dir]",
@@ -62,7 +63,8 @@ public final class Main {
             "  --variants com.acme.AcmeVariants   a VariantSet to add (besides those registered)",
             "  --stylesheet /acme/acme.css        the components' style sheet (repeat for more)",
             "  --approved dir --received dir      the checks' folders (src/test/abanico, build/abanico)",
-            "  --width 640                        the width variants are laid out and pictured at");
+            "  --width 640                        the width variants are laid out and pictured at",
+            "  --pictures false                   check takes no pictures (only builds and accessibility); others ignore it");
 
     final PrintStream out;
     final PrintStream err;
@@ -285,10 +287,23 @@ public final class Main {
         return sheets;
     }
 
-    /** Checks the variants whose ids start with one of [only] (all when empty). */
+    /** Whether check takes and compares pictures: {@code --pictures true|false} (on by default). */
+    static boolean pictures(Args args) {
+        String v = args.get("pictures", "true").trim().toLowerCase(java.util.Locale.ROOT);
+        if (v.equals("true") || v.equals("on")) return true;
+        if (v.equals("false") || v.equals("off")) return false;
+        throw new Args.UsageException("--pictures takes true or false, not " + v);
+    }
+
+    /** Checks the variants whose ids start with one of [only] (all when empty), with their pictures. */
     List<VariantCheck.Result> checks(Args args, List<String> only) throws Exception {
+        return checks(args, only, true);
+    }
+
+    /** Checks the variants whose ids start with one of [only] (all when empty); [pictures] false: none is taken or compared. */
+    List<VariantCheck.Result> checks(Args args, List<String> only, boolean pictures) throws Exception {
         Catalog c = catalog(args);
-        VariantCheck.Options o = options(args);
+        VariantCheck.Options o = options(args).pictures(pictures);
         List<VariantCheck.Result> results = new ArrayList<>();
         List<String> except = args.all("except");
         for (ComponentSpec s : c.components()) {
@@ -312,7 +327,8 @@ public final class Main {
     }
 
     private int check(Args args) throws Exception {
-        List<VariantCheck.Result> results = checks(args, args.all("only"));
+        boolean pictures = pictures(args);
+        List<VariantCheck.Result> results = checks(args, args.all("only"), pictures);
         int failed = 0, waiting = 0;
         List<Object> json = new ArrayList<>();
         for (VariantCheck.Result r : results) {
@@ -327,8 +343,8 @@ public final class Main {
         if (args.flag("json")) {
             out.print(JsonOut.write(json));
         } else {
-            out.println(results.size() + " variants checked: " + (results.size() - failed) + " passed, " + failed + " failed, " + waiting
-                    + " pictures waiting for approval (" + Approvals.platform() + ")");
+            out.println(results.size() + " variants checked: " + (results.size() - failed) + " passed, " + failed + " failed, "
+                    + (pictures ? waiting + " pictures waiting for approval (" + Approvals.platform() + ")" : "pictures: off"));
         }
         return failed == 0 ? 0 : 1;
     }

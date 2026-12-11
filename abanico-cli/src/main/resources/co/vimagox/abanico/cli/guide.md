@@ -54,7 +54,13 @@ New pictures wait for a person: open the workbench in Abanico (with `.checks("sr
 and its picture in the **Checks** tab, and **Approve** it. An agent does not approve pictures: it says which ones wait, and why they look
 right. A picture that changed is a failure to understand, not to approve away.
 
+A library that checks its looks in its own tests instead turns pictures off (`abanico { pictures.set(false) }`,
+`@AbanicoChecks(pictures = false)`): then a person looks at the variants live in the workbench, and nothing waits for approval.
+
 ## 6. Promote it
+
+In an app repository, the component moves from the workbench to its library. (In a library repository, where the component is already
+written in the library and the workbench holds only variants, skip this step.)
 
     ./gradlew abanicoPromote -Ppackage=com.acme.badge -Pto=../acme-components -PdryRun=true
 

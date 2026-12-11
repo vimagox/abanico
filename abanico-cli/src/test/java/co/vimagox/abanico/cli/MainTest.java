@@ -96,6 +96,21 @@ public class MainTest {
     }
 
     @Test
+    public void checksWithPicturesOff_takeNoPicture_andSaySo() throws Exception {
+        assertEquals(0, run(folders("check", "--only", "Fixture/Field", "--pictures", "false")));
+        assertTrue(out, out.contains("pictures: off"));
+        assertFalse(out, out.contains("waiting for approval"));
+        assertFalse("no received picture", Files.exists(tmp.getRoot().toPath().resolve("received")));
+        // a variant that throws still fails
+        assertEquals(1, run(folders("check", "--pictures", "off")));
+        assertTrue(out, out.contains("1 failed"));
+        assertEquals(0, run(folders("check", "--only", "Fixture/Field", "--pictures", "false", "--json")));
+        assertTrue(out, out.contains("\"status\": \"not_taken\""));
+        assertEquals(2, run(folders("check", "--pictures", "maybe")));
+        assertTrue(err, err.contains("--pictures takes true or false"));
+    }
+
+    @Test
     public void newWritesAComponentsFiles_once() throws Exception {
         Path root = tmp.getRoot().toPath();
         String[] cmd = {"new", "Status/Date picker", "--package", "com.acme.date", "--src", root + "/src/main/java", "--resources",

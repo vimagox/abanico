@@ -12,6 +12,7 @@ abanico {
     stylesheets.add("/com/acme/acme.css")     // the components' style sheets
     except.add("Status/Broken")               // variants abanicoCheck and abanicoExport leave out
     title.set("Acme components")              // the exported catalog's title
+    pictures.set(false)                       // abanicoCheck (and check_variants) take no pictures: builds and accessibility only
     // approved, received: src/test/abanico, build/abanico; width: 640; headless: true; variantSets: VariantSets to add
 }
 ```
@@ -21,7 +22,7 @@ abanico {
 | `abanicoList` | the components and their variants |
 | `abanicoManifest` | the catalog as JSON, in `build/abanico/manifest.json`: components, variants, inputs (kind, starting value, choices, range), outputs, sources |
 | `abanicoRender` | a variant as a picture: `-Pvariant="Status/Badge/Any text" -Pset="Text=Late,Tone=WARNING" [-Pout=file.png]` |
-| `abanicoCheck` | every variant checked; fails when one fails: `[-Ponly=Status/Badge]` |
+| `abanicoCheck` | every variant checked; fails when one fails: `[-Ponly=Status/Badge]`. Says `pictures: off` when `pictures` is false |
 | `abanicoApprove` | keeps a variant's received picture as approved: `-Pvariant=... [-Papprover=name]` |
 | `abanicoNew` | a new component's files: `-Pcomponent=Status/Pill -Ppackage=com.acme.pill` |
 | `abanicoPromote` | moves a done component, with its tests, to its library: `-Ppackage=com.acme.pill -Pto=../acme-components [-PdryRun=true] [-Pforce=true]` |

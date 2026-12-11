@@ -150,6 +150,13 @@ public class McpServerTest {
     }
 
     @Test
+    public void theServersPicturesOff_reachesCheckVariants() throws Exception {
+        List<Map<?, ?>> r = talk(options("--pictures", "false"), call(1, "check_variants", "{\"only\":[\"Fixture/Field\"]}"));
+        assertTrue(text(r.get(0)), text(r.get(0)).contains("\"status\": \"not_taken\""));
+        assertEquals(0, images(r.get(0)));
+    }
+
+    @Test
     public void readsTheProjectsClassesAgain_whenTheyChange() throws Exception {
         Path classes = tmp.newFolder("classes").toPath(), src = tmp.newFolder("src").toPath();
         Files.createDirectories(classes.resolve("META-INF/services"));

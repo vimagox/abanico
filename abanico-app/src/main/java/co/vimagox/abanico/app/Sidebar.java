@@ -21,8 +21,9 @@ import java.util.Map;
 import java.util.function.Consumer;
 
 /**
- * The left of the window: the logo (back to the home page), a search that narrows the tree as it is typed (Enter opens the first component
- * found, Escape clears it), the tree of components by path, and at the foot the Console and the light or dark app.
+ * The left of the window: the logo, Abanico's or the app's own (back to the home page), a search that narrows the tree as it is typed
+ * (Enter opens the first component found, Escape clears it), the tree of components by path, and at the foot the Console and the light
+ * or dark app.
  */
 final class Sidebar extends VBox {
     private final Catalog catalog;
@@ -32,21 +33,22 @@ final class Sidebar extends VBox {
     private final Map<String, TreeItem<Object>> items = new LinkedHashMap<>();
     private boolean selecting;
 
-    Sidebar(Catalog catalog, Consumer<String> open, Runnable home, Button console, Button theme) {
+    /** [brand]: the app's own name and logo, shown instead of Abanico's; {@code null} for Abanico's. */
+    Sidebar(Catalog catalog, Consumer<String> open, Runnable home, Button console, Button theme, AppBrand brand) {
         this.catalog = catalog;
         this.open = open;
         getStyleClass().add("abanico-sidebar");
-        setStyle(Fonts.style(Fonts.TEXT));
+        Fonts.use(this, Fonts.TEXT);
         setSpacing(4);
 
         Button logo = new Button();
-        logo.setGraphic(Brand.logo(26, false));
+        logo.setGraphic(brand != null ? brand.logo(26) : Brand.logo(26, false));
         logo.getStyleClass().add("abanico-home-button");
         logo.setOnAction(e -> {
             tree.getSelectionModel().clearSelection();
             home.run();
         });
-        logo.setAccessibleText("Home");
+        logo.setAccessibleText(brand != null ? brand.name + ", home" : "Home");
         HBox header = new HBox(logo);
         header.getStyleClass().add("abanico-sidebar-header");
 

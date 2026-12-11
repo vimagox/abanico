@@ -24,7 +24,7 @@ import java.util.concurrent.TimeUnit;
 /**
  * {@code abanico mcp}: Abanico's commands as the tools of a Model Context Protocol server, on stdin and stdout (a JSON-RPC message a line),
  * for AI agents. Each tool runs the command of the same name, with the server's own options (--variants, --stylesheet, --approved,
- * --received, --width) added, so the agent sees what a person running it sees.
+ * --received, --width, --pictures) added, so the agent sees what a person running it sees.
  *
  * <p>There is no tool to approve a picture: a person approves, in Abanico's Checks tab or with {@code abanico approve}. Nor can promote be
  * forced from here.
@@ -42,7 +42,7 @@ final class McpServer {
             "your own), and run check_variants after each change. Pictures are approved by a person, not by you: say which ones wait",
             "and why they look right. A component moves to its library with promote_component once every variant passes and is approved.");
     /** Server options passed on to every command. */
-    static final List<String> SHARED = Arrays.asList("variants", "stylesheet", "approved", "received", "width");
+    static final List<String> SHARED = Arrays.asList("variants", "stylesheet", "approved", "received", "width", "pictures");
     static final int PICTURES = 4;
 
     private final BufferedReader in;

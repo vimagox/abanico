@@ -62,10 +62,10 @@ final class VariantCard extends VBox {
 
         Label index = new Label(number + " / " + of);
         index.getStyleClass().add("abanico-card-index");
-        index.setStyle(Fonts.style(Fonts.TEXT));
+        Fonts.use(index, Fonts.TEXT);
         Label title = new Label(variant.title());
         title.getStyleClass().add("abanico-card-title");
-        title.setStyle(Fonts.style(Fonts.DISPLAY));
+        Fonts.use(title, Fonts.DISPLAY);
         Region gap = new Region();
         HBox.setHgrow(gap, Priority.ALWAYS);
         HBox head = new HBox(8, title, gap, index);
@@ -75,7 +75,7 @@ final class VariantCard extends VBox {
         if (variant.description() != null && !variant.description().trim().isEmpty()) {
             Label description = new Label(variant.description());
             description.getStyleClass().add("abanico-card-description");
-            description.setStyle(Fonts.style(Fonts.TEXT));
+            Fonts.use(description, Fonts.TEXT);
             description.setWrapText(true);
             description.setMaxWidth(Double.MAX_VALUE);
             getChildren().add(description);
@@ -90,7 +90,7 @@ final class VariantCard extends VBox {
         getChildren().add(stage);
 
         tabs.getStyleClass().add("abanico-tabs");
-        tabs.setStyle(Fonts.style(Fonts.TEXT));
+        Fonts.use(tabs, Fonts.TEXT);
         panel.getStyleClass().add("abanico-panel");
         panel.setAlignment(Pos.TOP_LEFT);
         getChildren().addAll(tabs, panel);
@@ -205,7 +205,7 @@ final class VariantCard extends VBox {
         source = new TextArea();
         source.setEditable(false);
         source.getStyleClass().add("abanico-source");
-        source.setStyle(Fonts.style(Fonts.MONO));
+        Fonts.use(source, Fonts.MONO);
         source.setPrefRowCount(16);
         showSource(source);
         return source;
@@ -246,14 +246,14 @@ final class VariantCard extends VBox {
         StringWriter trace = new StringWriter();
         t.printStackTrace(new PrintWriter(trace));
         Label what = new Label("This variant failed to build: " + t);
-        what.setStyle(Fonts.style(Fonts.TEXT));
+        Fonts.use(what, Fonts.TEXT);
         what.getStyleClass().add("abanico-failure-title");
         what.setWrapText(true);
         TextArea detail = new TextArea(trace.toString());
         detail.setEditable(false);
         detail.setPrefRowCount(8);
         detail.getStyleClass().add("abanico-source");
-        detail.setStyle(Fonts.style(Fonts.MONO));
+        Fonts.use(detail, Fonts.MONO);
         VBox box = new VBox(6, what, detail);
         box.getStyleClass().add("abanico-failure");
         return box;

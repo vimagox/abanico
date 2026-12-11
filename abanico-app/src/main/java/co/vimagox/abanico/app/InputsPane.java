@@ -28,7 +28,7 @@ final class InputsPane extends VBox {
     InputsPane(VariantContext context, Runnable rebuild) {
         super(8);
         getStyleClass().add("abanico-inputs");
-        setStyle(Fonts.style(Fonts.TEXT));
+        Fonts.use(this, Fonts.TEXT);
 
         GridPane grid = new GridPane();
         grid.setHgap(12);

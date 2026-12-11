@@ -16,7 +16,7 @@ public final class Tool {
     public static MenuButton choice(String label, List<String> options, String chosen, Consumer<String> picked) {
         MenuButton button = new MenuButton();
         button.getStyleClass().add("abanico-tool");
-        button.setStyle(Fonts.style(Fonts.TEXT));
+        Fonts.use(button, Fonts.TEXT);
         ToggleGroup group = new ToggleGroup();
         String start = options.contains(chosen) ? chosen : options.get(0);
         for (String option : options) {
@@ -37,7 +37,7 @@ public final class Tool {
     public static ToggleButton toggle(String label, boolean on, Consumer<Boolean> changed) {
         ToggleButton button = new ToggleButton(label);
         button.getStyleClass().add("abanico-toggle");
-        button.setStyle(Fonts.style(Fonts.TEXT));
+        Fonts.use(button, Fonts.TEXT);
         button.setSelected(on);
         button.selectedProperty().addListener((o, was, now) -> changed.accept(now));
         return button;

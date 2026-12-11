@@ -16,6 +16,35 @@ running, with its description and its source. It runs on **Java 8 and on Java 11
 
 Early: `0.1.0-SNAPSHOT`, not on Maven Central yet. The API may change before 1.0. What is here is phases 1 to 6 of the [roadmap](#roadmap). The docs are in [docs/](docs), and on [the site](https://vimagox.co/abanico/docs/getting-started.html).
 
+## Two ways to use it
+
+**(a) An app repository with a workbench.** Your application grows a component in a workbench module: you build it there in all its
+variants, a person approves its pictures, and `abanicoPromote` moves it, with its tests, into your component library. The approved
+pictures then guard its look. This is the way the [workflows](docs/workflows.md) describe step by step.
+
+**(b) A library repository.** The repository *is* the component library: each component is written in place, in its final package, and
+a workbench module beside it holds only the variants (and its Abanico checks). Nothing is promoted. Pictures are optional: a library that
+checks each state's look in its own tests (from the styles JavaFX resolved) and has a person look at the workbench live can turn them off,
+and the checks are then that every variant builds and keeps the accessibility rules.
+
+```kotlin
+// workbench/build.gradle.kts: the variants, shown and checked; the components are in :library
+plugins { id("co.vimagox.abanico") }
+dependencies { implementation(project(":library")) }
+abanico { pictures.set(false) }                       // abanicoCheck: builds and accessibility, "pictures: off"
+```
+
+```java
+@RunWith(AbanicoRunner.class)
+@AbanicoChecks(pictures = false)                      // the same checks as JUnit tests
+public class WorkbenchChecksTest {}
+
+Abanico.create().title("Acme components").sourceRoot("src/main/java").launch(args);   // no .checks(...): no pictures to approve
+```
+
+Both can mix: keep pictures for the components that are drawn rather than styled (a chart), with `pictures` on in a workbench of
+their own, or `.picture(false)` on the variants that should not have one.
+
 ## A component and its variants
 
 ```java
@@ -141,7 +170,7 @@ abanico {
 | `abanicoList`       | the components and their variants                                                                              |
 | `abanicoManifest`   | the catalog as JSON (`build/abanico/manifest.json`): components, variants, inputs with kinds, choices and ranges, outputs, sources |
 | `abanicoRender`     | a variant as a picture: `-Pvariant="Status/Badge/Any text" -Pset="Text=Late,Tone=WARNING" [-Pout=file.png]`    |
-| `abanicoCheck`      | every variant checked, as the JUnit runner does; fails when one fails (`-Ponly=Status/Badge`)                  |
+| `abanicoCheck`      | every variant checked, as the JUnit runner does; fails when one fails (`-Ponly=Status/Badge`). With `abanico { pictures.set(false) }`, no pictures: builds and accessibility only |
 | `abanicoApprove`    | keeps a variant's received picture as approved: `-Pvariant=... [-Papprover=name]`                              |
 | `abanicoNew`        | a new component's files (the component, its variants, their registration, a test): `-Pcomponent=Status/Badge -Ppackage=com.acme.badge` |
 | `abanicoPromote`    | moves a component that passes its checks and has its pictures approved, with its tests, from the workbench to its library; its variants stay: `-Ppackage=com.acme.badge -Pto=../acme-components [-PdryRun=true]` |
@@ -241,17 +270,35 @@ public final class Zoom implements Plugin {
 variant, its context (inputs and outputs), its node, the stage, a part of the stage's inline style of your own (`style(key, css)`) and a
 layer above the variant to draw on (`overlay()`). `builtInPlugins(false)` leaves Abanico's out.
 
-### Restyle the app
+### Your brand, and your look
 
-Abanico's colours are looked-up colours on `.abanico` (and `.abanico.dark`). Override them in a sheet of your own:
+Put your own name and logo where Abanico's is (the sidebar's top left and the home page); a small "Built with Abanico" stays at the foot of
+the home page:
+
+```java
+Abanico.create().brand("Acme", "/acme/acme-logo.png", "/acme/acme-logo-reversed.png")   // the second for the dark app; optional
+```
+
+The logo is your file, shown as it is: a PNG (or JPEG, GIF), from the classpath, a URL or a path. JavaFX does not read SVG, and Abanico
+adds no dependency to read it: export the PNG at twice the height it is shown at (52 pixels in the sidebar, 88 on the home page). With
+no logo (`brand("Acme", null)`) the name is shown in text.
+
+Abanico's colours are looked-up colours on `.abanico` (and `.abanico.dark`), and its faces are three classes. Override them in a sheet of
+your own; none of it reaches the variants:
 
 ```java
 Abanico.create().appStylesheet("/acme/abanico-acme.css")
 ```
 
 ```css
-.abanico { -abanico-link: #0B5CAD; -abanico-ground: #F4F6F8; }
+.abanico { -abanico-link: #0B5CAD; -abanico-selected: #DCE8F5; -abanico-ground: #F4F6F8; }   /* the accent, the chosen row, the ground */
+.abanico.dark { -abanico-link: #7FB2E5; }
+.abanico-font-display { -fx-font-family: "Acme Sans"; }                                      /* headings */
+.abanico-font-text { -fx-font-family: "Acme Text"; }
+.abanico-font-mono { -fx-font-family: "Acme Mono"; }
 ```
+
+A font that is not installed must be loaded first (`Font.loadFont`).
 
 ## Try it
 
@@ -299,6 +346,8 @@ Abanico depends on JavaFX at compile time only: your application brings the Java
 5. **For AI agents, and to share**: an MCP server with the same commands, and `export`, the catalog as a static web site. Done.
 6. **A site**, at [vimagox.co/abanico](https://vimagox.co/abanico/): the docs (with [workflows](docs/workflows.md) for people and agents),
    and the samples' catalog. Done.
+
+What may come next, as proposals: [PLAN.md](PLAN.md).
 
 ## License
 

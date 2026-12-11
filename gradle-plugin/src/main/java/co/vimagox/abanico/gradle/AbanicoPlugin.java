@@ -51,6 +51,7 @@ public class AbanicoPlugin implements Plugin<Project> {
         ext.getReceived().convention("build/abanico");
         ext.getWidth().convention(640.0);
         ext.getHeadless().convention(true);
+        ext.getPictures().convention(true);
         ext.getTitle().convention(project.getName());
         JavaPluginExtension java = project.getExtensions().getByType(JavaPluginExtension.class);
         ext.getJavaVersion().convention(project.provider(() -> java.getToolchain().getLanguageVersion().isPresent()
@@ -87,12 +88,9 @@ public class AbanicoPlugin implements Plugin<Project> {
             for (String s : split(optional(p, "set", ""))) a.addAll(list("--set", s));
             return a;
         });
-        task(project, ext, tools, "abanicoCheck", "Every variant: builds, keeps the accessibility rules, is its approved picture. [-Ponly=<id>,...]", p -> {
-            List<String> a = list("check");
-            for (String s : split(optional(p, "only", ""))) a.addAll(list("--only", s));
-            for (String s : ext.getExcept().get()) a.addAll(list("--except", s));
-            return a;
-        });
+        task(project, ext, tools, "abanicoCheck",
+                "Every variant: builds, keeps the accessibility rules, is its approved picture (unless abanico.pictures is false). [-Ponly=<id>,...]",
+                p -> check(ext, p));
         task(project, ext, tools, "abanicoApprove", "Keeps a variant's received picture as approved: -Pvariant=<id> [-Papprover=name].", p -> {
             List<String> a = list("approve", required(p, "variant"));
             String by = optional(p, "approver", null);
@@ -119,18 +117,28 @@ public class AbanicoPlugin implements Plugin<Project> {
         McpScript.register(project, ext, tools);
     }
 
+    /** abanicoCheck's own options: -Ponly and the extension's except. */
+    static List<String> check(AbanicoExtension ext, Project p) {
+        List<String> a = list("check");
+        for (String s : split(optional(p, "only", ""))) a.addAll(list("--only", s));
+        for (String s : ext.getExcept().get()) a.addAll(list("--except", s));
+        return a;
+    }
+
     /** The JVM options of headless JavaFX. */
     static List<String> headless() {
         return Arrays.asList("-Djava.awt.headless=true", "-Dtestfx.headless=true", "-Dtestfx.robot=glass", "-Dglass.platform=Monocle",
                 "-Dmonocle.platform=Headless", "-Dprism.order=sw", "-Dprism.text=t2k");
     }
 
-    /** The options every command takes from the extension. */
+    /** The options every command takes from the extension (the MCP server's too). */
     static List<String> shared(AbanicoExtension ext) {
         List<String> a = new ArrayList<>();
         for (String s : ext.getStylesheets().get()) a.addAll(list("--stylesheet", s));
         for (String s : ext.getVariantSets().get()) a.addAll(list("--variants", s));
         a.addAll(list("--approved", ext.getApproved().get(), "--received", ext.getReceived().get(), "--width", String.valueOf(ext.getWidth().get())));
+        // only check reads it (abanicoCheck, and the MCP server's check_variants); promote always wants approved pictures
+        if (!ext.getPictures().get()) a.addAll(list("--pictures", "false"));
         return a;
     }
 

@@ -32,3 +32,11 @@ tasks.processResources {
     inputs.property("version", v)
     filesMatching("**/plugin.properties") { expand("version" to v) }
 }
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    testImplementation("junit:junit:4.13.2")
+}
