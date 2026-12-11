@@ -72,6 +72,14 @@ public final class VariantCheck {
         public Approvals approvals() {
             return approvals;
         }
+
+        public double width() {
+            return width;
+        }
+
+        public List<String> stylesheets() {
+            return Collections.unmodifiableList(stylesheets);
+        }
     }
 
     /** A picture's place against the approved one. */

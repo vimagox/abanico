@@ -1,4 +1,4 @@
-package co.vimagox.abanico.test;
+package co.vimagox.abanico.check;
 
 import javafx.application.Application;
 import javafx.application.Platform;

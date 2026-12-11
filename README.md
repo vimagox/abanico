@@ -12,7 +12,7 @@ running, with its description and its source. It runs on **Java 8 and on Java 11
 
 ## Status
 
-Early: `0.1.0-SNAPSHOT`, not on Maven Central yet. The API may change before 1.0. What is here is phases 1 to 3 of the [roadmap](#roadmap).
+Early: `0.1.0-SNAPSHOT`, not on Maven Central yet. The API may change before 1.0. What is here is phases 1 to 4 of the [roadmap](#roadmap).
 
 ## A component and its variants
 
@@ -121,6 +121,31 @@ library that already has many variants, `-Dabanico.approve=new` approves every p
 never approved that way.
 
 ![The Checks tab: an approved picture, and a changed one](docs/checks.png)
+
+## From the command line and Gradle
+
+The `co.vimagox.abanico` Gradle plugin runs Abanico's command line (`abanico-cli`) with your project's classes, headless:
+
+```kotlin
+plugins { id("co.vimagox.abanico") }
+
+abanico {
+    stylesheets.add("/acme/acme.css")
+}
+```
+
+| Task                | What it does                                                                                                   |
+|---------------------|----------------------------------------------------------------------------------------------------------------|
+| `abanicoList`       | the components and their variants                                                                              |
+| `abanicoManifest`   | the catalog as JSON (`build/abanico/manifest.json`): components, variants, inputs with kinds, choices and ranges, outputs, sources |
+| `abanicoRender`     | a variant as a picture: `-Pvariant="Status/Badge/Any text" -Pset="Text=Late,Tone=WARNING" [-Pout=file.png]`    |
+| `abanicoCheck`      | every variant checked, as the JUnit runner does; fails when one fails (`-Ponly=Status/Badge`)                  |
+| `abanicoApprove`    | keeps a variant's received picture as approved: `-Pvariant=... [-Papprover=name]`                              |
+| `abanicoNew`        | a new component's files (the component, its variants, their registration, a test): `-Pcomponent=Status/Badge -Ppackage=com.acme.badge` |
+| `abanicoPromote`    | moves a component that passes its checks and has its pictures approved, with its tests, from the workbench to its library; its variants stay: `-Ppackage=com.acme.badge -Pto=../acme-components [-PdryRun=true]` |
+| `abanicoGuide`      | [how to build a component with Abanico](docs/guide.md), step by step                                           |
+
+Without Gradle, `co.vimagox.abanico.cli.Main` takes the same commands (`help` lists them), with the catalog's classes on the classpath.
 
 ## Show them
 
@@ -238,6 +263,8 @@ Abanico depends on JavaFX at compile time only: your application brings the Java
 | `abanico-api`     | `Catalog`, `ComponentSpec`, `VariantSpec`, `Variant`, `VariantSet`, `VariantContext` (inputs and outputs); `check`: pictures, approvals, accessibility rules. JavaFX only. |
 | `abanico-app`     | The window: `Abanico` to start it, `AbanicoWindow` to drive it, `Plugin` to add to it, and the plugins it has. |
 | `abanico-test`    | The checks as JUnit 4 tests: `AbanicoRunner` and `@AbanicoChecks`.                 |
+| `abanico-cli`     | The command line: list, manifest, render, check, approve, new, promote, guide.     |
+| `gradle-plugin`   | The `co.vimagox.abanico` Gradle plugin: the command line as tasks.                 |
 | `abanico-samples` | A small component library shown with Abanico.                                      |
 
 ## Roadmap
@@ -247,9 +274,10 @@ Abanico depends on JavaFX at compile time only: your application brings the Java
    layout outlines, an inspector, and plugins of your own. Done.
 3. **Checks**: every variant as a JUnit test, headless; pictures compared with approved ones; accessibility rules; a person's approval of
    a variant, kept with its picture. Done.
-4. **A command line and a Gradle plugin**: `list`, `render` (a variant to PNG), `check`, `export` (a static site), `new` (a component's files)
-   and `promote` (from the workbench to your library, once checked and approved). A manifest of the catalog in JSON.
-5. **For AI agents**: an MCP server with the same commands, and the conventions an agent needs to build a component the way a person would.
+4. **A command line and a Gradle plugin**: `list`, `manifest` (the catalog in JSON), `render` (a variant to PNG), `check`, `approve`, `new`
+   (a component's files), `promote` (from the workbench to your library, once checked and approved), and a guide for people and agents.
+   Done.
+5. **For AI agents**: an MCP server with the same commands; `export` (the catalog as a static site).
 6. A site, at vimagox.co/abanico.
 
 ## License

@@ -5,6 +5,7 @@ import co.vimagox.abanico.ComponentSpec;
 import co.vimagox.abanico.VariantSpec;
 import co.vimagox.abanico.check.Accessibility;
 import co.vimagox.abanico.check.Approvals;
+import co.vimagox.abanico.check.FxStarter;
 import co.vimagox.abanico.check.VariantCheck;
 import org.junit.AssumptionViolatedException;
 import org.junit.runner.Description;

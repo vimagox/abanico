@@ -1,0 +1,162 @@
+package co.vimagox.abanico.cli;
+
+import co.vimagox.abanico.check.Approvals;
+import co.vimagox.abanico.check.Picture;
+import org.junit.Rule;
+import org.junit.Test;
+import org.junit.rules.TemporaryFolder;
+
+import java.io.ByteArrayOutputStream;
+import java.io.PrintStream;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
+
+public class MainTest {
+    @Rule
+    public TemporaryFolder tmp = new TemporaryFolder();
+
+    private String out;
+    private String err;
+
+    private int run(String... argv) {
+        ByteArrayOutputStream o = new ByteArrayOutputStream(), e = new ByteArrayOutputStream();
+        int code = new Main(new PrintStream(o, true), new PrintStream(e, true)).run(argv);
+        out = new String(o.toByteArray(), StandardCharsets.UTF_8);
+        err = new String(e.toByteArray(), StandardCharsets.UTF_8);
+        return code;
+    }
+
+    private String[] folders(String... more) throws Exception {
+        String[] base = {"--variants", FixtureVariants.class.getName(), "--approved", tmp.getRoot() + "/approved", "--received",
+                tmp.getRoot() + "/received"};
+        String[] all = new String[base.length + more.length];
+        System.arraycopy(more, 0, all, 0, more.length);
+        System.arraycopy(base, 0, all, more.length, base.length);
+        return all;
+    }
+
+    @Test
+    public void helpAndMistakes() {
+        assertEquals(0, run("help"));
+        assertTrue(out.contains("abanico <command>"));
+        assertEquals(2, run("dance"));
+        assertTrue(err.contains("No command dance"));
+        assertEquals(2, run("render"));
+    }
+
+    @Test
+    public void listsTheCatalog() throws Exception {
+        assertEquals(0, run(folders("list", "--only", "Fixture")));
+        assertTrue(out, out.contains("  Fixture/Field/Live"));
+        assertEquals(0, run(folders("list", "--json")));
+        assertTrue(out, out.contains("\"id\": \"Fixture/Field\""));
+    }
+
+    @Test
+    public void theManifestHasInputsAndOutputs() throws Exception {
+        Path file = tmp.getRoot().toPath().resolve("m/manifest.json");
+        assertEquals(0, run(folders("manifest", "--out", file.toString())));
+        String json = new String(Files.readAllBytes(file), StandardCharsets.UTF_8);
+        assertTrue(json, json.contains("\"name\": \"Tone\""));
+        assertTrue(json, json.contains("\"kind\": \"choice\""));
+        assertTrue(json, json.contains("\"CALM\""));
+        assertTrue(json, json.contains("\"min\": 40"));
+        assertTrue(json, json.contains("\"outputs\": [\n            \"action\"\n          ]"));
+        assertTrue(json, json.contains("\"failure\": \"java.lang.IllegalStateException: on purpose\""));
+        assertTrue(json, json.contains("\"source\": \"" + FixtureVariants.class.getName() + "\""));
+    }
+
+    @Test
+    public void rendersAVariantWithValuesOfItsOwn() throws Exception {
+        Path png = tmp.getRoot().toPath().resolve("r.png");
+        assertEquals(0, run(folders("render", "Fixture/Field/Live", "--out", png.toString(), "--width", "300", "--set", "Text=Bye", "--set",
+                "Tone=LOUD")));
+        assertEquals(300, Picture.read(png).width());
+        assertEquals(2, run(folders("render", "Fixture/Field/Live", "--out", png.toString(), "--set", "Colour=red")));
+        assertTrue(err, err.contains("has no input Colour"));
+    }
+
+    @Test
+    public void checksFail_onAVariantThatThrows_andApprovalMakesAPicturePass() throws Exception {
+        assertEquals(1, run(folders("check")));
+        assertTrue(out, out.contains("Fixture/Broken/Throws"));
+        assertTrue(out, out.contains("1 failed"));
+        assertEquals(0, run(folders("check", "--except", "Fixture/Broken")));
+        assertEquals(0, run(folders("check", "--only", "Fixture/Field")));
+        assertTrue(out, out.contains("1 pictures waiting for approval"));
+        assertEquals(0, run(folders("approve", "Fixture/Field/Live", "--by", "Ada")));
+        assertEquals(0, run(folders("check", "--only", "Fixture/Field", "--json")));
+        assertTrue(out, out.contains("\"status\": \"approved\""));
+        assertTrue(out, out.contains("\"approvedBy\": \"Ada\""));
+    }
+
+    @Test
+    public void newWritesAComponentsFiles_once() throws Exception {
+        Path root = tmp.getRoot().toPath();
+        String[] cmd = {"new", "Status/Date picker", "--package", "com.acme.date", "--src", root + "/src/main/java", "--resources",
+                root + "/src/main/resources", "--test", root + "/src/test/java"};
+        assertEquals(0, run(cmd));
+        assertTrue(Files.exists(root.resolve("src/main/java/com/acme/date/DatePicker.java")));
+        String variants = new String(Files.readAllBytes(root.resolve("src/main/java/com/acme/date/DatePickerVariants.java")), StandardCharsets.UTF_8);
+        assertTrue(variants, variants.contains("catalog.component(\"Status\", \"Date picker\")"));
+        assertTrue(Files.exists(root.resolve("src/test/java/com/acme/date/DatePickerTest.java")));
+        assertEquals("com.acme.date.DatePickerVariants\n",
+                new String(Files.readAllBytes(root.resolve("src/main/resources/META-INF/services/co.vimagox.abanico.VariantSet")), StandardCharsets.UTF_8));
+        // what it writes compiles, the test too
+        javax.tools.JavaCompiler javac = javax.tools.ToolProvider.getSystemJavaCompiler();
+        Path classes = Files.createDirectories(root.resolve("classes"));
+        ByteArrayOutputStream errors = new ByteArrayOutputStream();
+        int compiled = javac.run(null, null, errors, "-d", classes.toString(), "-cp", System.getProperty("java.class.path"),
+                root.resolve("src/main/java/com/acme/date/DatePicker.java").toString(),
+                root.resolve("src/main/java/com/acme/date/DatePickerVariants.java").toString(),
+                root.resolve("src/test/java/com/acme/date/DatePickerTest.java").toString());
+        assertEquals(new String(errors.toByteArray(), StandardCharsets.UTF_8), 0, compiled);
+
+        assertEquals(1, run(cmd));
+        assertTrue(err, err.contains("is there already"));
+        assertEquals(2, run("new", "Status/X", "--package", "Com.Acme"));
+        assertEquals("DatePicker", Scaffold.className("date-picker"));
+    }
+
+    @Test
+    public void promoteMovesADoneComponent_butNotOneThatIsNot() throws Exception {
+        Path work = tmp.newFolder("workbench").toPath(), lib = tmp.newFolder("library").toPath();
+        Path pkg = work.resolve("src/main/java/co/vimagox/abanico/cli/promo");
+        Files.createDirectories(pkg);
+        Files.write(pkg.resolve("Box.java"), "class Box {}".getBytes(StandardCharsets.UTF_8));
+        Files.write(pkg.resolve("PromoVariants.java"), "class PromoVariants implements VariantSet {}".getBytes(StandardCharsets.UTF_8));
+        Path tests = work.resolve("src/test/java/co/vimagox/abanico/cli/promo");
+        Files.createDirectories(tests);
+        Files.write(tests.resolve("BoxTest.java"), "class BoxTest {}".getBytes(StandardCharsets.UTF_8));
+        String[] promote = {"promote", "--package", "co.vimagox.abanico.cli.promo", "--from", work.toString(), "--to", lib.toString(),
+                "--variants", "co.vimagox.abanico.cli.promo.PromoVariants", "--approved", tmp.getRoot() + "/approved", "--received",
+                tmp.getRoot() + "/received"};
+
+        assertEquals(1, run(promote));
+        assertTrue(out, out.contains("not approved yet"));
+        assertTrue(Files.exists(pkg.resolve("Box.java")));
+
+        assertEquals(0, run("approve", "Promo/Box/Plum", "--variants", "co.vimagox.abanico.cli.promo.PromoVariants", "--approved",
+                tmp.getRoot() + "/approved", "--received", tmp.getRoot() + "/received"));
+        String[] dry = java.util.Arrays.copyOf(promote, promote.length + 1);
+        dry[promote.length] = "--dry-run";
+        assertEquals(0, run(dry));
+        assertTrue(out, out.contains("Would move 2 files"));
+        assertTrue(Files.exists(pkg.resolve("Box.java")));
+
+        assertEquals(0, run(promote));
+        assertTrue(Files.exists(lib.resolve("src/main/java/co/vimagox/abanico/cli/promo/Box.java")));
+        assertTrue(Files.exists(lib.resolve("src/test/java/co/vimagox/abanico/cli/promo/BoxTest.java")));
+        assertFalse(Files.exists(pkg.resolve("Box.java")));
+        assertTrue(Files.exists(pkg.resolve("PromoVariants.java")));
+        assertFalse(Files.exists(tests));
+        assertTrue(out, out.contains("stay in the workbench"));
+        assertTrue(Files.exists(new Approvals(tmp.getRoot().toPath().resolve("approved"), tmp.getRoot().toPath().resolve("received"))
+                .approvedPicture(new co.vimagox.abanico.Catalog().add(new co.vimagox.abanico.cli.promo.PromoVariants()).findVariant("Promo/Box/Plum"))));
+    }
+}

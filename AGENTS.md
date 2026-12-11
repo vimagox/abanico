@@ -8,7 +8,11 @@ A JavaFX library to develop, showcase, document and test UI components and their
 `ComponentSpec`s, each with `VariantSpec`s, filled by `VariantSet`s found with the `ServiceLoader`; a `VariantContext` holds a variant's
 inputs and outputs; `check` has pictures, approvals and accessibility rules); `abanico-app` is the window (`Abanico` starts it, `AbanicoWindow` is its content, `Plugin`s add tools, stage changes
 and panels; Abanico's own are in `co.vimagox.abanico.app.plugins`); `abanico-test` runs the checks as JUnit tests (`AbanicoRunner`);
-`abanico-samples` is a small library that uses it.
+`abanico-cli` is the command line (list, manifest, render, check, approve, new, promote, guide) and `gradle-plugin` (an included build,
+plugin id `co.vimagox.abanico`) runs it as tasks; `abanico-samples` is a small library that uses all of it.
+
+Building a component *with* Abanico (not working on Abanico): follow [docs/guide.md](docs/guide.md) (`./gradlew abanicoGuide`). The guide
+is the CLI's resource `guide.md`; keep the two the same.
 
 ## Build and test
 
@@ -17,6 +21,7 @@ and panels; Abanico's own are in `co.vimagox.abanico.app.plugins`); `abanico-tes
 ./gradlew test -Pabanico.java=17                  # or 21, 25: OpenJFX from Maven Central
 ./gradlew :abanico-samples:run                    # the samples in a window
 ./gradlew :abanico-samples:test                   # also writes the window as PNGs to abanico-samples/build/screenshots
+./gradlew :abanico-samples:abanicoCheck            # the plugin's tasks, on the samples (abanicoManifest, abanicoRender...)
 ```
 
 Look at the PNGs after a change to the app's look: they are the quickest way to see it.

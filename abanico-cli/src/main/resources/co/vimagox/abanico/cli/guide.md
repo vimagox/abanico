@@ -1,0 +1,62 @@
+# Building a component with Abanico
+
+For people and AI agents. A component is built in a **workbench** (an app module that shows its variants in Abanico), checked there, looked
+at by a person, and then **promoted** to its library. Commands are shown for Gradle (`./gradlew abanico<Command>`, with the
+`co.vimagox.abanico` plugin) and for the command line (`abanico <command>`).
+
+## 1. Start it
+
+    ./gradlew abanicoNew -Pcomponent=Status/Badge -Ppackage=com.acme.badge
+
+writes the component (`Badge.java`), its variants (`BadgeVariants.java`, listed in `META-INF/services`) and a test. One package per
+component: what is in it is what is promoted.
+
+## 2. Describe every variant
+
+A variant is one state or intent the component has: empty, filled, disabled, an error, a long text, right to left. Name it for what it shows
+and say why in its description. A variant that is used to check the component declares its **inputs** and **outputs**:
+
+    badge.variantWith("Any text", ctx -> {
+        Badge b = new Badge();
+        b.textProperty().bind(ctx.text("Text", "in review"));      // an input
+        ctx.input("Tone", b.toneProperty());                         // a property of its own, as an input
+        b.setOnAction(ctx.handler("action"));                        // an output
+        return b;
+    });
+
+- Every value the component reads is an input; every event it fires and value it gives is an output. A component whose inputs and outputs
+  are all declared can be checked, and moved, on its own.
+- A variant that moves (an animation): `.picture(false)`. One that shows a broken state on purpose: `.allow("contrast")`, and say why.
+- `./gradlew abanicoManifest` writes every component, variant, input (kind, starting value, choices, range) and output as JSON
+  (`build/abanico/manifest.json`): read it to know what is there.
+- `./gradlew abanicoRender -Pvariant="Status/Badge/Any text" -Pset="Text=Late,Tone=WARNING"` writes the variant as a picture
+  (`build/abanico/render.png`): look at it.
+
+## 3. Test it
+
+Tests make a variant with values of their own and read what it put out:
+
+    VariantContext ctx = new VariantContext(spec).preset("Text", "Delete");
+    Button b = (Button) FxStarter.call(() -> spec.create(ctx), 30);
+    ...
+    assertEquals(1, ctx.outputs("action").size());
+
+## 4. Check it
+
+    ./gradlew abanicoCheck          # or a test class with @RunWith(AbanicoRunner.class)
+
+Every variant must build and lay out, keep the accessibility rules (a name for every button, a label for every field, contrast for text),
+and be its approved picture. Fix what fails in the component or the variant: a label (`Label.setLabelFor`), an accessible text, a colour.
+
+## 5. A person looks at it
+
+New pictures wait for a person: open the workbench in Abanico (with `.checks("src/test/abanico", "build/abanico")`), look at each variant
+and its picture in the **Checks** tab, and **Approve** it. An agent does not approve pictures: it says which ones wait, and why they look
+right. A picture that changed is a failure to understand, not to approve away.
+
+## 6. Promote it
+
+    ./gradlew abanicoPromote -Ppackage=com.acme.badge -Pto=../acme-components -PdryRun=true
+
+moves the component, its resources and tests to the library module once every variant passes and is approved; the variants stay in the
+workbench, which then depends on the library. Without `dryRun`, it moves them. It refuses, and says why, when the component is not done.

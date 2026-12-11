@@ -44,12 +44,19 @@ jobs:
       - uses: gradle/actions/setup-gradle@v5
       - name: Build and test
         run: ./gradlew build -Pabanico.java=${{ matrix.java }} -Porg.gradle.java.installations.auto-download=false --continue
+      - name: The Gradle plugin's tasks, on the samples
+        run: >
+          ./gradlew :abanico-samples:abanicoCheck :abanico-samples:abanicoManifest
+          "-Pvariant=Samples/Status/Badge/Any text" "-Pset=Text=Late,Tone=WARNING" :abanico-samples:abanicoRender
+          -Pabanico.java=${{ matrix.java }} -Porg.gradle.java.installations.auto-download=false
       - name: Screenshots
         if: always()
         uses: actions/upload-artifact@v5
         with:
           name: screenshots-java-${{ matrix.java }}
-          path: abanico-samples/build/screenshots
+          path: |
+            abanico-samples/build/screenshots
+            abanico-samples/build/abanico
           if-no-files-found: ignore
       - name: Test reports
         if: failure()
