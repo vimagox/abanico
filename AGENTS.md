@@ -6,8 +6,9 @@ Guidance for AI agents (and people) working on Abanico itself.
 
 A JavaFX library to develop, showcase, document and test UI components and their variants. `abanico-api` is the model (a `Catalog` of
 `ComponentSpec`s, each with `VariantSpec`s, filled by `VariantSet`s found with the `ServiceLoader`; a `VariantContext` holds a variant's
-inputs and outputs); `abanico-app` is the window (`Abanico` starts it, `AbanicoWindow` is its content, `Plugin`s add tools, stage changes
-and panels; Abanico's own are in `co.vimagox.abanico.app.plugins`); `abanico-samples` is a small library that uses it.
+inputs and outputs; `check` has pictures, approvals and accessibility rules); `abanico-app` is the window (`Abanico` starts it, `AbanicoWindow` is its content, `Plugin`s add tools, stage changes
+and panels; Abanico's own are in `co.vimagox.abanico.app.plugins`); `abanico-test` runs the checks as JUnit tests (`AbanicoRunner`);
+`abanico-samples` is a small library that uses it.
 
 ## Build and test
 
@@ -33,8 +34,16 @@ Look at the PNGs after a change to the app's look: they are the quickest way to 
 - **Overloads and lambdas**: no two public methods that a lambda or a constructor reference could both fit (that is why
   `variantWith(title, ctx -> ...)` is not an overload of `variant(title, () -> ...)`).
 - **Radii**: no background radius larger than the shape (a 999 radius on a 4 px track draws wrong in the software pipeline).
+- **Approval is a person's.** Never approve a picture for someone (no `-Dabanico.approve`, no Approve click in a test) except in a
+  temporary folder; a new picture is left for a person to look at in the Checks tab. A changed picture is a failure to look into, not to
+  approve away.
+- **Accessibility findings are fixed in the component or the variant** (a label, an accessible text, a colour), and only allowed
+  (`.allow(rule)`) when the variant shows the broken state on purpose, said in its description.
+- A test that runs JavaFX in a JVM of its own needs Gradle's `setForkEvery(1)`; hanging JavaFX tests: take a thread dump (`jstack`) of
+  the test JVM before guessing.
 - **Words**: Abanico (capital A in prose; the logo is lowercase), variant (not story), fan (the variants side by side), catalog, component,
-  input and output (not arg, prop or action), plugin, tool (in the toolbar), panel (a plugin's tab under a variant).
+  input and output (not arg, prop or action), plugin, tool (in the toolbar), panel (a plugin's tab under a variant), checks, approved and
+  received pictures, approval.
 - **Brand**: colours, logo and rules in `brand/`. The fan has four blades, in this order: Sun, Orange, Pink, Plum.
 - **Tests** run headless with Monocle; each test class of the app gets its own JVM. A test that uses Preferences uses its own state key and
   clears it.

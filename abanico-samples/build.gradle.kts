@@ -8,6 +8,12 @@ description = "A small component library shown with Abanico: the samples the REA
 dependencies {
     implementation(project(":abanico-app"))
     testImplementation(libs.testfx.junit)
+    testImplementation(project(":abanico-test"))
+}
+
+tasks.test {
+    // each test class gets its own JavaFX toolkit
+    setForkEvery(1)
 }
 
 val abanicoJava = (findProperty("abanico.java") as String? ?: "8").toInt()

@@ -12,6 +12,7 @@ public final class SamplesApp {
                 .stylesheet("/co/vimagox/abanico/samples/samples.css")
                 .theme("Dark", "/co/vimagox/abanico/samples/samples-dark.css")
                 .sourceRoot("src/main/java")
+                .checks("src/test/abanico", "build/abanico")
                 .launch(args);
     }
 }

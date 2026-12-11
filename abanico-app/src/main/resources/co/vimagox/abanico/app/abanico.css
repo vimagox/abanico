@@ -489,6 +489,55 @@
     -fx-text-fill: -abanico-ink-muted;
 }
 
+/* ---------------------------------------------------------------- checks */
+
+.abanico-checks .label {
+    -fx-text-fill: -abanico-ink;
+}
+
+.abanico-checks .abanico-muted {
+    -fx-text-fill: -abanico-ink-muted;
+}
+
+.abanico-check-status {
+    -fx-padding: 4 10 4 10;
+    -fx-background-radius: 6;
+    -fx-background-color: -abanico-hover;
+}
+
+.abanico-checks .abanico-check-status.abanico-check-ok {
+    -fx-background-color: #E3F4EA;
+    -fx-text-fill: #1E5B39;
+}
+
+.abanico-checks .abanico-check-status.abanico-check-new {
+    -fx-background-color: #FFF3D6;
+    -fx-text-fill: #6B4A00;
+}
+
+.abanico-checks .abanico-check-status.abanico-check-error {
+    -fx-background-color: #FDE7EA;
+    -fx-text-fill: #8A1C2C;
+}
+
+.abanico-checks .abanico-check-error {
+    -fx-text-fill: #C2253B;
+}
+
+.abanico.dark .abanico-checks .abanico-check-error {
+    -fx-text-fill: #FF8A95;
+}
+
+.abanico-checks .abanico-check-warning {
+    -fx-text-fill: -abanico-ink-muted;
+}
+
+.abanico-check-picture {
+    -fx-padding: 6;
+    -fx-background-color: -abanico-hover;
+    -fx-background-radius: 6;
+}
+
 /* ---------------------------------------------------------------- plugin tools */
 
 .abanico-tool {

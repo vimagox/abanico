@@ -124,9 +124,9 @@ public class InputsOutputsPluginsTest extends FxTest {
     public void aVariantWithInputs_opensWithThem_andTheirControlsChangeIt() throws Exception {
         window = show();
         VariantCard live = card(0);
-        assertEquals(Arrays.asList("Inputs", "Outputs", "Source", "Inspect", "Mark"), live.tabNames());
+        assertEquals(Arrays.asList("Inputs", "Outputs", "Source", "Checks", "Inspect", "Mark"), live.tabNames());
         assertEquals("Inputs", live.selected());
-        assertEquals(Arrays.asList("Source", "Inspect", "Mark"), card(2).tabNames());
+        assertEquals(Arrays.asList("Source", "Checks", "Inspect", "Mark"), card(2).tabNames());
         assertNull(card(2).selected());
 
         Label label = (Label) live.stage().lookup("#label");
@@ -196,7 +196,7 @@ public class InputsOutputsPluginsTest extends FxTest {
     public void builtInPlugins_changeEveryStage_andAPluginOfOnesOwnIsThere() throws Exception {
         window = show();
         List<Plugin> plugins = window.plugins();
-        assertEquals(8, plugins.size());
+        assertEquals(9, plugins.size());
         assertTrue(mark.applied >= 3);
         fx(() -> {
             window.plugin(Width.class).width("320");
@@ -272,7 +272,7 @@ public class InputsOutputsPluginsTest extends FxTest {
         assertTrue(text, text.startsWith("HBox › Button#plus"));
         assertTrue(text, text.contains(".button"));
         assertTrue(text, text.contains("text      \"+1\""));
-        assertEquals(Arrays.asList("Inputs", "Outputs", "Source", "Inspect", "Mark"), card(0).tabNames());
+        assertEquals(Arrays.asList("Inputs", "Outputs", "Source", "Checks", "Inspect", "Mark"), card(0).tabNames());
         assertNotNull(card(0).panel("Inspect"));
     }
 

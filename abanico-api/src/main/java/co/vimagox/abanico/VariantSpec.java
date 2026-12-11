@@ -12,6 +12,8 @@ public final class VariantSpec {
     private String description;
     private int minHeight = 200;
     private Class<?> source;
+    private boolean picture = true;
+    private final java.util.Set<String> allowed = new java.util.LinkedHashSet<>();
 
     VariantSpec(ComponentSpec component, String title, VariantFactory factory) {
         this.component = component;
@@ -56,6 +58,30 @@ public final class VariantSpec {
     public VariantSpec source(Class<?> source) {
         this.source = source;
         return this;
+    }
+
+    /** Whether the checks compare its picture with the approved one. On by default; off for a variant that moves (an animation). */
+    public boolean picture() {
+        return picture;
+    }
+
+    public VariantSpec picture(boolean picture) {
+        this.picture = picture;
+        return this;
+    }
+
+    /**
+     * Lets the variant break the accessibility rules [rules] ({@code "contrast"}, {@code "name"}, {@code "label"}, {@code "target-size"}):
+     * for one that shows a state on purpose. Say why in its description.
+     */
+    public VariantSpec allow(String... rules) {
+        allowed.addAll(java.util.Arrays.asList(rules));
+        return this;
+    }
+
+    /** The accessibility rules it may break. */
+    public java.util.Set<String> allowed() {
+        return java.util.Collections.unmodifiableSet(allowed);
     }
 
     /** {@code component path / title}, unique in a catalog. */

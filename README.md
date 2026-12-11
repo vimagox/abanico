@@ -12,7 +12,7 @@ running, with its description and its source. It runs on **Java 8 and on Java 11
 
 ## Status
 
-Early: `0.1.0-SNAPSHOT`, not on Maven Central yet. The API may change before 1.0. What is here is phases 1 and 2 of the [roadmap](#roadmap).
+Early: `0.1.0-SNAPSHOT`, not on Maven Central yet. The API may change before 1.0. What is here is phases 1 to 3 of the [roadmap](#roadmap).
 
 ## A component and its variants
 
@@ -84,6 +84,44 @@ A class variant overrides `getComponent(VariantContext)` instead of `getComponen
 
 ![A button's inputs and its clicks, in the dark app](docs/inputs-outputs.png)
 
+## Checks
+
+`abanico-test` checks every variant as a JUnit test of its own, headless:
+
+```java
+@RunWith(AbanicoRunner.class)
+@AbanicoChecks(stylesheets = "/acme/acme.css")
+public class AcmeVariantsTest {}
+```
+
+Each variant must:
+
+1. **Build**, and take CSS and lay out at a width (640 by default).
+2. **Keep the accessibility rules** (WCAG 2.2, as JavaFX can tell them): a button has a `name` (text, or an accessible text when it shows
+   only a graphic); a field, combo box, slider or spinner has a `label` (a `Label` with `setLabelFor`, an accessible text, or a prompt);
+   text has `contrast` 4.5:1 with what is behind it (3:1 when large). A control under 24×24 (`target-size`) is a warning. A variant that
+   breaks a rule on purpose says so: `.allow("contrast")`.
+3. **Be its approved picture.** The checks take a picture of it and compare it with the approved one, within a tolerance. A changed picture
+   fails, with the approved, received and diff pictures named in the message. A variant that moves (an animation) has `.picture(false)`.
+
+A variant with no approved picture yet is **skipped**, not failed: a person approves it. Open Abanico with the same folders:
+
+```java
+Abanico.create().checks("src/test/abanico", "build/abanico")...
+```
+
+and the **Checks** tab of each variant shows where it stands (approved, changed, new), the approved, received and diff pictures side by
+side, and the rules it breaks as it is shown now. **Approve** keeps the received picture in `src/test/abanico`, with a record next to it
+(who, when, the picture's hash, the input values), for version control. Text is drawn a little differently on each system and JavaFX
+version, so pictures are kept per platform (`mac-fx21`, `linux-fx8`...); on a platform with no approved pictures, the picture checks are
+skipped.
+
+Headless on Java 8 needs TestFX and Monocle on the test classpath (`org.testfx:testfx-core`, `org.testfx:openjfx-monocle`). To start a
+library that already has many variants, `-Dabanico.approve=new` approves every picture that has no approval yet; a changed picture is
+never approved that way.
+
+![The Checks tab: an approved picture, and a changed one](docs/checks.png)
+
 ## Show them
 
 ```java
@@ -101,8 +139,9 @@ In the window:
 - **The tree** of components, and a search that narrows it as you type (Enter opens the first match, Escape clears it, ⌘F / Ctrl+F gets
   there). The home page has your sections and the components you opened last.
 - **Fan or List**: the variants side by side, as many to a row as fit, or one under the other at the full width.
-- Under each variant, the tabs **Inputs**, **Outputs**, **Source** (scrolled to where the variant is described) and **Inspect** (what the
-  pointer is over: its place in the variant, id, style classes, pseudo-classes, size). The Source button opens every card's source.
+- Under each variant, the tabs **Inputs**, **Outputs**, **Source** (scrolled to where the variant is described), **Checks** (see above)
+  and **Inspect** (what the pointer is over: its place in the variant, id, style classes, pseudo-classes, size). The Source button opens
+  every card's source.
 - **Tools** for every variant on the page: the components' **Theme**, the stage's **Width** (320 to 1024), **Text** size (to 200%),
   **RTL**, **Backdrop**, and **Outlines** around every region.
 - A variant that **throws** shows what it threw, in its card and in the Console.
@@ -196,8 +235,9 @@ Abanico depends on JavaFX at compile time only: your application brings the Java
 
 | Module            | What it is                                                                         |
 |-------------------|------------------------------------------------------------------------------------|
-| `abanico-api`     | `Catalog`, `ComponentSpec`, `VariantSpec`, `Variant`, `VariantSet`, `VariantContext` (inputs and outputs). JavaFX only. |
+| `abanico-api`     | `Catalog`, `ComponentSpec`, `VariantSpec`, `Variant`, `VariantSet`, `VariantContext` (inputs and outputs); `check`: pictures, approvals, accessibility rules. JavaFX only. |
 | `abanico-app`     | The window: `Abanico` to start it, `AbanicoWindow` to drive it, `Plugin` to add to it, and the plugins it has. |
+| `abanico-test`    | The checks as JUnit 4 tests: `AbanicoRunner` and `@AbanicoChecks`.                 |
 | `abanico-samples` | A small component library shown with Abanico.                                      |
 
 ## Roadmap
@@ -205,8 +245,8 @@ Abanico depends on JavaFX at compile time only: your application brings the Java
 1. **The window and the API**. Done.
 2. **Inputs and outputs, plugins**: typed inputs with their controls, outputs in a log; themes, widths, text size, right to left, backdrops,
    layout outlines, an inspector, and plugins of your own. Done.
-3. **Checks**: every variant as a JUnit test, headless; pictures compared with approved ones; accessibility checks; a person's approval of
-   a variant, kept with its picture.
+3. **Checks**: every variant as a JUnit test, headless; pictures compared with approved ones; accessibility rules; a person's approval of
+   a variant, kept with its picture. Done.
 4. **A command line and a Gradle plugin**: `list`, `render` (a variant to PNG), `check`, `export` (a static site), `new` (a component's files)
    and `promote` (from the workbench to your library, once checked and approved). A manifest of the catalog in JSON.
 5. **For AI agents**: an MCP server with the same commands, and the conventions an agent needs to build a component the way a person would.

@@ -189,6 +189,11 @@ public final class AbanicoWindow extends BorderPane {
         }
     }
 
+    /** Opens the tab [name] ({@code Inputs}, {@code Outputs}, {@code Source} or a plugin's) under every variant of the page open that has it. */
+    public void openTab(String name) {
+        for (VariantCard card : cards()) if (card.tabNames().contains(name)) card.select(name);
+    }
+
     /** The stages of the variants of the page open, in order; none on the home page. */
     public List<VariantStage> stages() {
         List<VariantStage> stages = new ArrayList<>();

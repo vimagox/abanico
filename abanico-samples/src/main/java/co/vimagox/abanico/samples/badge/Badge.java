@@ -5,7 +5,7 @@ import javafx.beans.property.SimpleObjectProperty;
 import javafx.scene.control.Label;
 
 /** A small label for a status: a word in a pill, coloured by its {@link Tone}. Styled by {@code .badge} in samples.css. */
-public class Badge extends Label {
+public final class Badge extends Label {
 
     /** What the badge says about the thing it labels. */
     public enum Tone { NEUTRAL, GOOD, WARNING, BAD }

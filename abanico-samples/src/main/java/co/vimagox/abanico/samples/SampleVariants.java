@@ -18,6 +18,13 @@ import javafx.scene.layout.VBox;
  */
 public final class SampleVariants implements VariantSet {
 
+    /** [field] under a label for it: what a screen reader says it is. */
+    private static VBox labelled(String text, javafx.scene.control.Control field) {
+        javafx.scene.control.Label label = new javafx.scene.control.Label(text);
+        label.setLabelFor(field);
+        return new VBox(4, label, field);
+    }
+
     @Override
     public void describe(Catalog catalog) {
         ComponentSpec badge = catalog.component("Samples", "Status", "Badge")
@@ -47,12 +54,13 @@ public final class SampleVariants implements VariantSet {
             TextField f = new TextField();
             f.setPromptText("Your name");
             return f;
-        }).minHeight(60);
-        field.variant("Filled", () -> new TextField("Ada Lovelace")).minHeight(60);
+        }).description("The prompt names it while it is empty.").minHeight(60);
+        field.variant("Filled", () -> labelled("Name", new TextField("Ada Lovelace")))
+                .description("With a label for it, which a screen reader says.").minHeight(60);
         field.variant("Disabled", () -> {
             TextField f = new TextField("Read only");
             f.setDisable(true);
-            return f;
+            return labelled("Account", f);
         }).description("Shown while there is nothing the person can change.").minHeight(60);
 
         ComponentSpec button = catalog.component("Samples", "Input", "Button")
@@ -69,6 +77,7 @@ public final class SampleVariants implements VariantSet {
         ComponentSpec slider = catalog.component("Samples", "Input", "Slider");
         slider.variant("With ticks", () -> {
             Slider s = new Slider(0, 100, 40);
+            s.setAccessibleText("Level");
             s.setShowTickMarks(true);
             s.setShowTickLabels(true);
             s.setMajorTickUnit(25);
@@ -76,6 +85,7 @@ public final class SampleVariants implements VariantSet {
         }).minHeight(80);
         slider.variantWith("Volume", ctx -> {
             Slider s = new Slider(0, 11, 5);
+            s.setAccessibleText("Volume");
             s.setShowTickMarks(true);
             s.setMajorTickUnit(1);
             s.setMinorTickCount(0);
@@ -96,7 +106,8 @@ public final class SampleVariants implements VariantSet {
             }
             return box;
         }).minHeight(110);
-        progress.variant("Indeterminate", () -> new ProgressBar(-1)).description("While the length of the work is not known.").minHeight(60);
+        progress.variant("Indeterminate", () -> new ProgressBar(-1)).description("While the length of the work is not known.").minHeight(60)
+                .picture(false);
         progress.variant("Broken", () -> {
             throw new IllegalStateException("A variant that throws shows what it threw, here and in the Console");
         }).description("Shows how Abanico reports a variant that fails to build.").minHeight(60);

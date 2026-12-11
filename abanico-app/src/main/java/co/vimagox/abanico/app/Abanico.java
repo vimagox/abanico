@@ -3,6 +3,8 @@ package co.vimagox.abanico.app;
 import co.vimagox.abanico.Catalog;
 import co.vimagox.abanico.VariantSet;
 import co.vimagox.abanico.app.plugins.Backdrop;
+import co.vimagox.abanico.app.plugins.Checks;
+import co.vimagox.abanico.check.Approvals;
 import co.vimagox.abanico.app.plugins.Direction;
 import co.vimagox.abanico.app.plugins.Inspect;
 import co.vimagox.abanico.app.plugins.Outlines;
@@ -56,6 +58,7 @@ public final class Abanico {
     private final List<Plugin> plugins = new ArrayList<>();
     private boolean builtInPlugins = true;
     private boolean discoverPlugins = true;
+    private Approvals approvals;
 
     private Abanico() {}
 
@@ -123,13 +126,23 @@ public final class Abanico {
         return this;
     }
 
+    /**
+     * The folders of the checks ({@code abanico-test}): [approved], the approved pictures (say {@code src/test/abanico}), and [received], where
+     * the checks put the pictures they make (say {@code build/abanico}). The Checks tab shows them, and Approve keeps a received picture as the
+     * approved one. Without them, the Checks tab has the accessibility rules only.
+     */
+    public Abanico checks(String approved, String received) {
+        this.approvals = new Approvals(Paths.get(approved), Paths.get(received));
+        return this;
+    }
+
     /** Adds [plugin], after Abanico's own and before those found. */
     public Abanico plugin(Plugin plugin) {
         plugins.add(plugin);
         return this;
     }
 
-    /** Whether Abanico's own plugins (theme, width, text size, direction, backdrop, outlines, inspect) are there. On by default. */
+    /** Whether Abanico's own plugins (theme, width, text size, direction, backdrop, outlines, checks, inspect) are there. On by default. */
     public Abanico builtInPlugins(boolean on) {
         this.builtInPlugins = on;
         return this;
@@ -187,6 +200,7 @@ public final class Abanico {
             all.add(new Direction());
             all.add(new Backdrop());
             all.add(new Outlines());
+            all.add(new Checks(approvals));
             all.add(new Inspect());
         }
         all.addAll(plugins);

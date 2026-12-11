@@ -5,4 +5,4 @@ plugins {
 
 rootProject.name = "abanico"
 
-include("abanico-api", "abanico-app", "abanico-samples")
+include("abanico-api", "abanico-app", "abanico-test", "abanico-samples")

@@ -6,6 +6,8 @@ import co.vimagox.abanico.VariantSpec;
 import co.vimagox.abanico.app.Abanico;
 import co.vimagox.abanico.app.AbanicoWindow;
 import co.vimagox.abanico.app.VariantStage;
+import co.vimagox.abanico.check.Approvals;
+import co.vimagox.abanico.check.VariantCheck;
 import co.vimagox.abanico.app.plugins.Direction;
 import co.vimagox.abanico.app.plugins.Outlines;
 import co.vimagox.abanico.app.plugins.TextSize;
@@ -87,7 +89,34 @@ public class SamplesTest {
             w.plugin(Outlines.class).on(true);
             w.refreshPlugins();
         });
+        // the Checks tab: pictures the checks made, one approved, one changed, the others waiting
         forget();
+        System.setProperty("abanico.approver", "Ada");
+        java.nio.file.Path approved = java.nio.file.Files.createTempDirectory("abanico-approved");
+        java.nio.file.Path received = java.nio.file.Files.createTempDirectory("abanico-received");
+        Approvals approvals = new Approvals(approved, received);
+        WaitForAsyncUtils.asyncFx(() -> {
+            VariantCheck.Options o = new VariantCheck.Options().approvals(approvals)
+                    .stylesheets(java.util.Collections.singletonList(SamplesTest.class.getResource("/co/vimagox/abanico/samples/samples.css").toExternalForm()));
+            for (VariantSpec v : Catalog.discover().find("Samples/Status/Badge").variants()) VariantCheck.run(v, o);
+            return null;
+        }).get(20, TimeUnit.SECONDS);
+        ComponentSpec badge = WaitForAsyncUtils.asyncFx(() -> Catalog.discover().find("Samples/Status/Badge")).get(20, TimeUnit.SECONDS);
+        approvals.approve(badge.variant("Tones"), "Ada");
+        approvals.approve(badge.variant("On a button"), "Ada");
+        // as if the button had changed since: its approved picture is another's
+        java.nio.file.Files.copy(approvals.receivedPicture(badge.variant("Tones")), approvals.approvedPicture(badge.variant("On a button")),
+                java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+        shot(dir, "badge-checks", "Samples/Status/Badge", w -> w.openTab("Checks"), approved.toString(), received.toString());
+        java.nio.file.Files.copy(approvals.diffPicture(badge.variant("On a button")), new File(dir, "badge-checks-diff.png").toPath(),
+                java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+        forget();
+        System.clearProperty("abanico.approver");
+        for (java.nio.file.Path root : new java.nio.file.Path[] {approved, received}) {
+            try (java.util.stream.Stream<java.nio.file.Path> files = java.nio.file.Files.walk(root)) {
+                files.sorted(java.util.Comparator.reverseOrder()).map(java.nio.file.Path::toFile).forEach(File::delete);
+            }
+        }
     }
 
     /** Forgets what the windows of this test remembered (the plugins' choices too), so each run starts the same. */
@@ -98,10 +127,16 @@ public class SamplesTest {
     }
 
     private static void shot(File dir, String name, String component, Consumer<AbanicoWindow> setUp) throws Exception {
+        shot(dir, name, component, setUp, "build/no-approvals", "build/no-received");
+    }
+
+    private static void shot(File dir, String name, String component, Consumer<AbanicoWindow> setUp, String approved, String received)
+            throws Exception {
         WaitForAsyncUtils.asyncFx(() -> {
             AbanicoWindow w = Abanico.create().title("Abanico samples").stateKey("abanico-samples-test").console(false)
                     .stylesheet("/co/vimagox/abanico/samples/samples.css")
                     .theme("Dark", "/co/vimagox/abanico/samples/samples-dark.css")
+                    .checks(approved, received)
                     .sourceRoot("src/main/java").window();
             stage.setScene(new Scene(w, 1280, 820));
             stage.show();
