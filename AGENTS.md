@@ -8,8 +8,8 @@ A JavaFX library to develop, showcase, document and test UI components and their
 `ComponentSpec`s, each with `VariantSpec`s, filled by `VariantSet`s found with the `ServiceLoader`; a `VariantContext` holds a variant's
 inputs and outputs; `check` has pictures, approvals and accessibility rules); `abanico-app` is the window (`Abanico` starts it, `AbanicoWindow` is its content, `Plugin`s add tools, stage changes
 and panels; Abanico's own are in `co.vimagox.abanico.app.plugins`); `abanico-test` runs the checks as JUnit tests (`AbanicoRunner`);
-`abanico-cli` is the command line (list, manifest, render, check, approve, new, promote, guide) and `gradle-plugin` (an included build,
-plugin id `co.vimagox.abanico`) runs it as tasks; `abanico-samples` is a small library that uses all of it.
+`abanico-cli` is the command line (list, manifest, render, check, approve, new, promote, export, guide) and the MCP server (`mcp`), and
+`gradle-plugin` (an included build, plugin id `co.vimagox.abanico`) runs it as tasks; `abanico-samples` is a small library that uses all of it.
 
 Building a component *with* Abanico (not working on Abanico): follow [docs/guide.md](docs/guide.md) (`./gradlew abanicoGuide`). The guide
 is the CLI's resource `guide.md`; keep the two the same.
@@ -54,3 +54,9 @@ Look at the PNGs after a change to the app's look: they are the quickest way to 
   clears it.
 - Comments say what the code does and why, in plain sentences; no ticket numbers or links to private documents.
 - LF line endings.
+
+## The MCP server
+
+- A tool runs the command of the same name (`McpServer.call` builds its command line): add a command first, then its tool.
+- Nothing but protocol on stdout: `Main.main` sends `System.out` to stderr while the server runs.
+- No tool approves a picture or forces a promote. Keep it so.

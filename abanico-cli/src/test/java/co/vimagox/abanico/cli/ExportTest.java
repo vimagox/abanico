@@ -1,0 +1,47 @@
+package co.vimagox.abanico.cli;
+
+import org.junit.Rule;
+import org.junit.Test;
+import org.junit.rules.TemporaryFolder;
+
+import java.io.ByteArrayOutputStream;
+import java.io.PrintStream;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
+
+public class ExportTest {
+    @Rule
+    public TemporaryFolder tmp = new TemporaryFolder();
+
+    @Test
+    public void writesAPageWithEveryVariant() throws Exception {
+        Path site = tmp.getRoot().toPath().resolve("site");
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        int code = new Main(new PrintStream(out, true), System.err).run("export", "--out", site.toString(), "--title", "Fixtures <&>", "--variants",
+                FixtureVariants.class.getName(), "--only", "Fixture", "--approved", tmp.getRoot() + "/approved", "--received", tmp.getRoot() + "/received");
+        assertEquals(new String(out.toByteArray(), StandardCharsets.UTF_8), 0, code);
+        String page = new String(Files.readAllBytes(site.resolve("index.html")), StandardCharsets.UTF_8);
+        assertTrue(page.contains("<title>Fixtures &lt;&amp;&gt;</title>"));
+        assertFalse("every marker filled", page.contains("{{"));
+        assertTrue(page.contains("id=\"fixture-field-live\""));
+        assertTrue(page.contains("src=\"pictures/fixture/field/live.png\""));
+        assertTrue(Files.exists(site.resolve("pictures/fixture/field/live.png")));
+        assertTrue(page.contains("Waiting for approval"));
+        assertTrue("its inputs", page.contains("<td>Tone</td><td>choice: CALM, LOUD</td>"));
+        assertTrue("its outputs", page.contains("<code>action</code>"));
+        assertTrue("a variant that throws", page.contains("Does not build: java.lang.IllegalStateException: on purpose"));
+        assertTrue(page.contains("2 variants of 2 components · 0 approved · 1 failing"));
+        assertTrue(Files.exists(site.resolve("manifest.json")));
+    }
+
+    @Test
+    public void escapes() {
+        assertEquals("a &lt;b&gt; &amp; &quot;c&quot; &#39;d&#39; &#123;&#123;x}}", Export.h("a <b> & \"c\" 'd' {{x}}"));
+        assertEquals("status-badge-a-long-label", Export.anchor("Status/Badge/A long label"));
+    }
+}

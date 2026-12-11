@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="Abanico">
+<title>{{title}}</title>
+<style>
+:root {
+  --sun: #FFC93C; --orange: #FF8A3D; --pink: #F2465B; --plum: #9B2C8F;
+  --ground: #F8F4F4; --surface: #FFFFFF; --ink: #1E1530; --muted: #5A5068; --border: #E6DFE6; --link: #9B2C8F; --hover: #F1EAF0;
+  --stage: #FFFFFF;
+  --good: #1F7A4D; --good-bg: #E3F3EA; --wait: #8A5A00; --wait-bg: #FFF1CC; --bad: #B4232F; --bad-bg: #FDE5E7; --quiet-bg: #EFEAF0;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ground: #1E1530; --surface: #2A2140; --ink: #F8F4F4; --muted: #B9AFC6; --border: #3E3356; --link: #FF8A3D; --hover: #342950;
+    --good: #8FE0B3; --good-bg: #1D3A31; --wait: #FFD877; --wait-bg: #43361A; --bad: #FF9AA3; --bad-bg: #4A2130; --quiet-bg: #342950;
+  }
+}
+* { box-sizing: border-box; }
+html { scroll-padding-top: 72px; }
+body { margin: 0; background: var(--ground); color: var(--ink); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+code { font: 12.5px/1.4 ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+a { color: var(--link); }
+.top { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 16px; padding: 12px 24px; background: var(--surface);
+  border-bottom: 1px solid var(--border); }
+.top::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 3px;
+  background: linear-gradient(90deg, var(--sun), var(--orange), var(--pink), var(--plum)); }
+.top h1 { margin: 0; font-size: 18px; font-weight: 650; }
+.top .summary { margin: 0; color: var(--muted); font-size: 13px; }
+.top input { margin-left: auto; width: min(260px, 40vw); padding: 6px 10px; border: 1px solid var(--border); border-radius: 6px;
+  background: var(--ground); color: var(--ink); font: inherit; }
+.layout { display: grid; grid-template-columns: 220px minmax(0, 1fr); }
+nav { position: sticky; top: 59px; align-self: start; max-height: calc(100vh - 59px); overflow: auto; padding: 16px 12px 32px 24px; }
+nav .group { margin: 16px 0 4px; color: var(--muted); font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
+nav ul { list-style: none; margin: 0; padding: 0; }
+nav a { display: block; padding: 3px 8px; border-radius: 4px; color: var(--ink); text-decoration: none; }
+nav a:hover { background: var(--hover); }
+main { padding: 8px 32px 64px 8px; }
+.component { padding: 24px 0 8px; border-bottom: 1px solid var(--border); }
+.component header .path { margin: 0; color: var(--muted); font-size: 13px; }
+.component h2 { margin: 0 0 4px; font-size: 24px; }
+.component .description { margin: 0 0 16px; max-width: 70ch; color: var(--muted); }
+.variant { display: grid; grid-template-columns: minmax(0, auto) minmax(260px, 1fr); gap: 20px; margin: 0 0 20px; padding: 16px;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 8px; }
+.stage { align-self: start; justify-self: start; width: fit-content; max-width: 100%; overflow: auto; background: var(--stage); border: 1px solid var(--border); border-radius: 4px; }
+.stage img { display: block; max-width: 100%; height: auto; }
+.stage .failure { margin: 0; padding: 16px; color: var(--bad); }
+.about h3 { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 6px; font-size: 16px; }
+.about p { margin: 0 0 10px; }
+.chip { padding: 1px 8px; border-radius: 10px; font-size: 12px; font-weight: 600; }
+.chip.good { color: var(--good); background: var(--good-bg); }
+.chip.wait { color: var(--wait); background: var(--wait-bg); }
+.chip.bad { color: var(--bad); background: var(--bad-bg); }
+.chip.quiet { color: var(--muted); background: var(--quiet-bg); }
+table { width: 100%; margin: 0 0 10px; border-collapse: collapse; font-size: 13px; }
+caption, .outputs span { color: var(--muted); font-size: 12px; font-weight: 600; text-align: left; text-transform: uppercase; letter-spacing: .04em; }
+caption { padding-bottom: 2px; }
+th { color: var(--muted); font-weight: 500; text-align: left; }
+th, td { padding: 3px 8px 3px 0; border-bottom: 1px solid var(--border); vertical-align: top; }
+.outputs code { padding: 1px 6px; background: var(--hover); border-radius: 4px; }
+.findings { margin: 0 0 10px; padding-left: 18px; font-size: 13px; }
+.findings .error { color: var(--bad); }
+.meta { color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
+footer { padding: 24px 32px 40px 244px; color: var(--muted); font-size: 13px; }
+[hidden] { display: none !important; }
+@media (max-width: 1100px) { .variant { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 760px) {
+  .layout { grid-template-columns: minmax(0, 1fr); }
+  nav { display: none; }
+  main { padding: 8px 16px 48px; }
+  .top { flex-wrap: wrap; padding: 12px 16px; }
+  footer { padding: 24px 16px; }
+}
+</style>
+</head>
+<body>
+<div class="top">
+  <div>
+    <h1>{{title}}</h1>
+    <p class="summary">{{summary}}</p>
+  </div>
+  <input type="search" placeholder="Filter components" aria-label="Filter components" id="filter">
+</div>
+<div class="layout">
+<nav aria-label="Components">
+{{nav}}
+</nav>
+<main>
+{{body}}
+</main>
+</div>
+<footer>Made with Abanico. The catalog is also in <a href="manifest.json">manifest.json</a>.</footer>
+<script>
+document.getElementById('filter').addEventListener('input', function (e) {
+  var q = e.target.value.trim().toLowerCase();
+  document.querySelectorAll('[data-filter]').forEach(function (el) {
+    el.hidden = q !== '' && el.getAttribute('data-filter').indexOf(q) < 0;
+  });
+});
+</script>
+</body>
+</html>

@@ -60,3 +60,17 @@ right. A picture that changed is a failure to understand, not to approve away.
 
 moves the component, its resources and tests to the library module once every variant passes and is approved; the variants stay in the
 workbench, which then depends on the library. Without `dryRun`, it moves them. It refuses, and says why, when the component is not done.
+
+## With an AI agent
+
+`./gradlew abanicoMcp` writes `build/abanico/mcp/abanico-mcp`, an MCP server for the project, and prints the lines to add to the agent's
+MCP settings. Its tools are these steps: `guide`, `list_variants`, `manifest`, `render_variant` (a picture the agent can see),
+`check_variants` (with pictures of what changed), `new_component`, `promote_component` and `export_site`. It compiles the project before
+each tool that reads it, and reads the classes again, so the agent sees its last edit. There is no tool to approve a picture: a person does.
+
+## Share it
+
+    ./gradlew abanicoExport -Ptitle="Acme components"
+
+writes the catalog as a static web site (`build/abanico/site`): every variant's picture, what its checks say, its inputs and outputs. Put it
+anywhere that serves files.

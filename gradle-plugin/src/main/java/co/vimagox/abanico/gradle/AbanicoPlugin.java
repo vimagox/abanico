@@ -33,6 +33,9 @@ import java.util.Properties;
  *     <li>{@code abanicoApprove -Pvariant=... [-Papprover=name]}: keeps a variant's received picture as approved.</li>
  *     <li>{@code abanicoNew -Pcomponent=Status/Badge -Ppackage=com.acme.badge}: a component's first files.</li>
  *     <li>{@code abanicoPromote -Ppackage=com.acme.badge -Pto=../library [-PdryRun=true] [-Pforce=true]}: a done component to its library.</li>
+ *     <li>{@code abanicoExport [-Pout=dir] [-Ptitle=name]}: the catalog as a static web site, in {@code build/abanico/site}.</li>
+ *     <li>{@code abanicoMcp}: writes {@code build/abanico/mcp/abanico-mcp} (and {@code .bat}), which starts Abanico's MCP server for this
+ *     project, and says how to give it to an agent.</li>
  *     <li>{@code abanicoGuide}: how to build a component with Abanico.</li>
  * </ul>
  */
@@ -105,7 +108,29 @@ public class AbanicoPlugin implements Plugin<Project> {
                     if (Boolean.parseBoolean(optional(p, "force", "false"))) a.add("--force");
                     return a;
                 });
+        task(project, ext, tools, "abanicoExport", "The catalog as a static web site, in build/abanico/site. [-Pout=dir] [-Ptitle=name]", p -> {
+            List<String> a = list("export", "--out", project.file(optional(p, "out", "build/abanico/site")).getPath(), "--title",
+                    optional(p, "title", project.getName()));
+            for (String s : ext.getExcept().get()) a.addAll(list("--except", s));
+            return a;
+        });
         task(project, ext, tools, "abanicoGuide", "How to build a component with Abanico.", p -> list("guide"));
+        McpScript.register(project, ext, tools);
+    }
+
+    /** The JVM options of headless JavaFX. */
+    static List<String> headless() {
+        return Arrays.asList("-Djava.awt.headless=true", "-Dtestfx.headless=true", "-Dtestfx.robot=glass", "-Dglass.platform=Monocle",
+                "-Dmonocle.platform=Headless", "-Dprism.order=sw", "-Dprism.text=t2k");
+    }
+
+    /** The options every command takes from the extension. */
+    static List<String> shared(AbanicoExtension ext) {
+        List<String> a = new ArrayList<>();
+        for (String s : ext.getStylesheets().get()) a.addAll(list("--stylesheet", s));
+        for (String s : ext.getVariantSets().get()) a.addAll(list("--variants", s));
+        a.addAll(list("--approved", ext.getApproved().get(), "--received", ext.getReceived().get(), "--width", String.valueOf(ext.getWidth().get())));
+        return a;
     }
 
     private interface Command {
@@ -126,18 +151,12 @@ public class AbanicoPlugin implements Plugin<Project> {
             if (java.getToolchain().getLanguageVersion().isPresent()) t.getJavaLauncher().set(toolchains.launcherFor(java.getToolchain()));
             t.getArgumentProviders().add((CommandLineArgumentProvider) () -> {
                 List<String> a = new ArrayList<>(command.args(project));
-                for (String s : ext.getStylesheets().get()) a.addAll(list("--stylesheet", s));
-                for (String s : ext.getVariantSets().get()) a.addAll(list("--variants", s));
-                a.addAll(list("--approved", ext.getApproved().get(), "--received", ext.getReceived().get(), "--width",
-                        String.valueOf(ext.getWidth().get())));
+                a.addAll(shared(ext));
                 return a;
             });
             t.getJvmArgumentProviders().add((CommandLineArgumentProvider) () -> {
                 List<String> a = new ArrayList<>();
-                if (ext.getHeadless().get()) {
-                    a.addAll(Arrays.asList("-Djava.awt.headless=true", "-Dtestfx.headless=true", "-Dtestfx.robot=glass", "-Dglass.platform=Monocle",
-                            "-Dmonocle.platform=Headless", "-Dprism.order=sw", "-Dprism.text=t2k"));
-                }
+                if (ext.getHeadless().get()) a.addAll(headless());
                 String by = optional(project, "approver", null);
                 if (by != null) a.add("-Dabanico.approver=" + by);
                 return a;
@@ -145,7 +164,7 @@ public class AbanicoPlugin implements Plugin<Project> {
         });
     }
 
-    private static List<String> list(String... items) {
+    static List<String> list(String... items) {
         return new ArrayList<>(Arrays.asList(items));
     }
 

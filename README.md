@@ -12,7 +12,7 @@ running, with its description and its source. It runs on **Java 8 and on Java 11
 
 ## Status
 
-Early: `0.1.0-SNAPSHOT`, not on Maven Central yet. The API may change before 1.0. What is here is phases 1 to 4 of the [roadmap](#roadmap).
+Early: `0.1.0-SNAPSHOT`, not on Maven Central yet. The API may change before 1.0. What is here is phases 1 to 5 of the [roadmap](#roadmap).
 
 ## A component and its variants
 
@@ -143,9 +143,25 @@ abanico {
 | `abanicoApprove`    | keeps a variant's received picture as approved: `-Pvariant=... [-Papprover=name]`                              |
 | `abanicoNew`        | a new component's files (the component, its variants, their registration, a test): `-Pcomponent=Status/Badge -Ppackage=com.acme.badge` |
 | `abanicoPromote`    | moves a component that passes its checks and has its pictures approved, with its tests, from the workbench to its library; its variants stay: `-Ppackage=com.acme.badge -Pto=../acme-components [-PdryRun=true]` |
+| `abanicoExport`     | the catalog as a static web site (`build/abanico/site`): every variant's picture, checks, inputs and outputs: `[-Ptitle=name]` |
+| `abanicoMcp`        | writes `build/abanico/mcp/abanico-mcp`, an MCP server for AI agents (below)                                    |
 | `abanicoGuide`      | [how to build a component with Abanico](docs/guide.md), step by step                                           |
 
 Without Gradle, `co.vimagox.abanico.cli.Main` takes the same commands (`help` lists them), with the catalog's classes on the classpath.
+
+## With AI agents
+
+`./gradlew abanicoMcp` writes an MCP server for your project and prints what to add to an agent's settings:
+
+```json
+{ "mcpServers": { "abanico": { "command": "/path/to/project/build/abanico/mcp/abanico-mcp" } } }
+```
+
+Its tools are the commands: `guide`, `list_variants`, `manifest`, `render_variant` (with input values; the agent sees the picture),
+`check_variants` (with a picture of each change, pink where it differs), `new_component`, `promote_component` and `export_site`. Before each
+tool that reads the project it compiles it, and it reads the classes again when they changed, so the agent sees its last edit without a
+restart; a compile error is the tool's answer. There is no tool to approve a picture, and promote cannot be forced from it: a person
+approves.
 
 ## Show them
 
@@ -263,7 +279,7 @@ Abanico depends on JavaFX at compile time only: your application brings the Java
 | `abanico-api`     | `Catalog`, `ComponentSpec`, `VariantSpec`, `Variant`, `VariantSet`, `VariantContext` (inputs and outputs); `check`: pictures, approvals, accessibility rules. JavaFX only. |
 | `abanico-app`     | The window: `Abanico` to start it, `AbanicoWindow` to drive it, `Plugin` to add to it, and the plugins it has. |
 | `abanico-test`    | The checks as JUnit 4 tests: `AbanicoRunner` and `@AbanicoChecks`.                 |
-| `abanico-cli`     | The command line: list, manifest, render, check, approve, new, promote, guide.     |
+| `abanico-cli`     | The command line (list, manifest, render, check, approve, new, promote, export, guide) and the MCP server. |
 | `gradle-plugin`   | The `co.vimagox.abanico` Gradle plugin: the command line as tasks.                 |
 | `abanico-samples` | A small component library shown with Abanico.                                      |
 
@@ -277,7 +293,7 @@ Abanico depends on JavaFX at compile time only: your application brings the Java
 4. **A command line and a Gradle plugin**: `list`, `manifest` (the catalog in JSON), `render` (a variant to PNG), `check`, `approve`, `new`
    (a component's files), `promote` (from the workbench to your library, once checked and approved), and a guide for people and agents.
    Done.
-5. **For AI agents**: an MCP server with the same commands; `export` (the catalog as a static site).
+5. **For AI agents, and to share**: an MCP server with the same commands, and `export`, the catalog as a static web site. Done.
 6. A site, at vimagox.co/abanico.
 
 ## License

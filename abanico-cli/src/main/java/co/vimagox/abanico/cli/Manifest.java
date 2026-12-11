@@ -26,6 +26,11 @@ final class Manifest {
     private Manifest() {}
 
     static Map<String, Object> of(Catalog catalog) {
+        return of(catalog, id -> true);
+    }
+
+    /** The components with a variant [wanted], and those variants. */
+    static Map<String, Object> of(Catalog catalog, java.util.function.Predicate<String> wanted) {
         Map<String, Object> m = new LinkedHashMap<>();
         m.put("abanico", VERSION);
         m.put("platform", Approvals.platform());
@@ -37,7 +42,8 @@ final class Manifest {
             cm.put("name", c.name());
             cm.put("description", c.description());
             List<Object> variants = new ArrayList<>();
-            for (VariantSpec v : c.variants()) variants.add(variant(v));
+            for (VariantSpec v : c.variants()) if (wanted.test(v.id())) variants.add(variant(v));
+            if (variants.isEmpty()) continue;
             cm.put("variants", variants);
             components.add(cm);
         }

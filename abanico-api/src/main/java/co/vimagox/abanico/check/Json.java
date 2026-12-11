@@ -5,8 +5,11 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/** Just enough JSON for Abanico's own files: strings quoted, and objects, arrays, strings, numbers, booleans and null read. */
-final class Json {
+/**
+ * Just enough JSON for Abanico's own files and messages: strings quoted, and objects (as ordered maps), arrays (lists), strings, numbers
+ * (doubles), booleans and null read. Not a general JSON library.
+ */
+public final class Json {
     private final String s;
     private int i;
 
@@ -14,7 +17,7 @@ final class Json {
         this.s = s;
     }
 
-    static String quote(String value) {
+    public static String quote(String value) {
         if (value == null) return "null";
         StringBuilder b = new StringBuilder("\"");
         for (char c : value.toCharArray()) {
@@ -31,12 +34,19 @@ final class Json {
         return b.append('"').toString();
     }
 
-    @SuppressWarnings("unchecked")
-    static Map<String, Object> parseObject(String text) {
+    /** [text]'s value; throws IllegalArgumentException when it is not JSON. */
+    public static Object parse(String text) {
         Json p = new Json(text);
         Object v = p.value();
         p.space();
-        if (!(v instanceof Map) || p.i != p.s.length()) throw new IllegalArgumentException("Not a JSON object");
+        if (p.i != p.s.length()) throw p.error("the end of the text");
+        return v;
+    }
+
+    @SuppressWarnings("unchecked")
+    public static Map<String, Object> parseObject(String text) {
+        Object v = parse(text);
+        if (!(v instanceof Map)) throw new IllegalArgumentException("Not a JSON object");
         return (Map<String, Object>) v;
     }
 

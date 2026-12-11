@@ -13,7 +13,16 @@ final class JsonOut {
         return b.append('\n').toString();
     }
 
+    /** On one line, with no spaces: a message of a protocol. */
+    static String compact(Object value) {
+        StringBuilder b = new StringBuilder();
+        write(b, value, null);
+        return b.toString();
+    }
+
     private static void write(StringBuilder b, Object v, String indent) {
+        boolean pretty = indent != null;
+        String nl = pretty ? "\n" : "", in = pretty ? indent + "  " : null, pad = pretty ? indent + "  " : "", end = pretty ? indent : "";
         if (v == null) {
             b.append("null");
         } else if (v instanceof Map) {
@@ -22,28 +31,28 @@ final class JsonOut {
                 b.append("{}");
                 return;
             }
-            b.append("{\n");
+            b.append('{').append(nl);
             int i = 0;
             for (Map.Entry<?, ?> e : m.entrySet()) {
-                b.append(indent).append("  ").append(quote(String.valueOf(e.getKey()))).append(": ");
-                write(b, e.getValue(), indent + "  ");
-                b.append(++i < m.size() ? ",\n" : "\n");
+                b.append(pad).append(quote(String.valueOf(e.getKey()))).append(pretty ? ": " : ":");
+                write(b, e.getValue(), in);
+                b.append(++i < m.size() ? "," : "").append(nl);
             }
-            b.append(indent).append('}');
+            b.append(end).append('}');
         } else if (v instanceof Collection) {
             Collection<?> c = (Collection<?>) v;
             if (c.isEmpty()) {
                 b.append("[]");
                 return;
             }
-            b.append("[\n");
+            b.append('[').append(nl);
             int i = 0;
             for (Object o : c) {
-                b.append(indent).append("  ");
-                write(b, o, indent + "  ");
-                b.append(++i < c.size() ? ",\n" : "\n");
+                b.append(pad);
+                write(b, o, in);
+                b.append(++i < c.size() ? "," : "").append(nl);
             }
-            b.append(indent).append(']');
+            b.append(end).append(']');
         } else if (v instanceof Number) {
             double d = ((Number) v).doubleValue();
             if (Double.isInfinite(d) || Double.isNaN(d)) b.append("null");

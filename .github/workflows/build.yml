@@ -46,9 +46,14 @@ jobs:
         run: ./gradlew build -Pabanico.java=${{ matrix.java }} -Porg.gradle.java.installations.auto-download=false --continue
       - name: The Gradle plugin's tasks, on the samples
         run: >
-          ./gradlew :abanico-samples:abanicoCheck :abanico-samples:abanicoManifest
+          ./gradlew :abanico-samples:abanicoCheck :abanico-samples:abanicoManifest :abanico-samples:abanicoExport :abanico-samples:abanicoMcp
           "-Pvariant=Samples/Status/Badge/Any text" "-Pset=Text=Late,Tone=WARNING" :abanico-samples:abanicoRender
           -Pabanico.java=${{ matrix.java }} -Porg.gradle.java.installations.auto-download=false
+      - name: The MCP server starts and lists its tools
+        run: |
+          printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{}}}' \
+            '{"jsonrpc":"2.0","id":2,"method":"tools/list"}' | abanico-samples/build/abanico/mcp/abanico-mcp | tee mcp.out
+          grep -q '"render_variant"' mcp.out
       - name: Screenshots
         if: always()
         uses: actions/upload-artifact@v5
