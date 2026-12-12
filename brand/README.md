@@ -2,6 +2,17 @@
 
 The Abanico logo, mark and app icon. The app draws the same shapes in `co.vimagox.abanico.app.Brand`.
 
+## Slogan
+
+**The workbench for your JavaFX components.**<br>
+**Every variant, side by side.**
+
+The first line says what Abanico is; the second, the fan. Use both together, in this order: the first as the headline, the second
+under it. Where only one line fits, use the first. Its sibling Ladrillo says "The building blocks for your JavaFX app. Ready to use,
+ready to build on.": side by side, Ladrillo is the parts and Abanico is where they are built and checked.
+
+## Files
+
 - `abanico-logo.svg` on light backgrounds, `abanico-logo-reversed.svg` on dark ones. At least 96 px wide; smaller, use the mark or the icon.
 - On the site (vimagox.co/abanico), the header and footer show the fan before the logo; the app shows the logo alone.
 - `abanico-mark.svg`: the fan alone. `abanico-icon-dark.svg`: the app icon and favicon.
