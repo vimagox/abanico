@@ -129,3 +129,24 @@ abanico init --name acme-components --package com.acme --kind library    # or --
   Checks tab wired; `abanicoPromote` points at the library module it also creates.
 
 **Open.** Whether the template shows the brand (`Abanico.create().brand(...)`) with a placeholder logo. Kotlin build scripts only.
+
+## 6. An app's screens in the workbench; live reload of a running app later
+
+**The problem.** The workbench follows the build (style sheets as saved, classes once compiled), but an app built from the
+components does not: a change to a screen means restarting the app and finding the screen again.
+
+**A shape, now: screens are variants.** An app's repository has a workbench module, as in an app grown with Abanico. A screen is
+given its data (plain values or a view model) and reports what the user does as outputs; it never fetches its data or navigates by
+itself. Then each state of a screen (empty, loaded, an error, a long name, right to left) is a variant on sample data, with live
+reload, the checks, and pictures or look tests, and a person reviews an agent's screens there as they would a component. Once right,
+a screen is promoted into the app's module, and its variants stay in the workbench. Screens shared by several apps go to a library;
+the others stay in their app.
+
+**Later, only if the running app still needs it: a restart in the same JVM.** A dev-only launcher (a `runLive` task, never in the
+app's build) that, when classes change, calls `stop()` on the app's `Application`, loads its classes again from the build's folders
+and calls `start()` on the same stage, with the style sheets reloaded as in the workbench. A second mode rebuilds only a named root
+view. It would share its reload with the workbench, and be named and documented for any JavaFX app, not for Abanico's users only;
+its own repository only if people outside these projects want it.
+
+**Open.** Whether the restart is needed at all once screens live in the workbench. The tool's name. Handing `getParameters()` and
+`getHostServices()` to the new instance.
