@@ -15,7 +15,7 @@ dependencies {
 val catalog = layout.buildDirectory.dir("catalog")
 val samplesExport = project(":abanico-samples").tasks.named("abanicoExport")
 
-val site by tasks.registering(JavaExec::class) {
+tasks.register<JavaExec>("site") {
     group = "abanico"
     description = "Writes Abanico's web site to build/site: the landing page, the docs and the samples' catalog."
     dependsOn(samplesExport)

@@ -14,6 +14,7 @@ import org.gradle.api.tasks.Input;
 import org.gradle.api.tasks.OutputFile;
 import org.gradle.api.tasks.SourceSetContainer;
 import org.gradle.api.tasks.TaskAction;
+import org.gradle.work.DisableCachingByDefault;
 import org.gradle.jvm.toolchain.JavaToolchainService;
 
 import java.io.File;
@@ -31,6 +32,7 @@ import java.util.Set;
  * {@code abanico-mcp.bat}), and prints what to add to an agent's MCP settings. The server runs on Abanico's classpath; it reads the
  * project's classes from their folders, again when they change, and compiles them with this build before each tool that reads them.
  */
+@DisableCachingByDefault(because = "Writes two small scripts with this machine's paths")
 public abstract class McpScript extends DefaultTask {
 
     @Classpath
