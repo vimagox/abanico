@@ -74,7 +74,8 @@ Look at the PNGs after a change to the app's look: they are the quickest way to 
 ## Maven Central
 
 - `./gradlew stageForCentral -Pversion=x.y.z` stages and bundles without uploading (`build/central`); `publishToCentral` uploads. The
-  published modules apply `gradle/central.gradle.kts`; a new published module does too, and goes in the root `build.gradle.kts` list.
+  published modules apply `gradle/central.gradle.kts`; a new published module does too, goes in the root `build.gradle.kts` list, and names its jar's module
+  (`Automatic-Module-Name`, its root package).
 - **Never publish, and never create, read or move a signing key or Central credentials**: releasing is a person's ([RELEASING.md](RELEASING.md)).
 
 ## The MCP server

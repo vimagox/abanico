@@ -31,6 +31,9 @@ Which JavaFX goes with which Java:
 The Gradle plugin's tasks pick these for you from your toolchain. Your own code can use any Java feature your Java has: Abanico being
 Java 8 bytecode limits only Abanico.
 
+An application that uses Java modules finds Abanico's jars by these names: `co.vimagox.abanico` (the API), `co.vimagox.abanico.app`,
+`co.vimagox.abanico.test` and `co.vimagox.abanico.cli` (in `module-info.java`: `requires co.vimagox.abanico.app;`).
+
 ## 1. Get Abanico
 
 Clone it next to your project:
