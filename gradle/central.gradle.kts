@@ -7,6 +7,7 @@
 //   or signing.gnupg.keyName (and gpg on the PATH): the local gpg's key.
 import org.gradle.api.publish.PublishingExtension
 import org.gradle.api.publish.maven.MavenPublication
+import org.gradle.api.publish.maven.tasks.PublishToMavenRepository
 import org.gradle.plugins.signing.SigningExtension
 
 apply(plugin = "maven-publish")
@@ -63,6 +64,16 @@ configure<PublishingExtension> {
                 url.set("https://github.com/vimagox/abanico/issues")
             }
         }
+    }
+}
+
+// each publication's earlier files of this version go first: a jar built again next to an old signature would pass the bundle's
+// check (a .asc beside every file) and fail at Central, whose signature no longer matches
+tasks.withType(PublishToMavenRepository::class.java).configureEach {
+    doFirst {
+        val p = publication
+        if (repository.name == "staging")
+            project.delete(repositoryRoot.resolve("build/central/repository/${p.groupId.replace('.', '/')}/${p.artifactId}/${p.version}"))
     }
 }
 
