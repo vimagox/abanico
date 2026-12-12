@@ -175,4 +175,22 @@ public class AbanicoWindowTest extends FxTest {
         assertTrue(text.contains("class AbanicoWindowTest"));
         assertNull(new Sources(java.util.Collections.<java.nio.file.Path>emptyList()).of(Set.class));
     }
+
+    @Test
+    public void theToolbarIsOneRow_andTheSegmentsAsTallAsTheirButtons() throws Exception {
+        window = show();
+        // room for every tool in one row
+        fx(() -> stage.setWidth(1400));
+        fx(() -> window.open("Controls/Buttons/Button"));
+        double[] h = fx(() -> {
+            Region segments = (Region) window.lookup(".abanico-segments");
+            Region segment = (Region) window.lookup(".abanico-segment");
+            Region tools = (Region) window.lookup(".abanico-plugin-tools");
+            Region toggle = (Region) window.lookup(".abanico-toggle");
+            return new double[]{segments.getHeight(), segment.getHeight() + segments.snappedTopInset() + segments.snappedBottomInset(),
+                    tools.getHeight(), toggle.getHeight()};
+        });
+        assertEquals("the segments' pill", h[1], h[0], 1);
+        assertTrue("the plugins' tools in one row: " + h[2] + " against a tool of " + h[3], h[2] < 2 * h[3]);
+    }
 }

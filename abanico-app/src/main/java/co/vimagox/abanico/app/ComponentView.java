@@ -101,6 +101,10 @@ final class ComponentView extends ScrollPane {
         source.selectedProperty().bindBidirectional(showSource);
         HBox segments = new HBox(asFan, asList);
         segments.getStyleClass().add("abanico-segments");
+        // a pill as tall as its buttons, whatever the height of the row, and never cut short
+        segments.setMaxHeight(Region.USE_PREF_SIZE);
+        segments.setMinWidth(Region.USE_PREF_SIZE);
+        source.setMinWidth(Region.USE_PREF_SIZE);
         // the plugins' tools, made before the cards: they read what was chosen, which the cards are then shown with
         this.plugins = plugins;
         pluginTools.getStyleClass().add("abanico-plugin-tools");
@@ -109,6 +113,10 @@ final class ComponentView extends ScrollPane {
         HBox tools = new HBox(12, segments, pluginTools, source);
         tools.setAlignment(Pos.CENTER_LEFT);
         tools.getStyleClass().add("abanico-toolbar");
+        // the tools wrap at the room the row leaves them, not at FlowPane's default 400 px, which the row's height would follow
+        pluginTools.prefWrapLengthProperty().bind(javafx.beans.binding.Bindings.createDoubleBinding(
+                () -> Math.max(1, tools.getWidth() - segments.prefWidth(-1) - source.prefWidth(-1) - 2 * tools.getSpacing()),
+                tools.widthProperty()));
         Fonts.use(tools, Fonts.TEXT);
         page.getChildren().add(tools);
 
