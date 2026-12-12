@@ -91,7 +91,7 @@ public class LiveStylesTest extends FxTest {
         Path module = tmp.getRoot().toPath();
         Path source = write(module.resolve("src/main/resources/x/live.css"), "red");
         Path jar = module.resolve("build/libs/lib.jar");
-        LiveStyles styles = new LiveStyles(null, Collections.<Path>emptyList());
+        LiveStyles styles = new LiveStyles(null, Collections.<Path>emptyList(), true);
         assertEquals(source.toAbsolutePath(), styles.find("jar:" + jar.toUri() + "!/x/live.css"));
         assertNull(styles.find("jar:" + jar.toUri() + "!/x/none.css"));
         assertNull(styles.find("jar:file:/somewhere/repository/lib.jar!/x/live.css"));

@@ -38,8 +38,11 @@ final class LiveStyles {
     private ScheduledExecutorService poller;
     private int version;
 
-    LiveStyles(Parent window, List<Path> sourceRoots) {
+    private final boolean on;
+
+    LiveStyles(Parent window, List<Path> sourceRoots, boolean on) {
         this.window = window;
+        this.on = on;
         for (Path root : sourceRoots) {
             Path parent = root.getParent();
             if (parent != null) resourceRoots.add(parent.resolve("resources"));
@@ -48,7 +51,7 @@ final class LiveStyles {
 
     /** Watches the source files of the sheets under [root], and points them at the latest version of those already changed. */
     void adopt(Node root) {
-        walk(root);
+        if (on) walk(root);
     }
 
     private void walk(Node node) {

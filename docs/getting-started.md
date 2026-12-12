@@ -139,8 +139,10 @@ public final class Workbench {
 Run it, open the Pill, and in each variant's **Checks** tab look at its picture and **Approve** it. The approved pictures go in
 `src/test/abanico`: commit them.
 
-While it runs, a style sheet saved under `src/main/resources` shows at once, the workbench's own and its libraries' in the same
-build: no build needed. A change to code needs a new run.
+The window follows the build while it runs. A style sheet saved under `src/main/resources` shows at once. New classes show once
+compiled (`./gradlew -t classes` in another terminal, or the IDE's build): the components and variants are loaded again and the
+page open is made again, its inputs back to their first values. Plugins and the main class are not reloaded. It acts only on
+classes and sheets from the build's folders; `.liveReload(false)` turns it off.
 
 ## Next
 
