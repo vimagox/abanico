@@ -184,6 +184,53 @@ best proof (a component that is drawn rather than styled, such as a chart), in a
 
 The rest of this page still holds: variants for every state, an agent that never approves a look for a person, the catalog shared as a site.
 
+## An app's screens
+
+A screen is a component too: an app's repository can grow its screens in a workbench, from its own components and its libraries', the
+way it grows a component. Each state of a screen is a variant, on sample data, and an agent builds and changes them with a person
+looking on: the open workbench follows the build, so each change shows once it is compiled.
+
+**A screen is given its data.** A screen that fetches its data, calls a service or opens the next screen itself cannot be a variant. One
+that is given plain values (or a view model) and says what the user does can, and is easier to test:
+
+```java
+/** An order: shows the one it is given, and says when the user saves it. Fetching and saving are the app's. */
+public final class OrderScreen extends BorderPane {
+    public OrderScreen(Order order) { ... }
+    public void setOnSave(EventHandler<ActionEvent> handler) { ... }
+}
+```
+
+```java
+ComponentSpec order = catalog.component("Screens", "Order").description("An order, to read and change.");
+order.variantWith("Loaded", ctx -> {
+    OrderScreen s = new OrderScreen(SampleOrders.usual());
+    s.setOnSave(ctx.handler("save"));            // the Outputs tab shows each save
+    return s;
+});
+order.variant("No lines yet", () -> new OrderScreen(SampleOrders.empty()));
+order.variant("A long customer name", () -> new OrderScreen(SampleOrders.longName()));
+order.variant("Could not load", () -> OrderScreen.failed("The server did not answer."));
+```
+
+**Where screens go.** Keep them in a module of their own that the app depends on, so the workbench shows them without the app's
+services:
+
+```
+settings.gradle.kts    include("app", "screens", "workbench")
+app/                   the main class, services, navigation: depends on screens
+screens/               the screens, given their data: depends on the components
+workbench/             a VariantSet per screen and the sample data: depends on screens
+```
+
+A screen grown in the workbench is promoted into `screens` (`abanicoPromote -Pto=../screens`), and its variants stay in the workbench.
+Only a screen several apps share (sign in, settings) goes to a library.
+
+**What the workbench does not show**: the way from one screen to the next, real data and its volumes. Try those in the running app.
+
+**Pictures of a whole screen** change with any of its parts. Pin the sample data and the width, or turn pictures off and keep look
+tests for the states that matter. A person looking at the screen in the workbench is the review either way.
+
 ## More to come
 
 These are the workflows Abanico is built for today. Next: designers in the review, a library with many workbenches, and moving a component
