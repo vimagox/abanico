@@ -77,12 +77,15 @@ tasks.withType(PublishToMavenRepository::class.java).configureEach {
     }
 }
 
+// publishLocal (the root build's) never signs: what it publishes stays on this machine
+val localOnly = (gradle.parent?.startParameter ?: gradle.startParameter).taskNames.any { it == "publishLocal" || it == ":publishLocal" }
+
 configure<SigningExtension> {
     val key = findProperty("signingInMemoryKey") as String?
     val publications = the<PublishingExtension>().publications
     when {
         // -Pcentral.sign=false: nothing signed, for trying a version from Maven local before a release; the key is left alone
-        findProperty("central.sign") == "false" -> {}
+        localOnly || findProperty("central.sign") == "false" -> {}
         key != null -> {
             useInMemoryPgpKeys(findProperty("signingInMemoryKeyId") as String?, key, findProperty("signingInMemoryKeyPassword") as String?)
             sign(publications)

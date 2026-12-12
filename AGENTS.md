@@ -77,6 +77,9 @@ Look at the PNGs after a change to the app's look: they are the quickest way to 
 - `./gradlew stageForCentral -Pversion=x.y.z` stages and bundles without uploading (`build/central`); `publishToCentral` uploads. The
   published modules apply `gradle/central.gradle.kts`; a new published module does too, goes in the root `build.gradle.kts` list, and names its jar's module
   (`Automatic-Module-Name`, its root package).
+- The user docs (README, `docs/`, the site) speak of the released artifacts from Central only; building from source, Maven local and
+  releasing are for RELEASING.md. A version's docs wait on its `release-x.y.z` branch until it is on Central. `publishLocal` and
+  `gradle/try-local.init.gradle.kts` rehearse it as a user would.
 - **Never publish, and never create, read or move a signing key or Central credentials**: releasing is a person's ([RELEASING.md](RELEASING.md)).
 
 ## The MCP server

@@ -62,6 +62,24 @@ val stageForCentral = tasks.register("stageForCentral") {
     }
 }
 
+// ./gradlew publishLocal -Pversion=0.1.0: the candidate in Maven local (~/.m2), unsigned, under the version it will have, to go
+// through the user docs as they are before a release (RELEASING.md): a project of yours reads it with the init script
+// gradle/try-local.init.gradle.kts, so nothing in it differs from the docs.
+tasks.register("publishLocal") {
+    group = "publishing"
+    description = "Publishes Abanico's modules and its Gradle plugin to Maven local, unsigned, to try a version before a release."
+    for (p in published) dependsOn("$p:publishToMavenLocal")
+    dependsOn(gradle.includedBuild("gradle-plugin").task(":publishToMavenLocal"))
+    val version = releaseVersion
+    val initScript = rootProject.file("gradle/try-local.init.gradle.kts").path
+    doLast {
+        val local = File(System.getProperty("user.home"), ".m2/repository/co/vimagox/abanico")
+        logger.lifecycle("Published Abanico $version to $local, unsigned.")
+        logger.lifecycle("Try it: in a project that follows the docs, ./gradlew <tasks> --init-script $initScript")
+        logger.lifecycle("Then take it away, so the release comes from Central: rm -rf $local/*/$version")
+    }
+}
+
 tasks.register("publishToCentral") {
     group = "publishing"
     description = "Stages Abanico for Maven Central and uploads the bundle to the Central Portal (-Pversion=x.y.z, credentials and key given)."

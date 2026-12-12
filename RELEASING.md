@@ -59,15 +59,24 @@ These need an account, a key or the domain, so an agent does not do them.
 ## Each release
 
 1. Make sure `main` is green on every Java version in CI.
-2. Try it first from Maven local (`~/.m2`), unsigned, in a project of your own:
+2. **Rehearse it, as a user would.** The user docs speak of the released version from Maven Central only; the candidate goes to Maven
+   local under that same version, unsigned, and a project of yours follows the docs word for word:
 
    ```sh
-   ./gradlew publishToMavenLocal :gradle-plugin:publishToMavenLocal -Pcentral.sign=false
+   ./gradlew publishLocal -Pversion=0.1.0
    ```
 
-   That is `0.1.0-SNAPSHOT` (the version in `gradle.properties`), so it never stands in for the release. The project asks for
-   `mavenLocal()` first, in `pluginManagement { repositories { ... } }` and in its `repositories { ... }`, and for that version: the
-   plugin as `id("co.vimagox.abanico") version "0.1.0-SNAPSHOT"`, the libraries as `co.vimagox.abanico:abanico-app:0.1.0-SNAPSHOT`.
+   In that project (made by following the docs), give every Gradle command the init script, which adds
+   Maven local for Abanico's group only. The project names Central alone, as the docs do, so a wrong snippet fails here:
+
+   ```sh
+   ./gradlew build --init-script <abanico>/gradle/try-local.init.gradle.kts
+   ```
+
+   Go through the workflow there: the workbench, `abanicoCheck`, `abanicoMcp` with an agent, a look test. The docs for the version wait
+   on the `release-x.y.z` branch (main publishes the site, which must not point at a version Central does not have yet); fix what the
+   rehearsal finds, in Abanico or in those docs, and publish locally again. When it is done, take the local copy away, so that
+   from now on the version comes from Central (publishLocal prints the command): `rm -rf ~/.m2/repository/co/vimagox/abanico/*/0.1.0`.
 3. Look at what would go, without uploading:
 
    ```sh
@@ -85,7 +94,12 @@ These need an account, a key or the domain, so an agent does not do them.
    It refuses a `-SNAPSHOT` version, an unsigned bundle or missing credentials. The deployment waits in the portal
    (<https://central.sonatype.com/publishing/deployments>): look at its files, then press **Publish**. (`-Pcentral.publish=automatic`
    publishes as soon as Central has validated it.) It reaches Maven Central in about half an hour; search.maven.org shows it later.
-5. Tag it: `git tag v0.1.0 && git push origin v0.1.0`, and set `version` in `gradle.properties` to the next `-SNAPSHOT`.
+
+   A deployment can also be a rehearsal of Central's side: upload, look at it once it is Validated, and press **Drop** instead.
+   Nothing of a dropped deployment stays.
+5. Once search for `co.vimagox.abanico` on <https://central.sonatype.com> shows it, merge `release-x.y.z` into `main`: the site and the
+   README now speak of the new version.
+6. Tag it: `git tag v0.1.0 && git push origin v0.1.0`, and set `version` in `gradle.properties` to the next `-SNAPSHOT`.
 
 A version on Central can never be changed or taken back: a mistake is fixed by the next version.
 
