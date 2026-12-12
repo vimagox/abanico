@@ -67,46 +67,65 @@ Checks tab offers to approve it for a platform nobody keeps.
 variant declaring its expected look (`.look(l -> l.border("#C62828"))`), checked by `AbanicoRunner` with the other checks, so a library
 gets a look check per variant without writing a test for it.
 
-## 5. A starter for a new library: `abanico init`
+## 5. A starter for a new library: a template repository first, `abanico init` later
 
 **The problem.** Starting a component library that is built with Abanico means the same afternoon each time: two modules, a build that
 compiles to Java 8 and tests on 8, 17, 21 and 25 with the right JavaFX and Monocle for each, a workbench, checks, CI, and the rules for
 agents. Each library gets it a little different, and a little wrong.
 
-**When.** After Abanico is on Maven Central: the starter's build depends on released versions, not on a clone beside it.
+**When.** After Abanico 0.1.0 is on Maven Central: the starter depends on released versions, not on a clone beside it.
 
-**A shape.** `abanico init` (and `./gradlew abanicoInit` for a project that already has the plugin), asking or taking options:
+**First: a template repository, `vimagox/abanico-template`** (public, like Abanico). One template, not one per JavaFX version: the
+version follows the Java one, as in Abanico's own build, so separate templates would only go stale. Starting a library is then:
+
+```
+gh repo create acme-ui --template vimagox/abanico-template --private --clone
+```
+
+`--private` is the new library's repository, not the template's (which is public, for anyone to start from): most start private
+and open it later; `--public` from the start works too.
+
+It holds:
+
+```
+settings.gradle.kts            library and workbench; pluginManagement { repositories { mavenCentral() } } (the plugin is on
+                               Central, not the Plugin Portal); the JDK toolchain resolver
+gradle.properties              Abanico's version, -P<name>.java (8 by default), an optional JavaFX override, Gradle's caching
+gradle/wrapper/                Gradle 9 (it runs on Java 17 to 25; 8.14 does not start on 25, and a toolchain cannot help with that)
+buildSrc/                      Java 8 bytecode (--release 8 on 9+), JavaFX compileOnly, OpenJFX and Monocle by JDK, headless tests
+library/                       the components and their tests: JavaFX only, never Abanico
+workbench/                     the plugin, a VariantSet per component (naming its library), a main, and src/test: the checks
+                               (@AbanicoChecks(pictures = false)) and a ResolvedLook test per component
+.github/workflows/build.yml    Java 8, 17, 21 and 25; abanicoCheck
+.mcp.json                      build/abanico/mcp/abanico-mcp, written by ./gradlew abanicoMcp (a setup step: until then it is missing)
+AGENTS.md (and CLAUDE.md)      Abanico as a third-party library: follow ./gradlew abanicoGuide and the MCP tools, never look for or
+                               change Abanico's source, report what is missing or awkward as an issue on Abanico's repository; the
+                               first step renames com.example (the template renames nothing itself)
+README.md, LICENSE, .gitignore, .gitattributes (LF), Dependabot for its versions
+```
+
+The template keeps itself green: its own CI, and RELEASING.md gains a step, "bump abanico-template to the new version". A library
+started from it may keep its own `ABANICO-FEEDBACK.md` to dogfood Abanico; the template does not ship one.
+
+Only the library kind: an app that *uses* the library is easy to add by hand, but an app *grown* with Abanico (pictures on, approval,
+`abanicoPromote`) is a different setup, left to `init --kind app` below.
+
+**Gradle 9, tested** (Gradle 9.9.4 running on Java 25, Abanico from its sources): Ladrillo's build, its tests on Java 8 and 25
+toolchains, and the plugin's tasks (`abanicoManifest`, `abanicoCheck` with pictures off, `abanicoMcp`, `abanicoGuide`) pass, and so do
+Abanico's own build and its Java 25 tests, after two changes that still build on 8.14: `McpScript` says why it is not cached
+(Gradle 9's plugin validation asks), and the site's task is registered without the property delegate Gradle 10 removes. Abanico itself
+stays on the 8.14 wrapper, which runs on Java 8; moving it means running Gradle on 17+ with a Java 8 toolchain.
+
+**Later, if renaming by hand proves a chore: `abanico init`** (and `./gradlew abanicoInit`), which writes the same files with the names
+filled in and never overwrites:
 
 ```
 abanico init --name acme-components --package com.acme --kind library    # or --kind app
 ```
 
-It writes, and never overwrites:
-
-```
-settings.gradle.kts            the two modules; the Abanico plugin from Maven Central; the JDK toolchain resolver
-gradle.properties              the version, -P<name>.java (8 by default), Gradle's caching
-gradle/libs.versions.toml      Abanico's version, JUnit, TestFX, Monocle
-buildSrc/                      one convention plugin: Java 8 bytecode (--release 8 on 9+), JavaFX compileOnly (the app brings its own),
-                               OpenJFX 17/21/25 and the matching Monocle by JDK, headless tests, sources and javadoc jars
-<name>/                        the library: its first component and its tests; no dependency on Abanico
-<name>-workbench/              the variants (a VariantSet naming its library, registered in META-INF/services), a main that opens
-                               Abanico, and the checks (@RunWith(AbanicoRunner.class))
-.github/workflows/build.yml    build and test on Java 8 (a JDK with JavaFX), 17, 21 and 25; abanicoCheck; the workbench's catalog as
-                               a site, kept as an artifact
-AGENTS.md (and CLAUDE.md)      how the repository is laid out, the Java 8 rules, JavaFX compileOnly, "agents never approve a picture",
-                               how to run the workbench and the checks
-README.md, LICENSE, .gitignore, .gitattributes (LF)
-```
-
-**Library or app.** The kind decides the checks, and says why in the generated AGENTS.md:
-
-- `--kind library` (the default): the components are written in the library, the workbench holds only variants, **pictures are off**
-  (`abanico { pictures.set(false) }`, `@AbanicoChecks(pictures = false)`, the window opened without `.checks(...)`), and the first
-  component comes with a `ResolvedLook` test of its states. The workbench is set up to publish as `<name>-variants`.
+- `--kind library` (the default): the template's layout, pictures off, the first component with a `ResolvedLook` test of its states.
 - `--kind app`: one workbench module where components are grown, **pictures on**, with `src/test/abanico` for approved pictures and the
   Checks tab wired; `abanicoPromote` points at the library module it also creates.
 
-**Open.** Whether to write the first component at all (proposed: yes, a small one, so the build, the checks and CI are green from the
-first commit). Whether `init` should also offer the brand (`Abanico.create().brand(...)`) with a placeholder logo. Kotlin or Groovy
-build scripts (proposed: Kotlin only).
+**Open.** Whether the template carries a first component (proposed: yes, a small one, so the build, the checks and CI are green from the
+first commit). Whether it shows the brand (`Abanico.create().brand(...)`) with a placeholder logo. Kotlin build scripts only.
