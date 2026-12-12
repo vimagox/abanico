@@ -1,6 +1,6 @@
 <p align="center"><img src="brand/abanico-logo.svg" alt="abanico" width="320"></p>
 
-<p align="center"><b>Every variant of your JavaFX components, side by side.</b><br>A JavaFX library to develop, showcase, document and test UI components and all their variants.</p>
+<p align="center"><b>The workbench for your JavaFX components.</b><br><b>Every variant, side by side.</b><br>A JavaFX library to develop, showcase, document and test UI components and all their variants.</p>
 
 <p align="center"><a href="https://vimagox.co/abanico/">Site</a> · <a href="https://vimagox.co/abanico/docs/getting-started.html">Getting started</a> · <a href="https://vimagox.co/abanico/docs/workflows.html">Workflows</a> · <a href="https://vimagox.co/abanico/catalog/">A catalog</a></p>
 
