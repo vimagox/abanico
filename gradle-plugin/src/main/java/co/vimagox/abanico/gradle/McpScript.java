@@ -36,7 +36,11 @@ public abstract class McpScript extends DefaultTask {
     @Classpath
     public abstract ConfigurableFileCollection getTools();
 
-    /** The project's classpath, Abanico's taken out: paths only, as the script names them. */
+    /**
+     * The project's classpath, Abanico's taken out: paths only, as the script names them.
+     *
+     * @return the property
+     */
     @Input
     public abstract ListProperty<String> getProjectClasspath();
 
