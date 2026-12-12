@@ -17,7 +17,8 @@ and panels; Abanico's own are in `co.vimagox.abanico.app.plugins`); `abanico-tes
   `abanicoPromote` moves it into a library. The approved pictures guard its look from then on.
 - **(b) A library repository**: the components are written in place in the library; the workbench module holds only variants; nothing
   is promoted; pictures are optional or off (`abanico { pictures.set(false) }`, `@AbanicoChecks(pictures = false)`, and the app
-  launched without `.checks(...)`). Such a library checks its looks in its own tests and has a person look at the workbench live.
+  launched without `.checks(...)`). Such a library checks its looks in the workbench's tests (`ResolvedLook`), so the library itself
+  depends on JavaFX alone, even in tests, and has a person look at the workbench live.
 
 Abanico serves both: a change for one must not break the other (above all, the picture flow of (a): approve, compare, promote).
 

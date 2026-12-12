@@ -24,8 +24,9 @@ pictures then guard its look. This is the way the [workflows](docs/workflows.md)
 
 **(b) A library repository.** The repository *is* the component library: each component is written in place, in its final package, and
 a workbench module beside it holds only the variants (and its Abanico checks). Nothing is promoted. Pictures are optional: a library that
-checks each state's look in its own tests (from the styles JavaFX resolved) and has a person look at the workbench live can turn them off,
-and the checks are then that every variant builds and keeps the accessibility rules.
+checks each state's look in the workbench's tests (from the styles JavaFX resolved) and has a person look at the workbench live can turn
+them off, and the checks are then that every variant builds and keeps the accessibility rules. Only the workbench depends on Abanico: the
+library depends on JavaFX alone, even in its tests.
 
 ```kotlin
 // workbench/build.gradle.kts: the variants, shown and checked; the components are in :library
@@ -155,7 +156,7 @@ never approved that way.
 
 ### Looks without pictures
 
-With pictures off, check each state's look from the styles JavaFX resolved. `ResolvedLook` (in `abanico-test`) applies the style sheets
+With pictures off, check each state's look from the styles JavaFX resolved, in the workbench's tests. `ResolvedLook` (in `abanico-test`) applies the style sheets
 to a node and reads back its border and fill colours, text colour and font, cursor, opacity and pseudo-classes. It reads the same on every
 machine, and it fails when a rule stops applying (a selector that loses, a colour not found, a pseudo-class never set), which is what
 changes between JavaFX versions:

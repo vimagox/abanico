@@ -21,7 +21,9 @@ false)`, `abanico { pictures.set(false) }` for `abanicoCheck` and the MCP server
 
 ## Looks without pictures
 
-With pictures off, a library checks each state's look from the styles JavaFX resolved, with `ResolvedLook` (in `abanico-test`):
+With pictures off, check each state's look from the styles JavaFX resolved, with `ResolvedLook` (in `abanico-test`). In a library's
+repository these tests go in the workbench's tests, so the library itself depends on nothing but JavaFX
+([A library repository](workflows.md#a-library-repository) has a whole test):
 
 ```java
 ResolvedLook rest = ResolvedLook.of(field, "/com/acme/acme.css");

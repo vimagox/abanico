@@ -54,10 +54,11 @@ New pictures wait for a person: open the workbench in Abanico (with `.checks("sr
 and its picture in the **Checks** tab, and **Approve** it. An agent does not approve pictures: it says which ones wait, and why they look
 right. A picture that changed is a failure to understand, not to approve away.
 
-A library that checks its looks in its own tests instead turns pictures off (`abanico { pictures.set(false) }`,
+A library that checks its looks in tests instead turns pictures off (`abanico { pictures.set(false) }`,
 `@AbanicoChecks(pictures = false)`): then a person looks at the variants live in the workbench, and nothing waits for approval.
-Its tests then check each state's look from the styles JavaFX resolved, with `ResolvedLook` (`abanico-test`): the border, fill and text
-colours of each state, and `ResolvedLook.assertLooksApart` so no two states look the same.
+The workbench's tests then check each state's look from the styles JavaFX resolved, with `ResolvedLook` (`abanico-test`): the border,
+fill and text colours of each state, and `ResolvedLook.assertLooksApart` so no two states look the same. They go in the workbench, not the
+library, so the library depends on nothing but JavaFX.
 
 ## 6. Promote it
 

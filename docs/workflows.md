@@ -105,22 +105,70 @@ components as they are, without running anything. [The samples' catalog](https:/
 ## A library repository
 
 When the repository is the component library itself, there is nothing to promote: each component is written in place, in its final
-package, with its tests, and a workbench module beside it holds only the variants and the Abanico checks.
+package, with its tests, and a workbench module beside it holds the variants, the Abanico checks and the look tests.
 
 ```
-settings.gradle.kts         include("library", "workbench")
-library/                    the components and their tests; no dependency on Abanico
-workbench/                  the variants (a VariantSet per component), the checks, and a main that opens Abanico
+settings.gradle.kts    include("library", "workbench")
+library/               the components and their tests: JavaFX only
+workbench/             a VariantSet per component, a main
+workbench/src/test/    the checks, and a look test per component
 ```
+
+Only the workbench depends on Abanico, so the library ships, and is tested, without it. Each part is checked where it fits:
+
+| What                                                        | Where                                         | By                          |
+|-------------------------------------------------------------|-----------------------------------------------|-----------------------------|
+| Behaviour: properties, events, keys                         | the library's tests                           | the tests                   |
+| Every variant builds and keeps the accessibility rules      | the workbench, `@AbanicoChecks(pictures = false)` | the checks, from the variants |
+| Each state looks as it should, and no two look the same     | the workbench's tests, with `ResolvedLook`    | the tests, the same on every machine |
+| It looks right                                              | the workbench open, on each JavaFX it supports, before a release | a person   |
+| Pictures                                                    | only a component that is drawn rather than styled (a chart) | a person approves |
 
 Pictures are optional here. An approved picture proves a look is unchanged, not that it is right, and pictures differ from one machine to
-the next. A library may instead check each state's look in its own tests, from the styles JavaFX resolved (the border, fill and text colour
-of each state), and have a person look at the real thing in the workbench, on each JavaFX version it supports, before a release. Then:
+the next. A look test reads the styles JavaFX resolved instead (the border, fill and text colour of each state) and reads the same
+everywhere. It sits in the workbench, next to the component's variants, which already name its states:
+
+```java
+// workbench/src/test/java/com/acme/FieldLookTest.java
+public class FieldLookTest {
+    private static final String CSS = "/com/acme/acme.css";
+
+    private static AcmeField field() throws Exception {
+        return FxStarter.call(AcmeField::new, 30);      // on the JavaFX thread
+    }
+
+    private static ResolvedLook look(AcmeField field, String... states) {
+        return ResolvedLook.read(field).stylesheets(CSS).states(states).look();
+    }
+
+    @Test public void statesLookApart() throws Exception {
+        AcmeField field = field();
+        Map<String, ResolvedLook> states = new LinkedHashMap<>();
+        states.put("rest", look(field));
+        states.put("hover", look(field, "hover"));
+        states.put("focused", look(field, "focused"));
+        ResolvedLook.assertLooksApart(states);          // names the two that look the same
+    }
+
+    @Test public void anInvalidFieldHasTheErrorBorder() throws Exception {
+        AcmeField field = field();
+        field.setInvalid(true);
+        assertEquals("#C62828", look(field).border());
+    }
+}
+```
+
+Run them on each JavaFX version the library supports: a rule that stops applying there is what they catch. [Checks](checks.md#looks-without-pictures)
+says what `ResolvedLook` reads. Then turn pictures off:
 
 ```kotlin
 // workbench/build.gradle.kts
 plugins { id("co.vimagox.abanico") }
-dependencies { implementation(project(":library")) }
+dependencies {
+    implementation(project(":library"))
+    implementation("co.vimagox.abanico:abanico-app:0.1.0-SNAPSHOT")
+    testImplementation("co.vimagox.abanico:abanico-test:0.1.0-SNAPSHOT")  // and ResolvedLook
+}
 abanico { pictures.set(false) }
 ```
 
