@@ -2,14 +2,14 @@
   <div class="wrap">
     <h1>Every variant, side by side.</h1>
     <p class="lead">Abanico is a JavaFX library to develop, showcase, document and test UI components. Describe each state a component has,
-      with its inputs and outputs, and Abanico shows them in a window, checks every one of them, and moves the component to your library
-      once a person has looked at it.</p>
+      with its inputs and outputs, and Abanico shows them in a window and checks every one of them: in a workbench where components are
+      built and then moved to your library, or beside a library you already have.</p>
     <div class="actions">
       <a class="button primary" href="{{root}}docs/getting-started.html">Get started</a>
       <a class="button secondary" href="{{root}}catalog/">See a catalog</a>
       <a class="button secondary" href="https://github.com/vimagox/abanico">GitHub</a>
     </div>
-    <p class="versions">Java 8, and Java 11 to 25 with OpenJFX. MIT licensed. Early: 0.1.0-SNAPSHOT.</p>
+    <p class="versions">Java 8, and Java 11 to 25 with OpenJFX. MIT licensed. Early: 0.1.0-SNAPSHOT, used from its sources; Maven Central comes with 0.1.0.</p>
     <figure class="shot">
       <img src="{{root}}docs/badge.png" alt="Abanico's window: a tree of components on the left, and a Badge in four variants, each in its card with a description" width="1280" height="820">
       <figcaption>A Badge in its variants: each one running, with its description, inputs, outputs, source and checks.</figcaption>
@@ -20,8 +20,8 @@
 <section class="section">
   <div class="wrap">
     <h2>From the workbench to your library</h2>
-    <p class="intro">A component is built on its own, in a workbench app, by a person or an AI agent. It moves to your library once every
-      variant passes its checks and a person has approved how it looks.</p>
+    <p class="intro">In an app's repository, a component is built on its own, in a workbench, by a person or an AI agent. It moves to your
+      library once every variant passes its checks and a person has approved how it looks.</p>
     <ol class="steps">
       <li>
         <h3>Describe</h3>
@@ -48,6 +48,32 @@
       </li>
     </ol>
     <p class="more"><a href="{{root}}docs/workflows.html">Workflows for people, agents, and both together →</a></p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <h2>Two ways to use it</h2>
+    <p class="intro">Abanico serves a repository that builds components for an app, and one that is a component library. Pick the one
+      that fits; you can change later.</p>
+    <div class="ways">
+      <div>
+        <h3>In an app's repository</h3>
+        <p>A workbench module holds the components while they are being built, with their variants and approved pictures. Once a person
+          has approved every picture, <code>abanicoPromote</code> moves the component into your library, and the pictures guard its look
+          from then on.</p>
+        <p><code>abanicoNew</code> · approve · <code>abanicoPromote</code></p>
+        <p><a href="{{root}}docs/getting-started.html">Set up a workbench →</a></p>
+      </div>
+      <div>
+        <h3>In a library's repository</h3>
+        <p>The components are written in place, in the library. A workbench module beside it holds only their variants and a main that
+          opens Abanico. Nothing is promoted, and pictures can be off: each state's look is checked in the library's own tests with
+          <code>ResolvedLook</code>, and a person looks at the real thing in the workbench.</p>
+        <p><code>abanico { pictures.set(false) }</code></p>
+        <p><a href="{{root}}docs/workflows.html#a-library-repository">Set up a library →</a></p>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -109,6 +135,21 @@
         <h3>A catalog to share</h3>
         <p><code>abanicoExport</code> writes your components as a static web site: every variant's picture, its inputs and outputs, and
           what its checks say. <a href="{{root}}catalog/">Like this one</a>.</p>
+      </div>
+      <div>
+        <h3>Looks without pictures</h3>
+        <p><code>ResolvedLook</code> reads what JavaFX resolved for each state (border, fill, text colour, font) and fails when two
+          states look the same. The same on JavaFX 8 and 25, on any machine.</p>
+      </div>
+      <div>
+        <h3>Another library's variants</h3>
+        <p>A library can publish its variants. Add them to your workbench and they show in a group of their own, to look at and try, with
+          their source; your checks leave them alone.</p>
+      </div>
+      <div>
+        <h3>Your app's name on it</h3>
+        <p><code>Abanico.create().brand("Acme", "/acme/logo.png")</code> puts your name and logo on the workbench, with a dark logo if you
+          have one. Your fonts and colours too, with a style sheet.</p>
       </div>
     </div>
   </div>

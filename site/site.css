@@ -88,6 +88,12 @@ h1, h2, h3 { font-family: var(--heading); font-weight: 700; letter-spacing: -0.0
 .features h3 { margin: 0 0 6px; font-size: 19px; }
 .features p { margin: 0; color: var(--muted); }
 
+.ways { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.ways > div { padding: 24px 24px 8px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; }
+.ways h3 { margin: 0 0 8px; font-size: 20px; }
+.ways p { margin: 0 0 16px; color: var(--muted); }
+.ways a { font-weight: 600; }
+
 .split { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 40px; align-items: start; }
 .split h3 { margin: 0 0 8px; font-size: 22px; }
 .split p { color: var(--muted); }
@@ -134,6 +140,7 @@ pre { margin: 0 0 20px; padding: 16px 18px; overflow: auto; background: var(--co
   .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .features { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .split { grid-template-columns: minmax(0, 1fr); }
+  .ways { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 720px) {
   .docs { grid-template-columns: minmax(0, 1fr); padding-top: 16px; }

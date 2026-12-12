@@ -3,13 +3,33 @@
 Abanico shows your JavaFX components in their variants, checks them, and keeps the pictures a person approved. This page sets up a
 **workbench**: a project where components are built and shown, before they move to your library.
 
+There are two ways to use Abanico, and this page is the first:
+
+- **In an app's repository**: components are built in the workbench, a person approves their pictures, and `abanicoPromote` moves them
+  into your library. Follow this page.
+- **In a library's repository**: the components are written in place in the library, the workbench holds only their variants, nothing
+  is promoted, and pictures can be off. Follow this page for steps 1, 2 and 5, then [A library repository](workflows.md#a-library-repository).
+
 Abanico is early (`0.1.0-SNAPSHOT`) and not on Maven Central yet, so for now you use it from its sources, as an included build.
 
 ## What you need
 
 - **Java 8** with JavaFX in it (Liberica *Full*, Zulu *FX*), or **Java 11 to 25** with OpenJFX. Abanico's bytecode is Java 8, and it
   depends on JavaFX at compile time only: your project brings the JavaFX it runs with.
-- **Gradle** 8 (the wrapper of your project).
+- **Gradle** 8 (the wrapper of your project). Gradle 8.14 runs on Java 8 to 24; to build with Java 25, let Gradle run on an older Java and
+  pick 25 with a [toolchain](https://docs.gradle.org/current/userguide/toolchains.html).
+
+Which JavaFX goes with which Java:
+
+| Your Java | JavaFX                                  | Monocle, for headless checks |
+|-----------|-----------------------------------------|------------------------------|
+| 8         | the one in the JDK (Liberica Full, Zulu FX) | `8u76-b04`               |
+| 11 to 16  | OpenJFX 17                              | `jdk-12.0.1+2`               |
+| 17 to 22  | OpenJFX 21                              | `17.0.10` (17 to 20), `21.0.2` (21, 22) |
+| 23 and up | OpenJFX 25                              | `21.0.2`                     |
+
+The Gradle plugin's tasks pick these for you from your toolchain. Your own code can use any Java feature your Java has: Abanico being
+Java 8 bytecode limits only Abanico.
 
 ## 1. Get Abanico
 
@@ -44,7 +64,7 @@ dependencies {
     implementation("co.vimagox.abanico:abanico-app:0.1.0-SNAPSHOT")
     testImplementation("co.vimagox.abanico:abanico-test:0.1.0-SNAPSHOT")
 
-    // headless JavaFX for the checks: TestFX and Monocle (8u76-b04 on Java 8; 21.0.2 on Java 21)
+    // headless JavaFX for the checks: TestFX and Monocle (the table above: 8u76-b04 on Java 8, 21.0.2 on Java 21 and up)
     testRuntimeOnly("org.testfx:testfx-core:4.0.18")
     testRuntimeOnly("org.testfx:openjfx-monocle:8u76-b04")
 }
@@ -91,6 +111,10 @@ public class AcmeChecksTest {}
 The first time, every picture is new: those tests are skipped, not failed, until a person approves the pictures. [Checks](checks.md) says
 what is checked.
 
+Pictures off (a library's workbench, or while you start): `@AbanicoChecks(pictures = false)` and `abanico { pictures.set(false) }`. The
+checks then say that every variant builds and keeps the accessibility rules, and `abanicoCheck` ends with `pictures: off`. Check looks
+in your tests with [`ResolvedLook`](checks.md#looks-without-pictures) instead.
+
 ## 5. Look at it
 
 A main class shows the workbench's components:
@@ -100,6 +124,7 @@ public final class Workbench {
     public static void main(String[] args) {
         Abanico.create()
                 .title("Acme workbench")
+                .brand("Acme", "/com/acme/logo.png")    // optional: your name and logo (PNG), in place of Abanico's
                 .stylesheet("/com/acme/acme.css")
                 .sourceRoot("src/main/java")
                 .checks("src/test/abanico", "build/abanico")
@@ -113,6 +138,7 @@ Run it, open the Pill, and in each variant's **Checks** tab look at its picture 
 
 ## Next
 
-- [Workflows](workflows.md): how people and agents build components with Abanico, alone or together.
+- [Workflows](workflows.md): how people and agents build components with Abanico, alone or together, and a library's repository.
+- [Another library's variants](libraries.md), in your workbench, and publishing your own.
 - [Building a component](guide.md), step by step.
 - [With AI agents](agents.md): `./gradlew abanicoMcp`.
