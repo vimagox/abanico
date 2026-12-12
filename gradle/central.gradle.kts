@@ -70,6 +70,8 @@ configure<SigningExtension> {
     val key = findProperty("signingInMemoryKey") as String?
     val publications = the<PublishingExtension>().publications
     when {
+        // -Pcentral.sign=false: nothing signed, for trying a version from Maven local before a release; the key is left alone
+        findProperty("central.sign") == "false" -> {}
         key != null -> {
             useInMemoryPgpKeys(findProperty("signingInMemoryKeyId") as String?, key, findProperty("signingInMemoryKeyPassword") as String?)
             sign(publications)

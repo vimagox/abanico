@@ -59,7 +59,16 @@ These need an account, a key or the domain, so an agent does not do them.
 ## Each release
 
 1. Make sure `main` is green on every Java version in CI.
-2. Look at what would go, without uploading:
+2. Try it first from Maven local (`~/.m2`), unsigned, in a project of your own:
+
+   ```sh
+   ./gradlew publishToMavenLocal :gradle-plugin:publishToMavenLocal -Pcentral.sign=false
+   ```
+
+   That is `0.1.0-SNAPSHOT` (the version in `gradle.properties`), so it never stands in for the release. The project asks for
+   `mavenLocal()` first, in `pluginManagement { repositories { ... } }` and in its `repositories { ... }`, and for that version: the
+   plugin as `id("co.vimagox.abanico") version "0.1.0-SNAPSHOT"`, the libraries as `co.vimagox.abanico:abanico-app:0.1.0-SNAPSHOT`.
+3. Look at what would go, without uploading:
 
    ```sh
    ./gradlew stageForCentral -Pversion=0.1.0
@@ -67,7 +76,7 @@ These need an account, a key or the domain, so an agent does not do them.
 
    It writes `build/central/abanico-0.1.0.zip` and says "The bundle is complete: signed, with checksums, sources and javadoc", or what is
    missing.
-3. Upload it:
+4. Upload it:
 
    ```sh
    ./gradlew publishToCentral -Pversion=0.1.0
@@ -76,7 +85,7 @@ These need an account, a key or the domain, so an agent does not do them.
    It refuses a `-SNAPSHOT` version, an unsigned bundle or missing credentials. The deployment waits in the portal
    (<https://central.sonatype.com/publishing/deployments>): look at its files, then press **Publish**. (`-Pcentral.publish=automatic`
    publishes as soon as Central has validated it.) It reaches Maven Central in about half an hour; search.maven.org shows it later.
-4. Tag it: `git tag v0.1.0 && git push origin v0.1.0`, and set `version` in `gradle.properties` to the next `-SNAPSHOT`.
+5. Tag it: `git tag v0.1.0 && git push origin v0.1.0`, and set `version` in `gradle.properties` to the next `-SNAPSHOT`.
 
 A version on Central can never be changed or taken back: a mistake is fixed by the next version.
 
