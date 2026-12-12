@@ -73,6 +73,9 @@ These need an account, a key or the domain, so an agent does not do them.
    ./gradlew build --init-script <abanico>/gradle/try-local.init.gradle.kts
    ```
 
+   Or start from the template: `TO=~/try-x.y.z templates/try.sh` makes a project from `templates/library` (set its Abanico version
+   to x.y.z first, in `gradle/libs.versions.toml`, on the release branch), publishes the candidate under that version and builds it.
+
    Go through the workflow there: the workbench, `abanicoCheck`, `abanicoMcp` with an agent, a look test. The docs for the version wait
    on the `release-x.y.z` branch (main publishes the site, which must not point at a version Central does not have yet); fix what the
    rehearsal finds, in Abanico or in those docs, and publish locally again. When it is done, take the local copy away, so that
