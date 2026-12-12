@@ -7,6 +7,7 @@ import javafx.geometry.Pos;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.ToggleButton;
+import javafx.scene.control.Tooltip;
 import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Pane;
@@ -72,9 +73,14 @@ final class ComponentView extends ScrollPane {
         ToggleButton asFan = new ToggleButton("Fan");
         asFan.getStyleClass().add("abanico-segment");
         asFan.setSelected(fanLayout.get());
+        // the words say the layout to anyone who has not read the docs; a screen reader hears them too
+        asFan.setTooltip(new Tooltip("The variants side by side, as many to a row as fit"));
+        asFan.setAccessibleHelp("The variants side by side");
         ToggleButton asList = new ToggleButton("List");
         asList.getStyleClass().add("abanico-segment");
         asList.setSelected(!fanLayout.get());
+        asList.setTooltip(new Tooltip("The variants one under the other, at the full width"));
+        asList.setAccessibleHelp("The variants one under the other");
         javafx.scene.control.ToggleGroup layout = new javafx.scene.control.ToggleGroup();
         asFan.setToggleGroup(layout);
         asList.setToggleGroup(layout);
