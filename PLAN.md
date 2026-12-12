@@ -63,28 +63,50 @@ Checks tab offers to approve it for a platform nobody keeps.
 
 ## 4. Read a node's resolved look, in tests, without pictures
 
-**The problem.** A library that checks each state's look from the styles JavaFX resolved (rather than from pictures) writes the same
-helpers in every style test: apply the style sheets in a scene, read the background's fills and the border's strokes, take a gradient's
-last stop as its colour, compare colours as `#RRGGBB`. It is exactly what breaks between JavaFX versions (a selector that loses, a
-looked-up colour not found, a pseudo-class never set), so it is worth having right once.
+**Built**: `ResolvedLook` in `abanico-test` (see [Checks](docs/checks.md#looks-without-pictures)). Still open from the proposal: a
+variant declaring its expected look (`.look(l -> l.border("#C62828"))`), checked by `AbanicoRunner` with the other checks, so a library
+gets a look check per variant without writing a test for it.
 
-**A shape.** A small class in `abanico-test`, say `ResolvedLook`, with no other dependency than JavaFX:
+## 5. A starter for a new library: `abanico init`
 
-```java
-ResolvedLook look = ResolvedLook.of(field, "/acme/acme.css");   // in a scene with these sheets, CSS applied
-look.border();          // the outer fill or the border's stroke, as #RRGGBB
-look.fill();            // the inner background, as #RRGGBB (a gradient: its last stop)
-look.text();            // a Labeled's or a text input's text fill
-look.fills();           // every background fill, outer to inner
-look.cursor(); look.opacity(); look.font();
+**The problem.** Starting a component library that is built with Abanico means the same afternoon each time: two modules, a build that
+compiles to Java 8 and tests on 8, 17, 21 and 25 with the right JavaFX and Monocle for each, a workbench, checks, CI, and the rules for
+agents. Each library gets it a little different, and a little wrong.
 
-ResolvedLook.assertLooksApart(Map<String, Node> states);   // no two states resolve to the same look; names the two that do
-ResolvedLook.inState(node, "hover", "focused");             // pseudo-classes set, CSS applied again, then read
+**When.** After Abanico is on Maven Central: the starter's build depends on released versions, not on a clone beside it.
+
+**A shape.** `abanico init` (and `./gradlew abanicoInit` for a project that already has the plugin), asking or taking options:
+
+```
+abanico init --name acme-components --package com.acme --kind library    # or --kind app
 ```
 
-- It runs on the JavaFX thread itself (as `FxStarter` does) and works on JavaFX 8 and 9+ alike.
-- A variant could declare its expected look (`.look(l -> l.border("#C62828"))`), checked by `AbanicoRunner` with the other checks, so
-  a library repository gets a look check per variant without pictures.
+It writes, and never overwrites:
 
-**Open.** How much of Modena's structure to assume (Modena's text field draws its border as the first of two fills, not as a border). The
-helper should say what it read from, so a test failing on one JavaFX version is quick to understand.
+```
+settings.gradle.kts            the two modules; the Abanico plugin from Maven Central; the JDK toolchain resolver
+gradle.properties              the version, -P<name>.java (8 by default), Gradle's caching
+gradle/libs.versions.toml      Abanico's version, JUnit, TestFX, Monocle
+buildSrc/                      one convention plugin: Java 8 bytecode (--release 8 on 9+), JavaFX compileOnly (the app brings its own),
+                               OpenJFX 17/21/25 and the matching Monocle by JDK, headless tests, sources and javadoc jars
+<name>/                        the library: its first component and its tests; no dependency on Abanico
+<name>-workbench/              the variants (a VariantSet naming its library, registered in META-INF/services), a main that opens
+                               Abanico, and the checks (@RunWith(AbanicoRunner.class))
+.github/workflows/build.yml    build and test on Java 8 (a JDK with JavaFX), 17, 21 and 25; abanicoCheck; the workbench's catalog as
+                               a site, kept as an artifact
+AGENTS.md (and CLAUDE.md)      how the repository is laid out, the Java 8 rules, JavaFX compileOnly, "agents never approve a picture",
+                               how to run the workbench and the checks
+README.md, LICENSE, .gitignore, .gitattributes (LF)
+```
+
+**Library or app.** The kind decides the checks, and says why in the generated AGENTS.md:
+
+- `--kind library` (the default): the components are written in the library, the workbench holds only variants, **pictures are off**
+  (`abanico { pictures.set(false) }`, `@AbanicoChecks(pictures = false)`, the window opened without `.checks(...)`), and the first
+  component comes with a `ResolvedLook` test of its states. The workbench is set up to publish as `<name>-variants`.
+- `--kind app`: one workbench module where components are grown, **pictures on**, with `src/test/abanico` for approved pictures and the
+  Checks tab wired; `abanicoPromote` points at the library module it also creates.
+
+**Open.** Whether to write the first component at all (proposed: yes, a small one, so the build, the checks and CI are green from the
+first commit). Whether `init` should also offer the brand (`Abanico.create().brand(...)`) with a placeholder logo. Kotlin or Groovy
+build scripts (proposed: Kotlin only).

@@ -14,7 +14,7 @@ running, with its description and its source. It runs on **Java 8 and on Java 11
 
 ## Status
 
-Early: `0.1.0-SNAPSHOT`, not on Maven Central yet. The API may change before 1.0. What is here is phases 1 to 6 of the [roadmap](#roadmap). The docs are in [docs/](docs), and on [the site](https://vimagox.co/abanico/docs/getting-started.html).
+Early: `0.1.0-SNAPSHOT`, not on Maven Central yet (the build is ready for it: [RELEASING.md](RELEASING.md)). The API may change before 1.0. What is here is phases 1 to 6 of the [roadmap](#roadmap). The docs are in [docs/](docs), and on [the site](https://vimagox.co/abanico/docs/getting-started.html).
 
 ## Two ways to use it
 
@@ -153,6 +153,29 @@ never approved that way.
 
 ![The Checks tab: an approved picture, and a changed one](docs/checks.png)
 
+### Looks without pictures
+
+With pictures off, check each state's look from the styles JavaFX resolved. `ResolvedLook` (in `abanico-test`) applies the style sheets
+to a node and reads back its border and fill colours, text colour and font, cursor, opacity and pseudo-classes. It reads the same on every
+machine, and it fails when a rule stops applying (a selector that loses, a colour not found, a pseudo-class never set), which is what
+changes between JavaFX versions:
+
+```java
+ResolvedLook rest = ResolvedLook.of(field, "/acme/acme.css");
+assertEquals("#C62828", ResolvedLook.of(invalidField, "/acme/acme.css").border());
+ResolvedLook focused = ResolvedLook.read(field).stylesheets("/acme/acme.css").states("focused").look();
+ResolvedLook box = ResolvedLook.read(checkBox).part(".box").states("hover").look();   // a part of a control
+
+Map<String, ResolvedLook> states = new LinkedHashMap<>();
+states.put("rest", rest);
+states.put("focused", focused);
+ResolvedLook.assertLooksApart(states);                                                 // names the two that look the same
+```
+
+Colours are `#RRGGBB` (`#RRGGBBAA` when not opaque). Modena draws most borders as background fills, so `border()` is the region's border
+stroke, or else the first fill drawn at its edge (`borderFrom()` says which); a gradient's colour is its last stop, and `fills()` names
+every stop. It works the same on JavaFX 8 and on OpenJFX 17, 21 and 25.
+
 ## From the command line and Gradle
 
 The `co.vimagox.abanico` Gradle plugin runs Abanico's command line (`abanico-cli`) with your project's classes, headless:
@@ -270,6 +293,14 @@ public final class Zoom implements Plugin {
 variant, its context (inputs and outputs), its node, the stage, a part of the stage's inline style of your own (`style(key, css)`) and a
 layer above the variant to draw on (`overlay()`). `builtInPlugins(false)` leaves Abanico's out.
 
+### Another library's variants
+
+A library can publish its variants (a `<name>-variants` jar whose `VariantSet`s name their library: in the library's own workbench they are
+its own, and checked), and a workbench that depends on it shows them, found by the `ServiceLoader` as its own are, in a group of the library's name after its own components: to look at and to try
+next to yours. The checks, `export` and `promote` leave them alone: they are the library's to check. Their Source tab reads the library's
+sources jar when it is on the classpath or beside the jar, and says so plainly when it is not. `Abanico.create().showLibraries(false)` hides
+them. See [Sharing a library's variants](docs/libraries.md).
+
 ### Your brand, and your look
 
 Put your own name and logo where Abanico's is (the sidebar's top left and the home page); a small "Built with Abanico" stays at the foot of
@@ -327,7 +358,7 @@ Abanico depends on JavaFX at compile time only: your application brings the Java
 |-------------------|------------------------------------------------------------------------------------|
 | `abanico-api`     | `Catalog`, `ComponentSpec`, `VariantSpec`, `Variant`, `VariantSet`, `VariantContext` (inputs and outputs); `check`: pictures, approvals, accessibility rules. JavaFX only. |
 | `abanico-app`     | The window: `Abanico` to start it, `AbanicoWindow` to drive it, `Plugin` to add to it, and the plugins it has. |
-| `abanico-test`    | The checks as JUnit 4 tests: `AbanicoRunner` and `@AbanicoChecks`.                 |
+| `abanico-test`    | The checks as JUnit 4 tests: `AbanicoRunner` and `@AbanicoChecks`; `ResolvedLook`, a node's look as JavaFX resolved it. |
 | `abanico-cli`     | The command line (list, manifest, render, check, approve, new, promote, export, guide) and the MCP server. |
 | `gradle-plugin`   | The `co.vimagox.abanico` Gradle plugin: the command line as tasks.                 |
 | `abanico-samples` | A small component library shown with Abanico.                                      |
@@ -346,6 +377,9 @@ Abanico depends on JavaFX at compile time only: your application brings the Java
 5. **For AI agents, and to share**: an MCP server with the same commands, and `export`, the catalog as a static web site. Done.
 6. **A site**, at [vimagox.co/abanico](https://vimagox.co/abanico/): the docs (with [workflows](docs/workflows.md) for people and agents),
    and the samples' catalog. Done.
+
+7. **For libraries**: checks without pictures (`pictures.set(false)`, `ResolvedLook` for each state's look), an app's own brand,
+   another library's variants in a workbench, and a build ready for Maven Central. Done.
 
 What may come next, as proposals: [PLAN.md](PLAN.md).
 

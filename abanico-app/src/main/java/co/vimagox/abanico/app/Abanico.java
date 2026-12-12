@@ -60,6 +60,7 @@ public final class Abanico {
     private boolean discoverPlugins = true;
     private Approvals approvals;
     private AppBrand brand;
+    private boolean showLibraries = true;
 
     private Abanico() {}
 
@@ -183,6 +184,15 @@ public final class Abanico {
         return this;
     }
 
+    /**
+     * Whether other libraries' variants found on the classpath (a {@link VariantSet} that names its {@link VariantSet#library() library}) are
+     * shown, each library in a group of its own after the workbench's components. On by default; they are for looking and trying only.
+     */
+    public Abanico showLibraries(boolean show) {
+        this.showLibraries = show;
+        return this;
+    }
+
     /** Starts JavaFX and opens the window. Returns when the app ends. */
     public void launch(String... args) {
         launching = this;
@@ -210,6 +220,7 @@ public final class Abanico {
         if (console) Console.install();
         Catalog c = catalog.get();
         for (VariantSet s : extraSets) c.add(s);
+        if (!showLibraries) c.removeLibraries();
         return new AbanicoWindow(new Settings(title, stateKey == null ? title : stateKey, c, stylesheets, chromeStylesheets, sourceRoots, console,
                 allPlugins(), brand));
     }

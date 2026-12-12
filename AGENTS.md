@@ -66,6 +66,17 @@ Look at the PNGs after a change to the app's look: they are the quickest way to 
 - Comments say what the code does and why, in plain sentences; no ticket numbers or links to private documents.
 - LF line endings.
 
+- **Another library's variants** (a `VariantSet` whose `library()` names one, loaded from a jar; from the project's own classes it is the
+  workbench's own) are for looking and trying: the checks, export, promote
+  and the Checks tab's approval use `Catalog.ownComponents()`, never all of `components()`.
+- **Looks without pictures** are read with `ResolvedLook` (`abanico-test`): public JavaFX API only, the same on JavaFX 8 and 9+.
+
+## Maven Central
+
+- `./gradlew stageForCentral -Pversion=x.y.z` stages and bundles without uploading (`build/central`); `publishToCentral` uploads. The
+  published modules apply `gradle/central.gradle.kts`; a new published module does too, and goes in the root `build.gradle.kts` list.
+- **Never publish, and never create, read or move a signing key or Central credentials**: releasing is a person's ([RELEASING.md](RELEASING.md)).
+
 ## The MCP server
 
 - A tool runs the command of the same name (`McpServer.call` builds its command line): add a command first, then its tool.

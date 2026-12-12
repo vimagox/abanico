@@ -131,7 +131,8 @@ final class Sidebar extends VBox {
                 path.append('/').append(parts.get(i));
                 TreeItem<Object> g = groups.get(path.toString());
                 if (g == null) {
-                    g = new TreeItem<>(parts.get(i));
+                    // another library's group is marked as such: its components are to look at, not the workbench's own
+                    g = new TreeItem<>(i == 0 && c.library() != null ? new Library(c.library()) : parts.get(i));
                     g.setExpanded(searching);
                     parent.getChildren().add(g);
                     groups.put(path.toString(), g);
@@ -155,7 +156,21 @@ final class Sidebar extends VBox {
         }
     }
 
-    /** A group shows its name; a component its name and how many variants it has. */
+    /** The group of another library's components. */
+    static final class Library {
+        final String name;
+
+        Library(String name) {
+            this.name = name;
+        }
+
+        @Override
+        public String toString() {
+            return name;
+        }
+    }
+
+    /** A group shows its name; a component its name and how many variants it has; another library's group says it is one. */
     private static final class Cell extends TreeCell<Object> {
         private final Label name = new Label();
         private final Label count = new Label();
@@ -169,7 +184,7 @@ final class Sidebar extends VBox {
         @Override
         protected void updateItem(Object item, boolean empty) {
             super.updateItem(item, empty);
-            getStyleClass().removeAll("abanico-tree-group", "abanico-tree-component");
+            getStyleClass().removeAll("abanico-tree-group", "abanico-tree-component", "abanico-tree-library");
             if (empty || item == null) {
                 setGraphic(null);
                 setText(null);
@@ -184,9 +199,11 @@ final class Sidebar extends VBox {
                 getStyleClass().add("abanico-tree-component");
             } else {
                 name.setText(String.valueOf(item));
-                count.setText("");
-                count.setVisible(false);
+                boolean library = item instanceof Library;
+                count.setText(library ? "library" : "");
+                count.setVisible(library);
                 getStyleClass().add("abanico-tree-group");
+                if (library) getStyleClass().add("abanico-tree-library");
             }
             setGraphic(box);
         }

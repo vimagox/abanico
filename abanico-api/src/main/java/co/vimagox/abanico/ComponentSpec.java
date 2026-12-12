@@ -17,10 +17,20 @@ public final class ComponentSpec {
     private final List<String> path;
     private final List<VariantSpec> variants = new ArrayList<>();
     private String description;
+    private final String library;
 
-    ComponentSpec(Catalog catalog, List<String> path) {
+    ComponentSpec(Catalog catalog, List<String> path, String library) {
         this.catalog = catalog;
         this.path = Collections.unmodifiableList(new ArrayList<>(path));
+        this.library = library;
+    }
+
+    /**
+     * The library it comes from, when its variants were published by another library ({@link VariantSet#library()}), or {@code null} for the
+     * workbench's own. A library's component's path starts with the library's name.
+     */
+    public String library() {
+        return library;
     }
 
     /** The parts of its place in the tree, the last one its name: {@code ["Controls", "Buttons", "FxButton"]}. */

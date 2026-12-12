@@ -1,0 +1,18 @@
+/* A component's own look, for ResolvedLookTest: a field with a border colour and an inner colour, and a state of its own. */
+.text-field.plain-look {
+    -fx-background-color: #112233, #445566;
+    -fx-background-insets: 0, 1;
+    -fx-text-fill: #F0F0F0;
+}
+
+.text-field.plain-look:warning {
+    -fx-background-color: #B26A00, #445566;
+}
+
+.label.stroked {
+    -fx-border-color: #00AA00;
+    -fx-border-width: 2;
+    -fx-background-color: #FFFFFF;
+    -fx-text-fill: #222222;
+    -fx-cursor: hand;
+}

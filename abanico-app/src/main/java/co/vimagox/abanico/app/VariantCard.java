@@ -234,12 +234,7 @@ final class VariantCard extends VBox {
         Class<?> cls = variant.source();
         if (cls == null) return "// This variant names no source.";
         String text = sources.of(cls);
-        if (text != null) return text;
-        StringBuilder b = new StringBuilder("// No source for ").append(cls.getName()).append(".\n// Looked in:");
-        for (java.nio.file.Path p : sources.roots()) b.append("\n//   ").append(p);
-        b.append("\n//   the classpath, next to the class");
-        b.append("\n// Give the app its source folder: Abanico.create().sourceRoot(\"src/main/java\")");
-        return b.toString();
+        return text != null ? text : sources.missing(cls);
     }
 
     private static Node failure(Throwable t) {

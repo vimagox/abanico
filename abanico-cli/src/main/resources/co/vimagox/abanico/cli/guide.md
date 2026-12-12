@@ -56,6 +56,8 @@ right. A picture that changed is a failure to understand, not to approve away.
 
 A library that checks its looks in its own tests instead turns pictures off (`abanico { pictures.set(false) }`,
 `@AbanicoChecks(pictures = false)`): then a person looks at the variants live in the workbench, and nothing waits for approval.
+Its tests then check each state's look from the styles JavaFX resolved, with `ResolvedLook` (`abanico-test`): the border, fill and text
+colours of each state, and `ResolvedLook.assertLooksApart` so no two states look the same.
 
 ## 6. Promote it
 

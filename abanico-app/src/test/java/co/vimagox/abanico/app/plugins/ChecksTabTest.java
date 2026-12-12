@@ -40,6 +40,41 @@ public class ChecksTabTest {
     }
 
     @Test
+    public void anotherLibrarysVariant_hasNoPictureToApprove_here() throws Exception {
+        Stage stage = FxToolkit.registerPrimaryStage();
+        String approved = tmp.newFolder("approved-kit").getPath(), received = tmp.newFolder("received-kit").getPath();
+        Catalog catalog = new Catalog().addLibrary(new co.vimagox.abanico.VariantSet() {
+            @Override
+            public void describe(Catalog c) {
+                c.component("Shapes", "Dot").variant("Plum", () -> new Rectangle(10, 10, Color.web("#9B2C8F")));
+            }
+
+            @Override
+            public String library() {
+                return "Kit";
+            }
+        });
+        AbanicoWindow w = fx(() -> {
+            AbanicoWindow win = Abanico.create().stateKey("abanico-checks-tab-test").console(false).catalog(() -> catalog)
+                    .checks(approved, received).window();
+            stage.setScene(new Scene(win, 1000, 700));
+            stage.show();
+            win.open("Kit/Shapes/Dot");
+            return win;
+        });
+        Checks checks = w.plugin(Checks.class);
+        Checks.Panel panel = fx(() -> (Checks.Panel) checks.panel(w.stages().get(0)));
+        assertTrue(panel.statusText(), panel.statusText().startsWith("A variant of the library Kit"));
+        assertFalse(panel.approveButton().isVisible());
+        assertTrue(panel.pictureTitles().isEmpty());
+        fx(() -> {
+            java.util.prefs.Preferences.userRoot().node("co/vimagox/abanico/abanico-checks-tab-test").removeNode();
+            stage.hide();
+            return null;
+        });
+    }
+
+    @Test
     public void approveAReceivedPicture_thenSeeItChange() throws Exception {
         Stage stage = FxToolkit.registerPrimaryStage();
         String approved = tmp.newFolder("approved").getPath(), received = tmp.newFolder("received").getPath();

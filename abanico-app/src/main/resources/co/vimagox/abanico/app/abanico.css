@@ -270,6 +270,11 @@
     -fx-padding: 16;
 }
 
+/* another library's components, shown to look at and try: a dashed edge sets them apart from the workbench's own */
+.abanico-section-library {
+    -fx-border-style: dashed;
+}
+
 .abanico-component-link {
     -fx-text-fill: -abanico-link;
     -fx-border-color: transparent;

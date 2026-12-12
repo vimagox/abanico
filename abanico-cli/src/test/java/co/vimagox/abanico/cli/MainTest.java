@@ -95,6 +95,62 @@ public class MainTest {
         assertTrue(out, out.contains("\"approvedBy\": \"Ada\""));
     }
 
+    /**
+     * A class loader that finds KitVariants in a jar of its own, registered there as a VariantSet, as a dependency's variants jar would
+     * have it (the test's own copy hidden, so the jar's is the one loaded).
+     */
+    private ClassLoader kitJar() throws Exception {
+        Path jar = tmp.getRoot().toPath().resolve("kit-variants-1.0.jar");
+        String cls = KitVariants.class.getName().replace('.', '/') + ".class";
+        try (java.util.zip.ZipOutputStream zip = new java.util.zip.ZipOutputStream(Files.newOutputStream(jar));
+             java.io.InputStream in = KitVariants.class.getClassLoader().getResourceAsStream(cls)) {
+            zip.putNextEntry(new java.util.zip.ZipEntry(cls));
+            byte[] buf = new byte[8192];
+            for (int n; (n = in.read(buf)) > 0; ) zip.write(buf, 0, n);
+            zip.putNextEntry(new java.util.zip.ZipEntry("META-INF/services/co.vimagox.abanico.VariantSet"));
+            zip.write((KitVariants.class.getName() + "\n").getBytes(StandardCharsets.UTF_8));
+            zip.closeEntry();
+        }
+        ClassLoader hiding = new ClassLoader(MainTest.class.getClassLoader()) {
+            @Override
+            protected Class<?> loadClass(String name, boolean resolve) throws ClassNotFoundException {
+                if (name.equals(KitVariants.class.getName())) throw new ClassNotFoundException(name);
+                return super.loadClass(name, resolve);
+            }
+        };
+        return new java.net.URLClassLoader(new java.net.URL[] {jar.toUri().toURL()}, hiding);
+    }
+
+    private int runWith(ClassLoader loader, String... argv) {
+        ByteArrayOutputStream o = new ByteArrayOutputStream(), e = new ByteArrayOutputStream();
+        int code = new Main(new PrintStream(o, true), new PrintStream(e, true), loader).run(argv);
+        out = new String(o.toByteArray(), StandardCharsets.UTF_8);
+        err = new String(e.toByteArray(), StandardCharsets.UTF_8);
+        return code;
+    }
+
+    @Test
+    public void anotherLibrarysVariants_fromAJar_areListed_butNotChecked() throws Exception {
+        ClassLoader kit = kitJar();
+        assertEquals(0, runWith(kit, folders("list")));
+        assertTrue(out, out.contains("Kit/Fields/KitField   (from the library Kit: shown, not checked here)"));
+        assertEquals(0, runWith(kit, folders("list", "--json")));
+        assertTrue(out, out.contains("\"library\": \"Kit\""));
+        // its variant that throws does not fail the workbench's checks
+        assertEquals(0, runWith(kit, folders("check", "--except", "Fixture/Broken")));
+        assertTrue(out, out.contains("1 variants checked"));
+        assertFalse(out, out.contains("Kit/"));
+        assertEquals(0, runWith(kit, folders("render", "Kit/Fields/KitField/Plain", "--out", tmp.getRoot() + "/kit.png")));
+    }
+
+    @Test
+    public void aSetThatNamesItsLibrary_fromTheProjectsOwnClasses_isChecked() throws Exception {
+        // as in the library's own workbench: its variant that throws fails its checks
+        assertEquals(1, run(folders("check", "--except", "Fixture/Broken", "--variants", KitVariants.class.getName())));
+        assertTrue(out, out.contains("Fields/KitBroken/Throws"));
+        assertFalse(out, out.contains("Kit/Fields"));
+    }
+
     @Test
     public void checksWithPicturesOff_takeNoPicture_andSaySo() throws Exception {
         assertEquals(0, run(folders("check", "--only", "Fixture/Field", "--pictures", "false")));

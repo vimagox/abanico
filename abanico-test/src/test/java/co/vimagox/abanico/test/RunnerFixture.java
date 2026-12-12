@@ -6,7 +6,7 @@ import javafx.scene.control.Label;
 import javafx.scene.shape.Rectangle;
 import org.junit.runner.RunWith;
 
-/** Variants for {@link AbanicoRunnerTest}: one that is fine, one that throws, one that breaks a rule. */
+/** Variants for {@link AbanicoRunnerTest}: one that is fine, one that throws, one that breaks a rule, and another library's. */
 @RunWith(AbanicoRunner.class)
 @AbanicoChecks(approved = "build/runner-test/approved", received = "build/runner-test/received", width = 200)
 public class RunnerFixture {
@@ -22,6 +22,20 @@ public class RunnerFixture {
             Button b = new Button();
             b.setGraphic(new Rectangle(10, 10));
             return b;
+        });
+        // another library's variant, which throws: the runner leaves it alone (eachVariantIsATest counts three)
+        c.addLibrary(new co.vimagox.abanico.VariantSet() {
+            @Override
+            public void describe(Catalog catalog) {
+                catalog.component("Widgets").variant("Throws", () -> {
+                    throw new IllegalStateException("the library's own business");
+                });
+            }
+
+            @Override
+            public String library() {
+                return "Kit";
+            }
         });
         return c;
     }

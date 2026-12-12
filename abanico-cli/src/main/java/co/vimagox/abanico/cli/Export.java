@@ -43,6 +43,8 @@ final class Export {
         String title = args.get("title", "Components");
         String home = args.get("home", null);
         Catalog catalog = main.catalog(args);
+        // the workbench's own: another library's variants are that library's to check and to publish
+        catalog.removeLibraries();
         VariantCheck.Options options = main.options(args);
         List<String> only = args.all("only"), except = args.all("except");
 

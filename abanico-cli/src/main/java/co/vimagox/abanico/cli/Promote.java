@@ -102,7 +102,8 @@ final class Promote {
         List<String> why = new ArrayList<>();
         Catalog catalog = main.catalog(args);
         List<String> ids = new ArrayList<>();
-        for (ComponentSpec c : catalog.components()) {
+        // the workbench's own: another library's components are never moved from here
+        for (ComponentSpec c : catalog.ownComponents()) {
             for (VariantSpec v : c.variants()) {
                 Class<?> source = v.source();
                 // described in the package, or one under it

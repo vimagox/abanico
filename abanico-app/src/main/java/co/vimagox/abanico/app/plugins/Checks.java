@@ -121,6 +121,13 @@ public final class Checks implements Plugin {
             approve.setVisible(false);
             approve.setManaged(false);
             setStatus("", null);
+            String library = spec().component().library();
+            if (library != null) {
+                // shown here to look at and try: its pictures and their approval are its own library's
+                setStatus("A variant of the library " + library + ", shown to look at and try: its pictures are checked and approved in "
+                        + "that library, not here. The rules it breaks as shown now are below.", null);
+                return;
+            }
             if (approvals == null) {
                 setStatus("Pictures are not kept: give Abanico.create().checks(\"src/test/abanico\", \"build/abanico\") the folders of the checks.",
                         null);

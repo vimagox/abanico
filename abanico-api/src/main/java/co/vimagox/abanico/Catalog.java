@@ -18,6 +18,8 @@ public final class Catalog {
     private final Map<String, ComponentSpec> components = new LinkedHashMap<>();
     /** The set describing itself now: the default source of the variants it adds. */
     private Class<?> describing;
+    /** The library of the set describing itself now, or {@code null} for the workbench's own. */
+    private String describingLibrary;
 
     /** A catalog of every {@link VariantSet} the {@link ServiceLoader} finds with [loader]. */
     public static Catalog discover(ClassLoader loader) {
@@ -31,14 +33,46 @@ public final class Catalog {
         return discover(Thread.currentThread().getContextClassLoader());
     }
 
-    /** Has [set] describe its components here. */
+    /**
+     * Has [set] describe its components here. When the set is another library's (it names its {@link VariantSet#library() library}, and its
+     * class comes from a jar), its components' paths start with the library's name, and they are kept apart from the workbench's own
+     * ({@link #ownComponents()}).
+     */
     public Catalog add(VariantSet set) {
+        return add(set, set.library() != null && fromJar(set.getClass()));
+    }
+
+    /** Has [set], which names its {@link VariantSet#library() library}, describe its components here as that library's, wherever it comes from. */
+    public Catalog addLibrary(VariantSet set) {
+        if (set.library() == null) throw new IllegalArgumentException(set.getClass().getName() + " names no library()");
+        return add(set, true);
+    }
+
+    /** Whether [cls] was loaded from a jar: a dependency, not the project being built (a folder of classes). */
+    static boolean fromJar(Class<?> cls) {
+        try {
+            java.security.CodeSource source = cls.getProtectionDomain().getCodeSource();
+            java.net.URL at = source == null ? null : source.getLocation();
+            return at != null && at.getPath().toLowerCase(Locale.ROOT).endsWith(".jar");
+        } catch (SecurityException e) {
+            return false;
+        }
+    }
+
+    private Catalog add(VariantSet set, boolean asLibrary) {
         Class<?> was = describing;
+        String wasLibrary = describingLibrary;
+        String library = !asLibrary || set.library() == null ? null : set.library().trim();
+        if (library != null && (library.isEmpty() || library.contains("/"))) {
+            throw new IllegalArgumentException(set.getClass().getName() + " names its library \"" + set.library() + "\": a name, with no /");
+        }
         describing = set.getClass();
+        describingLibrary = library;
         try {
             set.describe(this);
         } finally {
             describing = was;
+            describingLibrary = wasLibrary;
         }
         return this;
     }
@@ -58,6 +92,8 @@ public final class Catalog {
     public ComponentSpec component(List<String> path) {
         if (path.isEmpty()) throw new IllegalArgumentException("A component needs a path");
         List<String> parts = new ArrayList<>();
+        // a library's components go under its name
+        if (describingLibrary != null) parts.add(describingLibrary);
         for (String p : path) {
             String t = p == null ? "" : p.trim();
             if (t.isEmpty() || t.contains("/")) throw new IllegalArgumentException("Not a path part: \"" + p + "\" in " + path);
@@ -66,8 +102,11 @@ public final class Catalog {
         String id = String.join("/", parts);
         ComponentSpec c = components.get(id);
         if (c == null) {
-            c = new ComponentSpec(this, parts);
+            c = new ComponentSpec(this, parts, describingLibrary);
             components.put(id, c);
+        } else if (!java.util.Objects.equals(c.library(), describingLibrary)) {
+            throw new IllegalStateException(id + " is described by " + who(c.library()) + " and by " + who(describingLibrary)
+                    + ": rename the workbench's section");
         }
         return c;
     }
@@ -85,7 +124,31 @@ public final class Catalog {
         return c == null ? null : c.variant(id.substring(slash + 1));
     }
 
-    /** Every component with at least one variant, by path (parts compared without case). */
+    private static String who(String library) {
+        return library == null ? "the workbench" : "the library " + library;
+    }
+
+    /** The workbench's own components (with at least one variant), by path: not those of another library. What the checks check. */
+    public List<ComponentSpec> ownComponents() {
+        List<ComponentSpec> own = new ArrayList<>();
+        for (ComponentSpec c : components()) if (c.library() == null) own.add(c);
+        return Collections.unmodifiableList(own);
+    }
+
+    /** The names of the other libraries whose components are here, in order. */
+    public List<String> libraries() {
+        List<String> names = new ArrayList<>();
+        for (ComponentSpec c : components()) if (c.library() != null && !names.contains(c.library())) names.add(c.library());
+        return Collections.unmodifiableList(names);
+    }
+
+    /** Takes the other libraries' components out, to show the workbench's own only. */
+    public Catalog removeLibraries() {
+        components.values().removeIf(c -> c.library() != null);
+        return this;
+    }
+
+    /** Every component with at least one variant: the workbench's own by path (parts compared without case), then each library's. */
     public List<ComponentSpec> components() {
         List<ComponentSpec> all = new ArrayList<>();
         for (ComponentSpec c : components.values()) if (!c.variants().isEmpty()) all.add(c);
@@ -133,6 +196,8 @@ public final class Catalog {
     }
 
     private static final Comparator<ComponentSpec> BY_PATH = (a, b) -> {
+        // the workbench's own first
+        if ((a.library() == null) != (b.library() == null)) return a.library() == null ? -1 : 1;
         List<String> x = a.path(), y = b.path();
         for (int i = 0; i < Math.min(x.size(), y.size()); i++) {
             int c = x.get(i).compareToIgnoreCase(y.get(i));

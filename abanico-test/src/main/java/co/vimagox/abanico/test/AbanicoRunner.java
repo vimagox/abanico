@@ -55,7 +55,8 @@ public final class AbanicoRunner extends ParentRunner<VariantSpec> {
             throw new InitializationError(e);
         }
         variants = new ArrayList<>();
-        for (ComponentSpec c : catalog.components()) {
+        // the workbench's own: another library's variants are that library's to check
+        for (ComponentSpec c : catalog.ownComponents()) {
             for (VariantSpec v : c.variants()) if (wanted(v.id())) variants.add(v);
         }
         List<String> sheets = new ArrayList<>();

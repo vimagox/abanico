@@ -19,6 +19,32 @@ Pictures can be turned off, for a library that checks its looks another way (see
 false)`, `abanico { pictures.set(false) }` for `abanicoCheck` and the MCP server, `--pictures false` on the command line. The checks are then
 1 and 2, and `abanicoCheck` says `pictures: off`.
 
+## Looks without pictures
+
+With pictures off, a library checks each state's look from the styles JavaFX resolved, with `ResolvedLook` (in `abanico-test`):
+
+```java
+ResolvedLook rest = ResolvedLook.of(field, "/com/acme/acme.css");
+ResolvedLook focused = ResolvedLook.read(field).stylesheets("/com/acme/acme.css").states("focused").look();
+ResolvedLook box = ResolvedLook.read(checkBox).part(".box").look();      // a part of a control: a check box's box
+assertEquals("#C62828", ResolvedLook.of(invalidField).border());
+ResolvedLook.assertLooksApart(looksByState);                            // fails naming the two that look the same
+```
+
+It reads, once and on the JavaFX thread: `border()`, `fill()`, `fills()` (each with its insets, and a gradient's stops), `text()`,
+`font()`, `cursor()`, `opacity()` and `pseudoClasses()`. Colours are `#RRGGBB`, or `#RRGGBBAA` when not opaque.
+
+- **Border.** Modena draws most borders as background fills, one inside the other: a text field is a border-coloured fill with the inner
+  colour one pixel in; a button and a check box's box have a highlight below, then the outer border, the inner border and the body. So
+  `border()` is the region's border stroke when it has one, else the first fill drawn at the region's edge (not a highlight or a focus
+  glow outside it). `borderFrom()` says which it read.
+- **Gradients.** A gradient's colour is its last stop (Modena's end on the colour they are made from); `fills()` names every stop.
+- **States.** `states("hover", "focused")` sets pseudo-classes while it reads and takes them off after. Set a state the component sets
+  itself from a property (disabled, selected, a state of its own) through that property, as the component would.
+
+It reads the same on every machine, and fails when a rule stops applying: a selector that loses, a colour not found, a pseudo-class never
+set. That is what changes between JavaFX versions, so run these tests on each one the library supports.
+
 ## As JUnit tests
 
 ```java

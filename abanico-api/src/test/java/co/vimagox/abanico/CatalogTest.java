@@ -32,6 +32,61 @@ public class CatalogTest {
         @Override public int getMinHeight() { return 120; }
     }
 
+    /** Another library's variants, as its variants jar would publish them. */
+    public static final class KitVariants implements VariantSet {
+        @Override
+        public void describe(Catalog catalog) {
+            catalog.component("Controls", "Fields", "KitField").variant("Plain", () -> new Label("k"));
+            catalog.component("Alpha").variant("First", () -> new Label("a"));
+        }
+
+        @Override
+        public String library() {
+            return "Kit";
+        }
+    }
+
+    @Test
+    public void anotherLibrarysComponents_goUnderItsName_afterTheWorkbenchsOwn() {
+        Catalog c = new Catalog().addLibrary(new KitVariants()).add(new TwoButtons());
+        assertEquals(java.util.Arrays.asList("Charts/FxGauge", "Controls/Buttons/FxButton", "Controls/Fields/FxTextField", "Kit/Alpha",
+                "Kit/Controls/Fields/KitField"), ids(c.components()));
+        assertEquals(3, c.ownComponents().size());
+        assertEquals(java.util.Collections.singletonList("Kit"), c.libraries());
+        assertEquals("Kit", c.find("Kit/Alpha").library());
+        assertNull(c.find("Charts/FxGauge").library());
+        assertEquals("Kit/Alpha/First", c.findVariant("Kit/Alpha/First").id());
+        c.removeLibraries();
+        assertEquals(3, c.components().size());
+        assertEquals(0, c.libraries().size());
+    }
+
+    @Test
+    public void aSetThatNamesItsLibrary_isTheWorkbenchsOwn_whenItIsNotFromAJar() {
+        // KitVariants comes from the test's folder of classes, as a library's sets do in its own workbench
+        Catalog c = new Catalog().add(new KitVariants());
+        assertEquals(java.util.Arrays.asList("Alpha", "Controls/Fields/KitField"), ids(c.ownComponents()));
+        assertNull(c.find("Alpha").library());
+        try {
+            new Catalog().addLibrary(new TwoButtons());
+            fail("no library named");
+        } catch (IllegalArgumentException expected) {
+            // TwoButtons names no library
+        }
+    }
+
+    @Test
+    public void aWorkbenchSectionNamedAsALibrary_isRefused_notMixed() {
+        Catalog c = new Catalog();
+        c.add(catalog -> catalog.component("Kit", "Alpha").variant("Mine", () -> new Label("m")));
+        try {
+            c.addLibrary(new KitVariants());
+            fail("the same component from two places");
+        } catch (IllegalStateException e) {
+            assertEquals("Kit/Alpha is described by the workbench and by the library Kit: rename the workbench's section", e.getMessage());
+        }
+    }
+
     private static List<String> ids(List<ComponentSpec> cs) {
         List<String> out = new ArrayList<>();
         for (ComponentSpec c : cs) out.add(c.id());

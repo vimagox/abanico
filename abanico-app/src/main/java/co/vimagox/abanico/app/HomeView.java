@@ -68,6 +68,7 @@ final class HomeView extends ScrollPane {
             page.getChildren().add(box);
         }
 
+        // by first part: the workbench's sections, then a card for each other library (its name is its components' first part)
         Map<String, List<ComponentSpec>> sections = new LinkedHashMap<>();
         for (ComponentSpec c : catalog.components()) {
             String section = c.path().size() > 1 ? c.path().get(0) : "Components";
@@ -83,7 +84,9 @@ final class HomeView extends ScrollPane {
             name.getStyleClass().add("abanico-h3");
             Fonts.use(name, Fonts.DISPLAY);
             int n = e.getValue().size();
-            Label count = new Label(n == 1 ? "1 component" : n + " components");
+            boolean library = e.getValue().get(0).library() != null;
+            if (library) card.getStyleClass().add("abanico-section-library");
+            Label count = new Label((n == 1 ? "1 component" : n + " components") + (library ? " from a library, to look at and try" : ""));
             count.getStyleClass().add("abanico-count");
             HBox head = new HBox(8, name, count);
             head.setAlignment(Pos.BASELINE_LEFT);

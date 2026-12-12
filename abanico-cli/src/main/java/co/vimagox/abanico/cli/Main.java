@@ -210,6 +210,7 @@ public final class Main {
             Map<String, Object> m = new LinkedHashMap<>();
             m.put("id", s.id());
             m.put("variants", titles);
+            if (s.library() != null) m.put("library", s.library());
             components.add(m);
             variants += titles.size();
         }
@@ -221,7 +222,7 @@ public final class Main {
             boolean shown = false;
             for (VariantSpec v : s.variants()) {
                 if (!wanted(v.id(), only, java.util.Collections.<String>emptyList())) continue;
-                if (!shown) out.println(s.id());
+                if (!shown) out.println(s.id() + (s.library() == null ? "" : "   (from the library " + s.library() + ": shown, not checked here)"));
                 shown = true;
                 out.println("  " + v.id());
             }
@@ -306,7 +307,8 @@ public final class Main {
         VariantCheck.Options o = options(args).pictures(pictures);
         List<VariantCheck.Result> results = new ArrayList<>();
         List<String> except = args.all("except");
-        for (ComponentSpec s : c.components()) {
+        // the workbench's own: another library's variants are that library's to check
+        for (ComponentSpec s : c.ownComponents()) {
             for (VariantSpec v : s.variants()) {
                 if (!wanted(v.id(), only, except)) continue;
                 ClassLoader l = loader();

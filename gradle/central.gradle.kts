@@ -1,0 +1,83 @@
+// Publishing to Maven Central, for each published module (abanico-api, -app, -test, -cli and the Gradle plugin's build):
+// sources and javadoc jars, the POM Central asks for, a signature when a key is given, and a local staging repository
+// (build/central at the repository's root) that the root build's publishToCentral bundles and uploads.
+//
+// The signing key is read from Gradle properties or the environment, never from the repository:
+//   signingInMemoryKey, signingInMemoryKeyPassword (ORG_GRADLE_PROJECT_signingInMemoryKey...): an ASCII-armoured secret key;
+//   or signing.gnupg.keyName (and gpg on the PATH): the local gpg's key.
+import org.gradle.api.publish.PublishingExtension
+import org.gradle.api.publish.maven.MavenPublication
+import org.gradle.plugins.signing.SigningExtension
+
+apply(plugin = "maven-publish")
+apply(plugin = "signing")
+
+configure<JavaPluginExtension> {
+    withSourcesJar()
+    withJavadocJar()
+}
+
+// the Gradle plugin is a build of its own, in gradle-plugin/: its staging repository is the main build's
+val repositoryRoot: File = if (rootProject.name == "abanico-gradle-plugin") rootDir.parentFile else rootDir
+
+configure<PublishingExtension> {
+    repositories {
+        maven {
+            name = "staging"
+            url = uri(repositoryRoot.resolve("build/central/repository"))
+        }
+    }
+    // java-gradle-plugin makes its own publications (the plugin and its marker); a library gets one here
+    if (!pluginManager.hasPlugin("java-gradle-plugin")) {
+        publications.create("maven", MavenPublication::class.java) {
+            from(components.getByName("java"))
+        }
+    }
+    publications.withType(MavenPublication::class.java).configureEach {
+        pom {
+            name.set(project.name)
+            description.set(provider { project.description ?: "Abanico: develop, show, document and check JavaFX components in all their variants." })
+            url.set("https://vimagox.co/abanico/")
+            inceptionYear.set("2026")
+            licenses {
+                license {
+                    name.set("MIT License")
+                    url.set("https://opensource.org/licenses/MIT")
+                    distribution.set("repo")
+                }
+            }
+            developers {
+                developer {
+                    id.set("vimagox")
+                    name.set("vimagox")
+                    url.set("https://github.com/vimagox")
+                }
+            }
+            scm {
+                url.set("https://github.com/vimagox/abanico")
+                connection.set("scm:git:https://github.com/vimagox/abanico.git")
+                developerConnection.set("scm:git:ssh://git@github.com/vimagox/abanico.git")
+            }
+            issueManagement {
+                system.set("GitHub")
+                url.set("https://github.com/vimagox/abanico/issues")
+            }
+        }
+    }
+}
+
+configure<SigningExtension> {
+    val key = findProperty("signingInMemoryKey") as String?
+    val publications = the<PublishingExtension>().publications
+    when {
+        key != null -> {
+            useInMemoryPgpKeys(findProperty("signingInMemoryKeyId") as String?, key, findProperty("signingInMemoryKeyPassword") as String?)
+            sign(publications)
+        }
+        findProperty("signing.gnupg.keyName") != null -> {
+            useGpgCmd()
+            sign(publications)
+        }
+        // no key: the artifacts are staged unsigned, to look at; publishToCentral refuses them
+    }
+}

@@ -41,6 +41,8 @@ final class Manifest {
             cm.put("path", c.path());
             cm.put("name", c.name());
             cm.put("description", c.description());
+            // another library's: shown, not checked here
+            if (c.library() != null) cm.put("library", c.library());
             List<Object> variants = new ArrayList<>();
             for (VariantSpec v : c.variants()) if (wanted.test(v.id())) variants.add(variant(v));
             if (variants.isEmpty()) continue;
