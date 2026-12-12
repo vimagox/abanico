@@ -41,6 +41,7 @@ final class VariantCard extends VBox {
     private final StackPane stage = new StackPane();
     private final VariantStage view;
     private final Sources sources;
+    private final LiveStyles styles;
     private final Plugins plugins;
     private final HBox tabs = new HBox(2);
     private final StackPane panel = new StackPane();
@@ -53,9 +54,11 @@ final class VariantCard extends VBox {
     private Throwable failure;
     private TextArea source;
 
-    VariantCard(VariantSpec variant, int number, int of, List<String> stylesheets, Sources sources, Plugins plugins, BooleanProperty showSource) {
+    VariantCard(VariantSpec variant, int number, int of, List<String> stylesheets, Sources sources, LiveStyles styles, Plugins plugins,
+                BooleanProperty showSource) {
         this.variant = variant;
         this.sources = sources;
+        this.styles = styles;
         this.plugins = plugins;
         getStyleClass().add("abanico-card");
         setSpacing(8);
@@ -122,11 +125,17 @@ final class VariantCard extends VBox {
         // an overlay a plugin added stays, above the new node
         stage.getChildren().removeIf(n -> !n.getStyleClass().contains("abanico-overlay"));
         stage.getChildren().add(0, shown);
-        plugins.apply(view);
+        applyPlugins();
         makeTabs();
     }
 
     /** Makes the variant again with the values its inputs have now; the tab open stays open. */
+    /** Applies the plugins, then points the stage's sheets at their latest saved text. */
+    void applyPlugins() {
+        plugins.apply(view);
+        styles.adopt(stage);
+    }
+
     void rebuild() {
         String open = selected();
         build(new VariantContext(variant).preset(context.values()));

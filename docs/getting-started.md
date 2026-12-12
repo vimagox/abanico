@@ -139,6 +139,9 @@ public final class Workbench {
 Run it, open the Pill, and in each variant's **Checks** tab look at its picture and **Approve** it. The approved pictures go in
 `src/test/abanico`: commit them.
 
+While it runs, a style sheet saved under `src/main/resources` shows at once, the workbench's own and its libraries' in the same
+build: no build needed. A change to code needs a new run.
+
 ## Next
 
 - [Workflows](workflows.md): how people and agents build components with Abanico, alone or together, and a library's repository.

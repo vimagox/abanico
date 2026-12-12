@@ -35,7 +35,7 @@ final class ComponentView extends ScrollPane {
     private final FlowPane pluginTools = new FlowPane(6, 6);
     private final Plugins plugins;
 
-    ComponentView(ComponentSpec component, List<String> stylesheets, Sources sources, Plugins plugins, BooleanProperty fanLayout,
+    ComponentView(ComponentSpec component, List<String> stylesheets, Sources sources, LiveStyles styles, Plugins plugins, BooleanProperty fanLayout,
                   BooleanProperty showSource) {
         this.component = component;
         getStyleClass().add("abanico-page-scroll");
@@ -122,7 +122,7 @@ final class ComponentView extends ScrollPane {
 
         int i = 0;
         for (VariantSpec v : component.variants()) {
-            cards.add(new VariantCard(v, ++i, n, stylesheets, sources, plugins, showSource));
+            cards.add(new VariantCard(v, ++i, n, stylesheets, sources, styles, plugins, showSource));
         }
         fan.getStyleClass().add("abanico-fan");
         list.getStyleClass().add("abanico-list");

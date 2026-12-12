@@ -33,6 +33,7 @@ public final class AbanicoWindow extends BorderPane {
     private final Abanico.Settings settings;
     private final State state;
     private final Sources sources;
+    private final LiveStyles styles;
     private final Sidebar sidebar;
     private final Plugins plugins;
     private final StackPane content = new StackPane();
@@ -50,6 +51,7 @@ public final class AbanicoWindow extends BorderPane {
         this.settings = settings;
         this.state = new State(settings.stateKey);
         this.sources = new Sources(settings.sourceRoots);
+        this.styles = new LiveStyles(this, settings.sourceRoots);
         this.plugins = new Plugins(this, settings.plugins);
         // The text face goes on the app's own parts (sidebar, home, console, headings), never on this root: the variants would inherit it.
         getStyleClass().add("abanico");
@@ -155,7 +157,7 @@ public final class AbanicoWindow extends BorderPane {
         open = id;
         state.put("open", id);
         state.opened(id);
-        content.getChildren().setAll(new ComponentView(c, settings.stylesheets, sources, plugins, fanLayout, showSource));
+        content.getChildren().setAll(new ComponentView(c, settings.stylesheets, sources, styles, plugins, fanLayout, showSource));
         sidebar.select(id);
     }
 

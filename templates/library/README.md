@@ -21,6 +21,8 @@ This repository was made from Abanico's library template. First:
    ./gradlew :workbench:run
    ```
 
+   While it runs, a saved style sheet (`library/src/main/resources`) shows at once.
+
 4. **For an AI agent**, write its MCP server once: `./gradlew :workbench:abanicoMcp`. `.mcp.json` already names it, and
    `AGENTS.md` (read through `CLAUDE.md` too) says how to work here.
 
