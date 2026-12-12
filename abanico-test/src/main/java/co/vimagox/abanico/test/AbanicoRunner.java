@@ -27,14 +27,14 @@ import java.util.List;
  * (errors fail it, warnings are printed), and its picture is the approved one. A variant with no approved picture on this platform yet is
  * skipped (an assumption), its picture left for a person to approve in Abanico.
  *
- * <pre>{@code
- * @RunWith(AbanicoRunner.class)
- * @AbanicoChecks(stylesheets = "/acme/acme.css")
+ * <pre>
+ * &#64;RunWith(AbanicoRunner.class)
+ * &#64;AbanicoChecks(stylesheets = "/acme/acme.css")
  * public class AcmeVariantsTest {
  *     // optional: the catalog to check (by default, Catalog.discover())
  *     public static Catalog catalog() { return new Catalog().add(new AcmeVariants()); }
  * }
- * }</pre>
+ * </pre>
  *
  * {@code -Dabanico.approve=new} approves every picture that has no approval yet (to start with a library that has many variants), as
  * {@code -Dabanico.approver}. A changed picture is never approved this way: a person looks at it first.

@@ -8,11 +8,11 @@ import java.lang.annotation.Target;
 /**
  * How {@link AbanicoRunner} checks the variants. Every value has a default, so the annotation itself can be left out.
  *
- * <pre>{@code
- * @RunWith(AbanicoRunner.class)
- * @AbanicoChecks(stylesheets = "/acme/acme.css")
+ * <pre>
+ * &#64;RunWith(AbanicoRunner.class)
+ * &#64;AbanicoChecks(stylesheets = "/acme/acme.css")
  * public class AcmeVariantsTest {}
- * }</pre>
+ * </pre>
  */
 @Retention(RetentionPolicy.RUNTIME)
 @Target(ElementType.TYPE)
