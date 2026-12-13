@@ -90,11 +90,11 @@ final class Sidebar extends VBox {
         fill("");
     }
 
-    /** "Built with Abanico", small and muted, with the fan, at the right; no background, so it suits the light app and the dark. */
+    /** "Built with Abanico", small and muted, with the fan after it, at the right; no background, so it suits the light app and the dark. */
     static HBox builtWith() {
         Label text = new Label("Built with Abanico");
         text.getStyleClass().add("abanico-muted");
-        HBox line = new HBox(6, Brand.mark(12), text);
+        HBox line = new HBox(6, text, Brand.mark(12));
         line.setAlignment(Pos.CENTER_RIGHT);
         line.getStyleClass().add("abanico-built-with");
         line.setAccessibleText("Built with Abanico");

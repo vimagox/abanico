@@ -110,7 +110,7 @@ public class AppBrandTest extends FxTest {
         assertNotNull(built);
         assertEquals(javafx.geometry.Pos.CENTER_RIGHT, ((HBox) built).getAlignment());
         assertNotNull("Built with Abanico", built);
-        assertEquals("the fan, then the words", 2, (int) fx(() -> ((javafx.scene.Parent) built).getChildrenUnmodifiable().size()));
+        assertEquals("the words, then the fan", 2, (int) fx(() -> ((javafx.scene.Parent) built).getChildrenUnmodifiable().size()));
         assertTrue(fx(() -> ((Label) built.lookup(".abanico-muted")).getText()).contains("Abanico"));
     }
 
