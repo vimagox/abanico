@@ -4,10 +4,14 @@ import co.vimagox.abanico.ComponentSpec;
 import co.vimagox.abanico.VariantSpec;
 import javafx.beans.property.BooleanProperty;
 import javafx.geometry.Pos;
+import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.ToggleButton;
 import javafx.scene.control.Tooltip;
+import javafx.scene.input.MouseEvent;
+import javafx.scene.input.KeyEvent;
+import javafx.scene.input.ScrollEvent;
 import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Pane;
@@ -18,11 +22,14 @@ import javafx.scene.shape.Circle;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 /**
  * A component's page: where it sits, its name and description, then every variant. As a fan the variants stand side by side, as many to a
- * row as fit; as a list, one under the other at the full width.
+ * row as fit; as a list, one under the other at the full width. A card can be folded to its title, all at once, or kept to one open at a
+ * time; which are folded and how far the page is scrolled are remembered for each component.
  */
 final class ComponentView extends ScrollPane {
     static final double FAN_CARD_WIDTH = 440;
@@ -34,10 +41,20 @@ final class ComponentView extends ScrollPane {
     private final VBox page = new VBox(16);
     private final FlowPane pluginTools = new FlowPane(6, 6);
     private final Plugins plugins;
+    private final State state;
+    private final BooleanProperty oneAtATime;
+    private final Runnable changed;
+    private final Button foldAll = new Button();
+    private final javafx.beans.value.ChangeListener<Boolean> keepOne;
+    /** The offset to scroll to once the page is laid out, or a negative number when there is none, or the person scrolled since. */
+    private double scrollTo = -1;
 
     ComponentView(ComponentSpec component, List<String> stylesheets, Sources sources, LiveStyles styles, Plugins plugins, BooleanProperty fanLayout,
-                  BooleanProperty showSource) {
+                  BooleanProperty showSource, BooleanProperty oneAtATime, State state, Runnable changed) {
         this.component = component;
+        this.state = state;
+        this.oneAtATime = oneAtATime;
+        this.changed = changed;
         getStyleClass().add("abanico-page-scroll");
         setFitToWidth(true);
 
@@ -99,6 +116,25 @@ final class ComponentView extends ScrollPane {
         ToggleButton source = new ToggleButton("Source");
         source.getStyleClass().add("abanico-toggle");
         source.selectedProperty().bindBidirectional(showSource);
+        foldAll.getStyleClass().add("abanico-icon-button");
+        foldAll.setOnAction(e -> {
+            if (anyExpanded()) {
+                for (VariantCard c : cards) c.expandedProperty().set(false);
+            } else if (oneAtATime.get()) {
+                expandOne(remembered());
+            } else {
+                for (VariantCard c : cards) c.expandedProperty().set(true);
+            }
+        });
+        ToggleButton one = new ToggleButton();
+        one.getStyleClass().add("abanico-icon-button");
+        one.setGraphic(Icons.oneAtATime());
+        one.setTooltip(new Tooltip("One variant open at a time"));
+        one.setAccessibleText("One variant open at a time");
+        one.selectedProperty().bindBidirectional(oneAtATime);
+        HBox folding = new HBox(4, foldAll, one);
+        folding.setAlignment(Pos.CENTER_LEFT);
+        folding.setMinWidth(Region.USE_PREF_SIZE);
         HBox segments = new HBox(asFan, asList);
         segments.getStyleClass().add("abanico-segments");
         // a pill as tall as its buttons, whatever the height of the row, and never cut short
@@ -110,12 +146,12 @@ final class ComponentView extends ScrollPane {
         pluginTools.getStyleClass().add("abanico-plugin-tools");
         pluginTools.getChildren().setAll(plugins.toolbar());
         HBox.setHgrow(pluginTools, Priority.ALWAYS);
-        HBox tools = new HBox(12, segments, pluginTools, source);
+        HBox tools = new HBox(12, segments, folding, pluginTools, source);
         tools.setAlignment(Pos.CENTER_LEFT);
         tools.getStyleClass().add("abanico-toolbar");
         // the tools wrap at the room the row leaves them, not at FlowPane's default 400 px, which the row's height would follow
         pluginTools.prefWrapLengthProperty().bind(javafx.beans.binding.Bindings.createDoubleBinding(
-                () -> Math.max(1, tools.getWidth() - segments.prefWidth(-1) - source.prefWidth(-1) - 2 * tools.getSpacing()),
+                () -> Math.max(1, tools.getWidth() - segments.prefWidth(-1) - folding.prefWidth(-1) - source.prefWidth(-1) - 3 * tools.getSpacing()),
                 tools.widthProperty()));
         Fonts.use(tools, Fonts.TEXT);
         page.getChildren().add(tools);
@@ -124,6 +160,7 @@ final class ComponentView extends ScrollPane {
         for (VariantSpec v : component.variants()) {
             cards.add(new VariantCard(v, ++i, n, stylesheets, sources, styles, plugins, showSource));
         }
+        fold();
         fan.getStyleClass().add("abanico-fan");
         list.getStyleClass().add("abanico-list");
         page.getChildren().add(new Pane());
@@ -131,7 +168,124 @@ final class ComponentView extends ScrollPane {
         javafx.beans.value.ChangeListener<Boolean> rearrange = (o, was, now) -> arrange(now);
         fanLayout.addListener(new javafx.beans.value.WeakChangeListener<>(rearrange));
         fan.setUserData(rearrange);
+        keepOne = (o, was, now) -> {
+            if (now) expandOne(firstExpanded() != null ? firstExpanded() : remembered());
+        };
+        oneAtATime.addListener(new javafx.beans.value.WeakChangeListener<>(keepOne));
         setContent(page);
+        scroll();
+    }
+
+    /** Folds the cards as they were last time, then has each change remembered. */
+    private void fold() {
+        Set<String> folded = new HashSet<>(state.lines(key("folded")));
+        for (VariantCard c : cards) c.expandedProperty().set(!folded.contains(c.variant().id()));
+        if (oneAtATime.get()) {
+            VariantCard open = firstExpanded();
+            if (open != null) expandOne(remembered() != null && remembered().expandedProperty().get() ? remembered() : open);
+        }
+        for (VariantCard c : cards) {
+            c.expandedProperty().addListener((o, was, now) -> {
+                if (now) {
+                    state.put(key("one"), c.variant().id());
+                    if (oneAtATime.get()) {
+                        for (VariantCard other : cards) if (other != c) other.expandedProperty().set(false);
+                        reveal(c);
+                    }
+                }
+                rememberFolds();
+            });
+        }
+        rememberFolds();
+    }
+
+    private void rememberFolds() {
+        List<String> folded = new ArrayList<>();
+        for (VariantCard c : cards) if (!c.expandedProperty().get()) folded.add(c.variant().id());
+        state.putLines(key("folded"), folded);
+        boolean any = anyExpanded();
+        foldAll.setGraphic(any ? Icons.foldAll() : Icons.unfoldAll());
+        String what = any ? "Fold every variant to its title" : "Open the variants";
+        foldAll.setTooltip(new Tooltip(what));
+        foldAll.setAccessibleText(what);
+        changed.run();
+    }
+
+    /** Opens [card] alone; with none, the first. */
+    private void expandOne(VariantCard card) {
+        VariantCard open = card != null ? card : cards.isEmpty() ? null : cards.get(0);
+        if (open == null) return;
+        for (VariantCard c : cards) if (c != open) c.expandedProperty().set(false);
+        open.expandedProperty().set(true);
+    }
+
+    /** The card opened last, if it is still there. */
+    private VariantCard remembered() {
+        String id = state.get(key("one"), null);
+        for (VariantCard c : cards) if (c.variant().id().equals(id)) return c;
+        return null;
+    }
+
+    private VariantCard firstExpanded() {
+        for (VariantCard c : cards) if (c.expandedProperty().get()) return c;
+        return null;
+    }
+
+    private boolean anyExpanded() {
+        return firstExpanded() != null;
+    }
+
+    /** Scrolls so that [card]'s top shows, once the folds are laid out. */
+    private void reveal(VariantCard card) {
+        javafx.application.Platform.runLater(() -> {
+            if (getScene() == null) return;
+            layout();
+            double top = page.sceneToLocal(card.localToScene(0, 0)).getY();
+            double view = getViewportBounds().getHeight();
+            double at = offset();
+            if (top < at || top > at + view - 40) setOffset(Math.max(0, top - 8));
+        });
+    }
+
+    /** Scrolls to where the page was left, once it is tall enough, and from then on remembers where it is. */
+    private void scroll() {
+        double saved = state.getDouble(key("scroll"), 0);
+        scrollTo = saved > 0 ? saved : -1;
+        Runnable apply = () -> {
+            if (scrollTo >= 0 && range() > 0) setOffset(scrollTo);
+        };
+        page.heightProperty().addListener((o, was, now) -> apply.run());
+        viewportBoundsProperty().addListener((o, was, now) -> apply.run());
+        // what the person does wins over what was remembered
+        javafx.event.EventHandler<javafx.event.Event> mine = e -> scrollTo = -1;
+        addEventFilter(ScrollEvent.SCROLL, mine::handle);
+        addEventFilter(MouseEvent.MOUSE_PRESSED, mine::handle);
+        addEventFilter(KeyEvent.KEY_PRESSED, mine::handle);
+        vvalueProperty().addListener((o, was, now) -> {
+            if (scrollTo < 0 && range() > 0 && getScene() != null) {
+                state.putDouble(key("scroll"), offset());
+                changed.run();
+            }
+        });
+    }
+
+    private double range() {
+        return page.getHeight() - getViewportBounds().getHeight();
+    }
+
+    /** How far the page is scrolled, in pixels. */
+    double offset() {
+        return Math.max(0, getVvalue() * range());
+    }
+
+    private void setOffset(double y) {
+        double r = range();
+        if (r > 0) setVvalue(Math.min(1, y / r));
+    }
+
+    /** The state's key for [what] of this component. */
+    private String key(String what) {
+        return State.key(what, component.id());
     }
 
     private void arrange(boolean asFan) {

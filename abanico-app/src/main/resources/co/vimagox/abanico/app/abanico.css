@@ -333,8 +333,33 @@
     -fx-text-fill: #F8F4F4;
 }
 
+.abanico-icon-button {
+    -fx-background-color: -abanico-surface;
+    -fx-background-radius: 8;
+    -fx-border-color: -abanico-border;
+    -fx-border-radius: 8;
+    -fx-padding: 5 7 5 7;
+    -fx-cursor: hand;
+}
+
+.abanico-icon-button:selected {
+    -fx-background-color: -abanico-plum;
+    -fx-border-color: -abanico-plum;
+}
+
+.abanico-icon {
+    -fx-fill: transparent;
+    -fx-stroke: -abanico-ink;
+}
+
+.abanico-icon-button:selected .abanico-icon {
+    -fx-stroke: #F8F4F4;
+}
+
 .abanico-segment:focused,
-.abanico-toggle:focused {
+.abanico-toggle:focused,
+.abanico-icon-button:focused,
+.abanico-card-fold:focused {
     -fx-effect: dropshadow(gaussian, -abanico-pink, 4, 0.4, 0, 0);
 }
 
@@ -346,6 +371,29 @@
     -fx-border-color: -abanico-border;
     -fx-border-radius: 12;
     -fx-padding: 14 16 16 16;
+}
+
+.abanico-card-head {
+    -fx-cursor: hand;
+}
+
+.abanico-card-fold {
+    -fx-background-color: transparent;
+    -fx-background-radius: 4;
+    -fx-padding: 0;
+    -fx-cursor: hand;
+}
+
+.abanico-card-fold .abanico-icon {
+    -fx-stroke: -abanico-ink-muted;
+}
+
+.abanico-card-fold:selected .abanico-icon-box {
+    -fx-rotate: 90;
+}
+
+.abanico-card:folded {
+    -fx-padding: 10 16 10 16;
 }
 
 .abanico-card-title {

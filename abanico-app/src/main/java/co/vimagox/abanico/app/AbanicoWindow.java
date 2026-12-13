@@ -22,7 +22,8 @@ import java.util.List;
 
 /**
  * An Abanico window's content: the sidebar, the page (home, or the component open), and the Console under them. It remembers the component
- * open, the recent ones, the layout, the toggles, the sidebar's width and the window's place between runs.
+ * open, the recent ones, the layout, the toggles, the sidebar's width, the window's place, and each page's folds and scroll between runs,
+ * saved as they change.
  *
  * <p>Its own style sheet ({@code abanico.css}) and any given by {@link Abanico#appStylesheet} apply to it; the components' style sheets apply to
  * the variants' stages only.
@@ -47,6 +48,9 @@ public final class AbanicoWindow extends BorderPane {
     private final BooleanProperty showSource = new SimpleBooleanProperty();
     private final BooleanProperty consoleShown = new SimpleBooleanProperty();
     private final BooleanProperty dark = new SimpleBooleanProperty();
+    private final BooleanProperty oneAtATime = new SimpleBooleanProperty();
+    /** Saves a little after the last change, so a window stopped without closing still comes back as it was. */
+    private final javafx.animation.PauseTransition saveSoon = new javafx.animation.PauseTransition(javafx.util.Duration.millis(500));
     private Node console;
     private String open;
     private Stage stage;
@@ -74,10 +78,23 @@ public final class AbanicoWindow extends BorderPane {
         fanLayout.set(state.getBoolean("fan", false));
         showSource.set(state.getBoolean("source", false));
         dark.set(state.getBoolean("dark", false));
-        fanLayout.addListener((o, was, now) -> state.putBoolean("fan", now));
-        showSource.addListener((o, was, now) -> state.putBoolean("source", now));
+        oneAtATime.set(state.getBoolean("oneAtATime", false));
+        oneAtATime.addListener((o, was, now) -> {
+            state.putBoolean("oneAtATime", now);
+            saveSoon();
+        });
+        saveSoon.setOnFinished(e -> save());
+        fanLayout.addListener((o, was, now) -> {
+            state.putBoolean("fan", now);
+            saveSoon();
+        });
+        showSource.addListener((o, was, now) -> {
+            state.putBoolean("source", now);
+            saveSoon();
+        });
         dark.addListener((o, was, now) -> {
             state.putBoolean("dark", now);
+            saveSoon();
             applyTheme();
         });
         applyTheme();
@@ -144,16 +161,8 @@ public final class AbanicoWindow extends BorderPane {
         split.getItems().set(0, sidebar);
         split.setDividerPositions(dividers);
         sidebar.search().setText(query);
-        double scroll = content.getChildren().isEmpty() || !(content.getChildren().get(0) instanceof ComponentView) ? 0
-                : ((ComponentView) content.getChildren().get(0)).getVvalue();
-        if (open != null && catalog.find(open) != null) {
-            open(open);
-            ComponentView page = (ComponentView) content.getChildren().get(0);
-            page.layout();
-            page.setVvalue(scroll);
-        } else {
-            home();
-        }
+        // the page comes back folded and scrolled as it was: it remembers both
+        if (open != null && catalog.find(open) != null) open(open); else home();
         System.err.println("Abanico: reloaded the code");
     }
 
@@ -203,7 +212,9 @@ public final class AbanicoWindow extends BorderPane {
         open = id;
         state.put("open", id);
         state.opened(id);
-        content.getChildren().setAll(new ComponentView(c, settings.stylesheets, sources, styles, plugins, fanLayout, showSource));
+        saveSoon();
+        content.getChildren().setAll(new ComponentView(c, settings.stylesheets, sources, styles, plugins, fanLayout, showSource,
+                oneAtATime, state, this::saveSoon));
         sidebar.select(id);
     }
 
@@ -271,6 +282,11 @@ public final class AbanicoWindow extends BorderPane {
         return consoleShown;
     }
 
+    /** Whether a component's page keeps one variant open at a time, the others folded to their titles. */
+    public BooleanProperty oneAtATimeProperty() {
+        return oneAtATime;
+    }
+
     /** Whether the app is dark (the variants keep their own look). */
     public BooleanProperty darkProperty() {
         return dark;
@@ -295,6 +311,16 @@ public final class AbanicoWindow extends BorderPane {
         }
         stage.setMaximized(state.getBoolean("maximized", false));
         stage.setOnHiding(e -> save());
+        javafx.beans.InvalidationListener moved = o -> saveSoon();
+        stage.xProperty().addListener(moved);
+        stage.yProperty().addListener(moved);
+        stage.widthProperty().addListener(moved);
+        stage.heightProperty().addListener(moved);
+        stage.maximizedProperty().addListener(moved);
+    }
+
+    void saveSoon() {
+        saveSoon.playFromStart();
     }
 
     /** Saves what the window remembers. Called as it closes. */

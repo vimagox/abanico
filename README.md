@@ -244,6 +244,8 @@ In the window:
 - **The tree** of components, and a search that narrows it as you type (Enter opens the first match, Escape clears it, ⌘F / Ctrl+F gets
   there). The home page has your sections and the components you opened last.
 - **Fan or List**: the variants side by side, as many to a row as fit, or one under the other at the full width.
+- **Folding**: a card's title folds it. One icon folds every card to its title (and opens them again); the other keeps one variant open at
+  a time, the others folded.
 - Under each variant, the tabs **Inputs**, **Outputs**, **Source** (scrolled to where the variant is described), **Checks** (see above)
   and **Inspect** (what the pointer is over: its place in the variant, id, style classes, pseudo-classes, size). The Source button opens
   every card's source.
@@ -252,7 +254,9 @@ In the window:
 - A variant that **throws** shows what it threw, in its card and in the Console.
 - **Console**: what `System.out` and `System.err` print, without leaving the app.
 - **Light and dark** for the app (your variants keep their own look).
-- It remembers the component open, the recent ones, the toggles and the window's place.
+- It remembers the component open, the recent ones, the toggles, the window's place and size, and for each component which variants
+  are folded and how far it is scrolled. It saves them as they change, so a reload of the code, or a window stopped without closing,
+  comes back where you were.
 
 Each variant runs on its own stage: a node with the style class `root` and **only your style sheets**. Your `.root` colours apply to it, and
 nothing of Abanico's look reaches it. To put Abanico in a window of your own, `Abanico.create()...show(stage)` or `.window()`.

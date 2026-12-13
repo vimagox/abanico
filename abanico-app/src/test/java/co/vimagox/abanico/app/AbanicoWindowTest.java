@@ -180,7 +180,7 @@ public class AbanicoWindowTest extends FxTest {
     public void theToolbarIsOneRow_andTheSegmentsAsTallAsTheirButtons() throws Exception {
         window = show();
         // room for every tool in one row
-        fx(() -> stage.setWidth(1400));
+        fx(() -> stage.setWidth(1500));
         fx(() -> window.open("Controls/Buttons/Button"));
         double[] h = fx(() -> {
             Region segments = (Region) window.lookup(".abanico-segments");
@@ -192,5 +192,85 @@ public class AbanicoWindowTest extends FxTest {
         });
         assertEquals("the segments' pill", h[1], h[0], 1);
         assertTrue("the plugins' tools in one row: " + h[2] + " against a tool of " + h[3], h[2] < 2 * h[3]);
+    }
+
+    private ComponentView page() {
+        return (ComponentView) window.lookup(".abanico-page-scroll");
+    }
+
+    private static boolean[] expanded(AbanicoWindow w) {
+        List<VariantCard> cards = w.cards();
+        boolean[] out = new boolean[cards.size()];
+        for (int i = 0; i < out.length; i++) out[i] = cards.get(i).expandedProperty().get();
+        return out;
+    }
+
+    @Test
+    public void foldingEveryVariant_leavesTheirTitles_andTheNextWindowFoldsThemToo() throws Exception {
+        window = show();
+        fx(() -> window.open("Controls/Buttons/Button"));
+        Button foldAll = fx(() -> (Button) window.lookup(".abanico-icon-button"));
+        fx(foldAll::fire);
+        assertFalse(expanded(window)[0] || expanded(window)[1]);
+        assertFalse("the variant is hidden, not gone", fx(() -> window.cards().get(0).stage().isVisible() && window.cards().get(0).stage().getScene() != null
+                && window.cards().get(0).stage().getParent().isVisible()));
+        assertNotNull(window.cards().get(0).component());
+        fx(window::save);
+
+        window = show();
+        assertEquals("Controls/Buttons/Button", window.current());
+        assertFalse(expanded(window)[0] || expanded(window)[1]);
+        fx(() -> ((Button) window.lookup(".abanico-icon-button")).fire());
+        assertTrue(expanded(window)[0] && expanded(window)[1]);
+    }
+
+    @Test
+    public void oneAtATime_foldsTheOthers_andTheNextWindowOpensTheSameOne() throws Exception {
+        window = show();
+        fx(() -> window.open("Controls/Buttons/Button"));
+        fx(() -> window.oneAtATimeProperty().set(true));
+        assertTrue(expanded(window)[0]);
+        assertFalse(expanded(window)[1]);
+        fx(() -> window.cards().get(1).expandedProperty().set(true));
+        assertFalse(expanded(window)[0]);
+        assertTrue(expanded(window)[1]);
+        // every card folded, then opened again: the one opened last comes back
+        Button foldAll = fx(() -> (Button) window.lookup(".abanico-icon-button"));
+        fx(foldAll::fire);
+        assertFalse(expanded(window)[0] || expanded(window)[1]);
+        fx(foldAll::fire);
+        assertTrue(expanded(window)[1]);
+        fx(window::save);
+
+        window = show();
+        assertTrue(window.oneAtATimeProperty().get());
+        assertFalse(expanded(window)[0]);
+        assertTrue(expanded(window)[1]);
+    }
+
+    @Test
+    public void aLongPage_opensScrolledWhereItWasLeft() throws Exception {
+        window = show();
+        fx(() -> stage.setHeight(260));
+        fx(() -> window.open("Controls/Buttons/Button"));
+        fx(() -> page().setVvalue(1));
+        double at = fx(() -> page().offset());
+        assertTrue("the page scrolls: " + at, at > 0);
+        fx(window::save);
+
+        window = show();
+        // the new scene is as tall as it was made; the stage is made short again
+        fx(() -> stage.setHeight(700));
+        fx(() -> stage.setHeight(260));
+        assertEquals(at, fx(() -> page().offset()), 1);
+    }
+
+    @Test
+    public void aLongComponentId_makesAKeyPreferencesTakes() {
+        StringBuilder id = new StringBuilder();
+        for (int i = 0; i < 20; i++) id.append("Folder").append(i).append('/');
+        String key = State.key("folded", id.toString());
+        assertTrue(key.length() <= java.util.prefs.Preferences.MAX_KEY_LENGTH);
+        assertFalse(key.equals(State.key("folded", id + "x")));
     }
 }

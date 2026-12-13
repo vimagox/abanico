@@ -69,6 +69,13 @@ public class SamplesTest {
             w.fanLayoutProperty().set(true);
             w.sourceShownProperty().set(true);
         });
+        shot(dir, "badge-one-at-a-time", "Samples/Status/Badge", w -> {
+            w.oneAtATimeProperty().set(true);
+            // the page's scroll pane holds the cards once it is skinned
+            w.applyCss();
+            w.layout();
+            ((javafx.scene.control.ToggleButton) w.lookupAll(".abanico-card-fold").toArray()[2]).setSelected(true);
+        });
         shot(dir, "progress-dark", "Samples/Status/ProgressBar", w -> w.darkProperty().set(true));
         // inputs and outputs: a changed input, and outputs put out
         shot(dir, "slider-inputs-outputs", "Samples/Input/Slider", w -> {
@@ -132,6 +139,8 @@ public class SamplesTest {
 
     private static void shot(File dir, String name, String component, Consumer<AbanicoWindow> setUp, String approved, String received)
             throws Exception {
+        // each picture starts from nothing remembered: no folds, no scroll
+        java.util.prefs.Preferences.userRoot().node("co/vimagox/abanico/abanico-samples-test").clear();
         WaitForAsyncUtils.asyncFx(() -> {
             AbanicoWindow w = Abanico.create().title("Abanico samples").stateKey("abanico-samples-test").console(false)
                     .stylesheet("/co/vimagox/abanico/samples/samples.css")

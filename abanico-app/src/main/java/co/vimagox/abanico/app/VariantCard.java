@@ -4,6 +4,7 @@ import co.vimagox.abanico.VariantContext;
 import co.vimagox.abanico.VariantSpec;
 import javafx.beans.binding.Bindings;
 import javafx.beans.property.BooleanProperty;
+import javafx.beans.property.SimpleBooleanProperty;
 import javafx.beans.value.ChangeListener;
 import javafx.beans.value.WeakChangeListener;
 import javafx.geometry.Pos;
@@ -53,6 +54,8 @@ final class VariantCard extends VBox {
     private Node component;
     private Throwable failure;
     private TextArea source;
+    private final BooleanProperty expanded = new SimpleBooleanProperty(true);
+    private final VBox body = new VBox(8);
 
     VariantCard(VariantSpec variant, int number, int of, List<String> stylesheets, Sources sources, LiveStyles styles, Plugins plugins,
                 BooleanProperty showSource) {
@@ -71,9 +74,20 @@ final class VariantCard extends VBox {
         Fonts.use(title, Fonts.DISPLAY);
         Region gap = new Region();
         HBox.setHgrow(gap, Priority.ALWAYS);
-        HBox head = new HBox(8, title, gap, index);
-        head.setAlignment(Pos.BASELINE_LEFT);
-        getChildren().add(head);
+        ToggleButton fold = new ToggleButton();
+        fold.getStyleClass().add("abanico-card-fold");
+        fold.setGraphic(Icons.chevron());
+        fold.setAccessibleText(variant.title());
+        fold.selectedProperty().bindBidirectional(expanded);
+        HBox head = new HBox(8, fold, title, gap, index);
+        head.setAlignment(Pos.CENTER_LEFT);
+        head.getStyleClass().add("abanico-card-head");
+        // the whole title row folds the card; the chevron does on its own
+        fold.setOnMouseClicked(javafx.event.Event::consume);
+        head.setOnMouseClicked(e -> expanded.set(!expanded.get()));
+        getChildren().addAll(head, body);
+        VBox.setVgrow(body, Priority.ALWAYS);
+        expanded.addListener((o, was, now) -> fold());
 
         if (variant.description() != null && !variant.description().trim().isEmpty()) {
             Label description = new Label(variant.description());
@@ -81,7 +95,7 @@ final class VariantCard extends VBox {
             Fonts.use(description, Fonts.TEXT);
             description.setWrapText(true);
             description.setMaxWidth(Double.MAX_VALUE);
-            getChildren().add(description);
+            body.getChildren().add(description);
         }
 
         stage.getStyleClass().addAll("root", "abanico-stage");
@@ -90,13 +104,13 @@ final class VariantCard extends VBox {
         stage.setAlignment(Pos.TOP_LEFT);
         VBox.setVgrow(stage, Priority.ALWAYS);
         view = new VariantStage(this, stage, stylesheets);
-        getChildren().add(stage);
+        body.getChildren().add(stage);
 
         tabs.getStyleClass().add("abanico-tabs");
         Fonts.use(tabs, Fonts.TEXT);
         panel.getStyleClass().add("abanico-panel");
         panel.setAlignment(Pos.TOP_LEFT);
-        getChildren().addAll(tabs, panel);
+        body.getChildren().addAll(tabs, panel);
         group.selectedToggleProperty().addListener((o, was, now) -> showPanel(now == null ? null : (String) now.getUserData()));
 
         // The page's Source toggle opens every card's Source tab, and turning it off gives each its first tab back.
@@ -129,13 +143,27 @@ final class VariantCard extends VBox {
         makeTabs();
     }
 
-    /** Makes the variant again with the values its inputs have now; the tab open stays open. */
     /** Applies the plugins, then points the stage's sheets at their latest saved text. */
     void applyPlugins() {
         plugins.apply(view);
         styles.adopt(stage);
     }
 
+    /** Shows the card whole, or only its title row. The variant stays built either way. */
+    private void fold() {
+        body.setVisible(expanded.get());
+        body.setManaged(expanded.get());
+        pseudoClassStateChanged(FOLDED, !expanded.get());
+    }
+
+    private static final javafx.css.PseudoClass FOLDED = javafx.css.PseudoClass.getPseudoClass("folded");
+
+    /** Whether the card shows whole ({@code true}) or only its title row. */
+    BooleanProperty expandedProperty() {
+        return expanded;
+    }
+
+    /** Makes the variant again with the values its inputs have now; the tab open stays open. */
     void rebuild() {
         String open = selected();
         build(new VariantContext(variant).preset(context.values()));
