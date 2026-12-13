@@ -37,6 +37,11 @@ public class AbanicoWindowTest extends FxTest {
                 x.setDisable(true);
                 return x;
             }).description("Cannot run now.");
+            b.variant("Default button", () -> {
+                Button x = new Button("Save");
+                x.setDefaultButton(true);
+                return x;
+            });
             catalog.component("Controls", "Text", "Label").variant("Plain", () -> new Label("Hello"));
             catalog.component("Charts", "Gauge").variant("Broken", () -> {
                 throw new IllegalStateException("no gauge today");
@@ -85,7 +90,7 @@ public class AbanicoWindowTest extends FxTest {
         window = show();
         fx(() -> window.open("Controls/Buttons/Button"));
         List<VariantCard> cards = fx(window::cards);
-        assertEquals(2, cards.size());
+        assertEquals(3, cards.size());
         assertEquals("Default", cards.get(0).variant().title());
         assertTrue(cards.get(1).component() instanceof Button);
         Object chosen = fx(() -> window.sidebar().tree().getSelectionModel().getSelectedItem().getValue());
@@ -310,7 +315,7 @@ public class AbanicoWindowTest extends FxTest {
     }
 
     @Test
-    public void aFoldedCardInAFan_isOnlyItsTitle_besideAnOpenOne() throws Exception {
+    public void aFoldedCardInAFan_isOnlyItsTitle_andTheCardUnderItMovesUp() throws Exception {
         window = show();
         widest();
         fx(() -> window.open("Controls/Buttons/Button"));
@@ -327,6 +332,9 @@ public class AbanicoWindowTest extends FxTest {
         assertEquals("side by side", c[0], c[1], 0.5);
         assertEquals("the folded card's own height", c[3], c[2], 0.5);
         assertTrue("shorter than the open one: " + c[2] + " against " + c[4], c[2] < c[4]);
+        // the columns stack on their own: the third card sits right under the folded first, not under the open second
+        double third = fx(() -> window.cards().get(2).getLayoutY());
+        assertEquals(c[0] + c[2] + 16, third, 0.5);
     }
 
     @Test

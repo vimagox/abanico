@@ -27,8 +27,8 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * A component's page: where it sits, its name and description, then every variant. As a fan the variants stand side by side, as many to a
- * row as fit; as a list, one under the other at the full width. A card can be folded to its title, all at once, or kept to one open at a
+ * A component's page: where it sits, its name and description, then every variant. As a fan the variants stand side by side, in as many
+ * columns as fit, each column stacking its own; as a list, one under the other at the full width. A card can be folded to its title, all at once, or kept to one open at a
  * time; which are folded and how far the page is scrolled are remembered for each component.
  */
 final class ComponentView extends ScrollPane {
@@ -37,7 +37,7 @@ final class ComponentView extends ScrollPane {
     private final ComponentSpec component;
     private final List<VariantCard> cards = new ArrayList<>();
     private final VBox list = new VBox(16);
-    private final FlowPane fan = new FlowPane(16, 16);
+    private final Fan fan = new Fan(16);
     private final VBox page = new VBox(16);
     private final FlowPane pluginTools = new FlowPane(6, 6);
     private final Plugins plugins;
@@ -167,8 +167,6 @@ final class ComponentView extends ScrollPane {
         }
         fold();
         fan.getStyleClass().add("abanico-fan");
-        // cards meet at the top of their row: a folded one keeps its title where it was
-        fan.setRowValignment(javafx.geometry.VPos.TOP);
         list.getStyleClass().add("abanico-list");
         page.getChildren().add(new Pane());
         arrange(fanLayout.get());
@@ -312,12 +310,9 @@ final class ComponentView extends ScrollPane {
             if (asFan) {
                 c.setPrefWidth(FAN_CARD_WIDTH);
                 c.setMaxWidth(FAN_CARD_WIDTH);
-                // its own height, not the row's: a folded card beside an open one stays a title
-                c.setMaxHeight(Region.USE_PREF_SIZE);
             } else {
                 c.setPrefWidth(Region.USE_COMPUTED_SIZE);
                 c.setMaxWidth(Double.MAX_VALUE);
-                c.setMaxHeight(Double.MAX_VALUE);
             }
         }
         if (asFan) fan.getChildren().addAll(cards); else list.getChildren().addAll(cards);
