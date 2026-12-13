@@ -147,6 +147,13 @@
     -fx-background-color: -abanico-selected;
 }
 
+/* the rows past the last item are empty cells: nothing to point at or choose */
+.abanico-tree .tree-cell:empty,
+.abanico-tree .tree-cell:empty:hover,
+.abanico-tree .tree-cell:empty:selected {
+    -fx-background-color: transparent;
+}
+
 .abanico-tree .tree-cell.abanico-tree-group .label {
     -fx-font-weight: bold;
 }
