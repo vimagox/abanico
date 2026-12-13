@@ -182,7 +182,11 @@ public class AbanicoWindowTest extends FxTest {
         // room for every tool in one row
         fx(() -> stage.setWidth(1500));
         fx(() -> window.open("Controls/Buttons/Button"));
+        // the tools wrap from a width binding: measure once the new width is laid out
+        org.testfx.util.WaitForAsyncUtils.waitForFxEvents();
         double[] h = fx(() -> {
+            window.applyCss();
+            window.layout();
             Region segments = (Region) window.lookup(".abanico-segments");
             Region segment = (Region) window.lookup(".abanico-segment");
             Region tools = (Region) window.lookup(".abanico-plugin-tools");
