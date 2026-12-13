@@ -3,6 +3,7 @@ package co.vimagox.abanico.app;
 import co.vimagox.abanico.Catalog;
 import co.vimagox.abanico.check.Picture;
 import javafx.scene.Node;
+import javafx.scene.layout.HBox;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
@@ -104,10 +105,10 @@ public class AppBrandTest extends FxTest {
         double left = fx(() -> big.localToScene(big.getBoundsInLocal()).getMinX() - page.localToScene(page.getBoundsInLocal()).getMinX());
         assertTrue("the logo is at the left: " + left, left < 60);
         assertNull(page.lookup(".abanico-logo"));
-        // Abanico's line on every page, over the page and not in the sidebar
-        assertNull(fx(() -> w.sidebar().lookup(".abanico-built-with")));
-        Node built = fx(() -> w.lookup(".abanico-built-with"));
-        assertTrue("the pointer goes through it", built.isMouseTransparent());
+        // Abanico's line on every page, under the sidebar's tree, at the right
+        Node built = fx(() -> w.sidebar().lookup(".abanico-built-with"));
+        assertNotNull(built);
+        assertEquals(javafx.geometry.Pos.CENTER_RIGHT, ((HBox) built).getAlignment());
         assertNotNull("Built with Abanico", built);
         assertEquals("the fan, then the words", 2, (int) fx(() -> ((javafx.scene.Parent) built).getChildrenUnmodifiable().size()));
         assertTrue(fx(() -> ((Label) built.lookup(".abanico-muted")).getText()).contains("Abanico"));

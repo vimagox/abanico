@@ -94,7 +94,8 @@
 }
 
 .abanico-built-with {
-    -fx-padding: 0;
+    -fx-background-color: transparent;
+    -fx-padding: 6 12 8 16;
     -fx-opacity: 0.8;
 }
 

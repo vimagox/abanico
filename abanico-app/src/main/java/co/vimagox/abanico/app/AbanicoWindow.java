@@ -113,18 +113,7 @@ public final class AbanicoWindow extends BorderPane {
         this.themeButton = theme;
         sidebar = new Sidebar(catalog, this::open, this::home, consoleButton, theme, settings.brand);
         content.getStyleClass().add("abanico-content");
-        javafx.scene.Node main = content;
-        if (settings.brand != null) {
-            // an app that shows its own brand keeps a quiet line for Abanico, floating at the page's top right, under the fan's stripe;
-            // the pointer goes through it
-            javafx.scene.layout.HBox built = Sidebar.builtWith();
-            built.setMouseTransparent(true);
-            built.setMaxSize(javafx.scene.layout.Region.USE_PREF_SIZE, javafx.scene.layout.Region.USE_PREF_SIZE);
-            StackPane.setAlignment(built, javafx.geometry.Pos.TOP_RIGHT);
-            StackPane.setMargin(built, new javafx.geometry.Insets(10, 24, 10, 0));
-            main = new StackPane(content, built);
-        }
-        split = new SplitPane(sidebar, main);
+        split = new SplitPane(sidebar, content);
         split.getStyleClass().add("abanico-split");
         SplitPane.setResizableWithParent(sidebar, false);
         withConsole = new SplitPane(split);

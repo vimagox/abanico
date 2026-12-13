@@ -114,8 +114,8 @@ public final class Abanico {
     }
 
     /**
-     * The app's own brand, where Abanico's logo is (the sidebar's top left and the home page), with a quiet "Built with Abanico" floating
-     * at the page's top right. [name] is the logo's accessible text, and is shown instead when there is no logo. [logo] is a file, shown as it is: a PNG
+     * The app's own brand, where Abanico's logo is (the sidebar's top left and the home page), with a quiet "Built with Abanico" kept under
+     * the sidebar's tree. [name] is the logo's accessible text, and is shown instead when there is no logo. [logo] is a file, shown as it is: a PNG
      * (or JPEG, GIF), not an SVG, which JavaFX does not read; as a classpath resource ({@code /acme/logo.png}), a URL or a path on disk.
      * Give it at twice the height it is shown at (52 pixels in the sidebar, 88 on the home page) for sharp screens; {@code null} for the name
      * in text.
