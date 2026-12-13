@@ -179,10 +179,16 @@ public class AbanicoWindowTest extends FxTest {
     @Test
     public void theToolbarIsOneRow_andTheSegmentsAsTallAsTheirButtons() throws Exception {
         window = show();
-        // room for every tool in one row
-        fx(() -> stage.setWidth(1500));
+        // room for every tool in one row: the headless screen is 1280 wide, so the sidebar gives way
+        fx(() -> stage.setWidth(1280));
+        org.testfx.util.WaitForAsyncUtils.waitForFxEvents();
+        fx(() -> {
+            for (javafx.scene.Node n : window.lookupAll(".abanico-split")) {
+                javafx.scene.control.SplitPane split = (javafx.scene.control.SplitPane) n;
+                if (split.getItems().size() == 2) split.setDividerPositions(0);
+            }
+        });
         fx(() -> window.open("Controls/Buttons/Button"));
-        // the tools wrap from a width binding: measure once the new width is laid out
         org.testfx.util.WaitForAsyncUtils.waitForFxEvents();
         double[] h = fx(() -> {
             window.applyCss();
@@ -192,10 +198,10 @@ public class AbanicoWindowTest extends FxTest {
             Region tools = (Region) window.lookup(".abanico-plugin-tools");
             Region toggle = (Region) window.lookup(".abanico-toggle");
             return new double[]{segments.getHeight(), segment.getHeight() + segments.snappedTopInset() + segments.snappedBottomInset(),
-                    tools.getHeight(), toggle.getHeight()};
+                    tools.getHeight(), toggle.getHeight(), window.lookup(".abanico-page-scroll").getLayoutBounds().getWidth()};
         });
         assertEquals("the segments' pill", h[1], h[0], 1);
-        assertTrue("the plugins' tools in one row: " + h[2] + " against a tool of " + h[3], h[2] < 2 * h[3]);
+        assertTrue("the plugins' tools in one row: " + h[2] + " against a tool of " + h[3] + ", in a page " + h[4] + " wide", h[2] < 2 * h[3]);
     }
 
     private ComponentView page() {
