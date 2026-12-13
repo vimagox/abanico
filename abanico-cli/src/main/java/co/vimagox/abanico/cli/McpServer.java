@@ -163,7 +163,7 @@ final class McpServer {
 
     static String version() {
         String v = McpServer.class.getPackage() == null ? null : McpServer.class.getPackage().getImplementationVersion();
-        return v == null ? "0.1.0-SNAPSHOT" : v;
+        return v == null ? "dev" : v;
     }
 
     // ----- tools -----

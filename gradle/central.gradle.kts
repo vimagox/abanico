@@ -18,6 +18,11 @@ configure<JavaPluginExtension> {
     withJavadocJar()
 }
 
+// the version in the jar, read at run time (the MCP server's serverInfo, the command line's --version)
+tasks.named<Jar>("jar") {
+    manifest { attributes("Implementation-Title" to project.name, "Implementation-Version" to project.version.toString()) }
+}
+
 // the Gradle plugin is a build of its own, in gradle-plugin/: its staging repository is the main build's
 val repositoryRoot: File = if (rootProject.name == "abanico-gradle-plugin") rootDir.parentFile else rootDir
 
