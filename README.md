@@ -252,7 +252,7 @@ In the window:
 - **Tools** for every variant on the page: the components' **Theme**, the stage's **Width** (320 to 1024), **Text** size (to 200%),
   **RTL**, **Backdrop**, and **Outlines** around every region.
 - A variant that **throws** shows what it threw, in its card and in the Console.
-- **Console**: what `System.out` and `System.err` print, without leaving the app.
+- **Console**: what the app prints and logs, without leaving it (see [The Console](#the-console)).
 - **Light and dark** for the app (your variants keep their own look).
 - It remembers the component open, the recent ones, the toggles, the window's place and size, and for each component which variants
   are folded and how far it is scrolled. It saves them as they change, so a reload of the code, or a window stopped without closing,
@@ -260,6 +260,27 @@ In the window:
 
 Each variant runs on its own stage: a node with the style class `root` and **only your style sheets**. Your `.root` colours apply to it, and
 nothing of Abanico's look reaches it. To put Abanico in a window of your own, `Abanico.create()...show(stage)` or `.window()`.
+
+### The Console
+
+The **Console** link at the foot of the sidebar opens a panel under the page. It holds a copy of everything the app prints
+(`System.out`, `System.err`) and logs (`java.util.logging`, where JavaFX reports its warnings), from the moment the window opens, so
+what was printed before you looked is there too. Everything still prints where it did: your terminal, your IDE. In it you find:
+
+- **What a variant prints**: when a listener fires, in which order events come, what a value was.
+- **A variant that fails to build**: its card shows what it threw; the Console has the whole trace, after what was printed before it.
+- **An exception in an event handler or a listener**, which JavaFX prints and then carries on.
+- **A style sheet's mistakes**: a value JavaFX cannot read, a looked-up colour it cannot find. The variant only looks wrong; the
+  Console says why.
+- **Binding errors**, such as a `select` binding on a property that is not there.
+- **The live reload**: the sheet it reloaded, the code it reloaded, or why the new classes could not be loaded.
+
+**Clear** empties it and **Hide** closes it. It keeps the last 200,000 characters, and the window remembers whether it was open and how
+tall. `.console(false)` leaves it out: nothing is copied and the link goes.
+
+To show something on purpose, use an output (`ctx.handler(...)`, `ctx.output(...)`, `ctx.emit(...)`) rather than a print: it belongs to
+the variant, is listed under its card in the Outputs tab, and a test can check it. The Console is shared by every variant and does not say
+which one printed a line.
 
 ### Themes of your components
 

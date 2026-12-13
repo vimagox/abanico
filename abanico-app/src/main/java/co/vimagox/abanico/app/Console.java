@@ -16,7 +16,7 @@ import java.nio.charset.StandardCharsets;
 
 /**
  * What the app and its variants print, in a panel at the foot of the window: {@code System.out} and {@code System.err} still print where they
- * did, and a copy goes here. It keeps the last {@link #MAX_CHARS} characters.
+ * did, and a copy goes here, with what is logged through {@code java.util.logging} (where JavaFX reports a style sheet's mistakes). It keeps the last {@link #MAX_CHARS} characters.
  */
 final class Console extends BorderPane {
     static final int MAX_CHARS = 200_000;
@@ -60,8 +60,38 @@ final class Console extends BorderPane {
     static synchronized void install() {
         if (installed) return;
         installed = true;
+        // Logging's handlers print to the System.err they were made with: make them now, on the stream as it is, and copy what is
+        // logged here (JavaFX's CSS and binding warnings among it), so it shows once whichever came first
+        java.util.logging.Logger root = java.util.logging.Logger.getLogger("");
+        root.getHandlers();
+        root.addHandler(new Logged());
         System.setOut(tee(System.out));
         System.setErr(tee(System.err));
+    }
+
+    /** Copies what is logged to the console, as the console handler prints it. */
+    private static final class Logged extends java.util.logging.Handler {
+        Logged() {
+            setFormatter(new java.util.logging.SimpleFormatter());
+        }
+
+        @Override
+        public void publish(java.util.logging.LogRecord record) {
+            if (!isLoggable(record)) return;
+            try {
+                append(getFormatter().format(record));
+            } catch (RuntimeException ignored) {
+                // the console is a copy: never fail the log
+            }
+        }
+
+        @Override
+        public void flush() {
+        }
+
+        @Override
+        public void close() {
+        }
     }
 
     /** What the console holds now (for tests). */

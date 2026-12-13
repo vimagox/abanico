@@ -144,6 +144,27 @@ compiled (`./gradlew -t classes` in another terminal, or the IDE's build): the c
 page open is made again, folded and scrolled as it was, its inputs back to their first values. Plugins and the main class are not
 reloaded. It acts only on classes and sheets from the build's folders; `.liveReload(false)` turns it off.
 
+### The Console
+
+The **Console** link at the foot of the sidebar opens a panel under the page. It holds a copy of everything the app prints
+(`System.out`, `System.err`) and logs (`java.util.logging`, where JavaFX reports its warnings), from the moment the window opens, so
+what was printed before you looked is there too. Everything still prints where it did: your terminal, your IDE. In it you find:
+
+- **What a variant prints**: when a listener fires, in which order events come, what a value was.
+- **A variant that fails to build**: its card shows what it threw; the Console has the whole trace, after what was printed before it.
+- **An exception in an event handler or a listener**, which JavaFX prints and then carries on.
+- **A style sheet's mistakes**: a value JavaFX cannot read, a looked-up colour it cannot find. The variant only looks wrong; the
+  Console says why.
+- **Binding errors**, such as a `select` binding on a property that is not there.
+- **The live reload**: the sheet it reloaded, the code it reloaded, or why the new classes could not be loaded.
+
+**Clear** empties it and **Hide** closes it. It keeps the last 200,000 characters, and the window remembers whether it was open and how
+tall. `.console(false)` leaves it out: nothing is copied and the link goes.
+
+To show something on purpose, use an output (`ctx.handler(...)`, `ctx.output(...)`, `ctx.emit(...)`) rather than a print: it belongs to
+the variant, is listed under its card in the Outputs tab, and a test can check it. The Console is shared by every variant and does not say
+which one printed a line.
+
 ## Next
 
 - [Workflows](workflows.md): how people and agents build components with Abanico, alone or together, and a library's repository.
