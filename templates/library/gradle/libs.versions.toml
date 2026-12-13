@@ -1,0 +1,13 @@
+[versions]
+abanico = "0.1.0"
+junit4 = "4.13.2"
+testfx = "4.0.18"
+
+[libraries]
+abanico-app = { module = "co.vimagox.abanico:abanico-app", version.ref = "abanico" }
+abanico-test = { module = "co.vimagox.abanico:abanico-test", version.ref = "abanico" }
+junit4 = { module = "junit:junit", version.ref = "junit4" }
+testfx-core = { module = "org.testfx:testfx-core", version.ref = "testfx" }
+
+[plugins]
+abanico = { id = "co.vimagox.abanico", version.ref = "abanico" }

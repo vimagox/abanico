@@ -70,7 +70,7 @@ final class Plugins {
     }
 
     void refresh() {
-        for (VariantCard card : window.cards()) apply(card.view());
+        for (VariantCard card : window.cards()) card.applyPlugins();
     }
 
     private static void report(Plugin p, String what, Throwable t) {

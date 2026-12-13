@@ -70,6 +70,9 @@ written in the library and the workbench holds only variants, skip this step.)
 moves the component, its resources and tests to the library module once every variant passes and is approved; the variants stay in the
 workbench, which then depends on the library. Without `dryRun`, it moves them. It refuses, and says why, when the component is not done.
 
+A screen is built the same way: it is given its data and says what the user does, so each of its states is a variant on sample data.
+It is promoted into the app's screens module, not into a library, unless several apps share it.
+
 ## With an AI agent
 
 `./gradlew abanicoMcp` writes `build/abanico/mcp/abanico-mcp`, an MCP server for the project, and prints the lines to add to the agent's

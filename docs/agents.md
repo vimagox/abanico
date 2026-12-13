@@ -4,6 +4,9 @@ Abanico is built so that an AI agent can build a component the way a person woul
 look at them, run the checks, and hand the pictures to a person to approve. The agent reaches Abanico through an MCP (Model Context
 Protocol) server for your project.
 
+It builds an app's screens the same way, each state a variant on sample data: see [An app's screens](workflows.md#an-apps-screens).
+The open workbench follows the agent's builds, so a person sees each change as it is compiled. It is for looking: the checks decide.
+
 ## Set it up
 
 ```sh

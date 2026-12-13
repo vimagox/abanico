@@ -3,6 +3,7 @@ package co.vimagox.abanico.app;
 import co.vimagox.abanico.Catalog;
 import co.vimagox.abanico.check.Picture;
 import javafx.scene.Node;
+import javafx.scene.layout.HBox;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
@@ -104,8 +105,12 @@ public class AppBrandTest extends FxTest {
         double left = fx(() -> big.localToScene(big.getBoundsInLocal()).getMinX() - page.localToScene(page.getBoundsInLocal()).getMinX());
         assertTrue("the logo is at the left: " + left, left < 60);
         assertNull(page.lookup(".abanico-logo"));
-        Node built = page.lookup(".abanico-built-with");
+        // Abanico's line on every page, under the sidebar's tree, at the right
+        Node built = fx(() -> w.sidebar().lookup(".abanico-built-with"));
+        assertNotNull(built);
+        assertEquals(javafx.geometry.Pos.CENTER_RIGHT, ((HBox) built).getAlignment());
         assertNotNull("Built with Abanico", built);
+        assertEquals("the words, then the fan", 2, (int) fx(() -> ((javafx.scene.Parent) built).getChildrenUnmodifiable().size()));
         assertTrue(fx(() -> ((Label) built.lookup(".abanico-muted")).getText()).contains("Abanico"));
     }
 
@@ -113,7 +118,7 @@ public class AppBrandTest extends FxTest {
     public void withoutABrand_AbanicosLogoStays_andNoBuiltWithLine() throws Exception {
         AbanicoWindow w = show(Abanico.create());
         assertNotNull(fx(() -> w.sidebar().lookup(".abanico-logo")));
-        assertNull(fx(() -> home(w).lookup(".abanico-built-with")));
+        assertNull(fx(() -> w.lookup(".abanico-built-with")));
     }
 
     @Test

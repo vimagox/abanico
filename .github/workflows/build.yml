@@ -79,6 +79,51 @@ jobs:
           name: test-reports-java-${{ matrix.java }}
           path: '**/build/reports/tests'
 
+  # templates/library, built as a project made from it would be, against Abanico as it is now (templates/try.sh): a template
+  # that no longer matches Abanico's API or its plugin fails here, not in someone's new repository.
+  template:
+    name: Template on Java ${{ matrix.java }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - java: 8
+            distribution: liberica
+            package: jdk+fx
+          - java: 25
+            distribution: temurin
+            package: jdk
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: ${{ matrix.distribution }}
+          java-version: ${{ matrix.java }}
+          java-package: ${{ matrix.package }}
+      # Gradle's own Java, last so it is JAVA_HOME: 21, which Abanico's Gradle 8.14 and the template's Gradle 9 both run on
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v5
+      - name: The template, as a new project gets it
+        env:
+          ABANICO_ARGS: -Pabanico.java=${{ matrix.java }} -Porg.gradle.java.installations.auto-download=false
+        run: templates/try.sh -Pjdk=${{ matrix.java }} -Porg.gradle.java.installations.auto-download=false
+      - name: Its MCP server starts and lists its tools
+        working-directory: build/try-template/library
+        run: |
+          printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{}}}' \
+            '{"jsonrpc":"2.0","id":2,"method":"tools/list"}' | ./workbench/build/abanico/mcp/abanico-mcp | tee mcp.out
+          grep -q '"check_variants"' mcp.out
+      - name: Test reports
+        if: failure()
+        uses: actions/upload-artifact@v5
+        with:
+          name: template-test-reports-java-${{ matrix.java }}
+          path: 'build/try-template/**/build/reports/tests'
+
   # Publishes the site built by the Java 21 job to vimagox.co/abanico: the site's files go into abanico/ in the
   # vimagox/vimagox.co repository, and Vercel deploys that repository's main. Only for pushes to this
   # repository's main, after every Java version passed; the key (VIMAGOX_CO_DEPLOY_KEY) can write only to vimagox.co.

@@ -1,8 +1,17 @@
-<p align="center"><img src="brand/abanico-logo.svg" alt="abanico" width="320"></p>
+<p>
+  <img src="brand/abanico-mark.svg" alt="" height="64">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="brand/abanico-logo-reversed.svg">
+    <img src="brand/abanico-logo.svg" alt="Abanico" height="64">
+  </picture>
+</p>
 
-<p align="center"><b>The workbench for your JavaFX components.</b><br><b>Every variant, side by side.</b><br>A JavaFX library to develop, showcase, document and test UI components and all their variants.</p>
+**The workbench for your JavaFX components.**<br>
+**Every variant, side by side.**
 
-<p align="center"><a href="https://vimagox.co/abanico/">Site</a> · <a href="https://vimagox.co/abanico/docs/getting-started.html">Getting started</a> · <a href="https://vimagox.co/abanico/docs/workflows.html">Workflows</a> · <a href="https://vimagox.co/abanico/catalog/">A catalog</a></p>
+A JavaFX library to develop, showcase, document and test UI components and all their variants.
+
+[Site](https://vimagox.co/abanico/) · [Getting started](https://vimagox.co/abanico/docs/getting-started.html) · [Workflows](https://vimagox.co/abanico/docs/workflows.html) · [A catalog](https://vimagox.co/abanico/catalog/)
 
 ---
 
@@ -258,18 +267,49 @@ In the window:
 - **The tree** of components, and a search that narrows it as you type (Enter opens the first match, Escape clears it, ⌘F / Ctrl+F gets
   there). The home page has your sections and the components you opened last.
 - **Fan or List**: the variants side by side, as many to a row as fit, or one under the other at the full width.
+- **Folding**: a card's title folds it. One icon folds every card to its title (and opens them again); the other keeps one variant open at
+  a time, the others folded.
 - Under each variant, the tabs **Inputs**, **Outputs**, **Source** (scrolled to where the variant is described), **Checks** (see above)
   and **Inspect** (what the pointer is over: its place in the variant, id, style classes, pseudo-classes, size). The Source button opens
   every card's source.
 - **Tools** for every variant on the page: the components' **Theme**, the stage's **Width** (320 to 1024), **Text** size (to 200%),
   **RTL**, **Backdrop**, and **Outlines** around every region.
 - A variant that **throws** shows what it threw, in its card and in the Console.
-- **Console**: what `System.out` and `System.err` print, without leaving the app.
+- **Console**: what the app prints and logs, without leaving it (see [The Console](#the-console)).
 - **Light and dark** for the app (your variants keep their own look).
-- It remembers the component open, the recent ones, the toggles and the window's place.
+- It remembers the component open, the recent ones, the toggles, the window's place and size, and for each component which variants
+  are folded and how far it is scrolled. It saves them as they change, so a reload of the code, or a window stopped without closing,
+  comes back where you were.
 
 Each variant runs on its own stage: a node with the style class `root` and **only your style sheets**. Your `.root` colours apply to it, and
 nothing of Abanico's look reaches it. To put Abanico in a window of your own, `Abanico.create()...show(stage)` or `.window()`.
+
+### The Console
+
+The **Console** link at the foot of the sidebar opens a panel under the page. It holds a copy of everything the app prints
+(`System.out`, `System.err`) and logs (`java.util.logging`, where JavaFX reports its warnings), from the moment the window opens, so
+what was printed before you looked is there too. Everything still prints where it did: your terminal, your IDE. In it you find:
+
+- **What a variant prints**: when a listener fires, in which order events come, what a value was.
+- **A variant that fails to build**: its card shows what it threw; the Console has the whole trace, after what was printed before it.
+- **An exception in an event handler or a listener**, which JavaFX prints and then carries on.
+- **A style sheet's mistakes**: a value JavaFX cannot read, a looked-up colour it cannot find. The variant only looks wrong; the
+  Console says why.
+- **Binding errors**, such as a `select` binding on a property that is not there.
+- **The live reload**: the sheet it reloaded, the code it reloaded, or why the new classes could not be loaded.
+
+A line printed while a variant is built, or while an event goes through its card (a click, a key, a change to one of its inputs),
+starts with the variant's name, once for a run of its lines. Click the name to see only that variant's lines; **Open** goes to its
+component and **All lines** brings back the rest. Lines from elsewhere (a timer, an animation, another thread) have no name. Errors
+are in red.
+
+**Copy** copies the lines shown, or the ones selected (⌘C / Ctrl+C too), **Clear** empties it and **Hide** closes it. It keeps the last
+5,000 lines, and the window remembers whether it was open and how tall. `.console(false)` leaves it out: nothing is copied and the
+link goes.
+
+To show something on purpose, use an output (`ctx.handler(...)`, `ctx.output(...)`, `ctx.emit(...)`) rather than a print: it belongs to
+the variant, is listed under its card in the Outputs tab, and a test can check it. A print says which variant it came from only
+when Abanico can tell.
 
 ### Themes of your components
 
@@ -327,8 +367,8 @@ them. See [Sharing a library's variants](docs/libraries.md).
 
 ### Your brand, and your look
 
-Put your own name and logo where Abanico's is (the sidebar's top left and the home page); a small "Built with Abanico" stays at the foot of
-the home page:
+Put your own name and logo where Abanico's is (the sidebar's top left and the home page); a small "Built with Abanico", with the fan, stays at
+the end of the sidebar's tree:
 
 ```java
 Abanico.create().brand("Acme", "/acme/acme-logo.png", "/acme/acme-logo-reversed.png")   // the second for the dark app; optional

@@ -4,6 +4,7 @@ import co.vimagox.abanico.VariantContext;
 import co.vimagox.abanico.VariantSpec;
 import javafx.beans.binding.Bindings;
 import javafx.beans.property.BooleanProperty;
+import javafx.beans.property.SimpleBooleanProperty;
 import javafx.beans.value.ChangeListener;
 import javafx.beans.value.WeakChangeListener;
 import javafx.geometry.Pos;
@@ -14,6 +15,7 @@ import javafx.scene.control.Toggle;
 import javafx.scene.control.ToggleButton;
 import javafx.scene.control.ToggleGroup;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.Pane;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
@@ -41,6 +43,7 @@ final class VariantCard extends VBox {
     private final StackPane stage = new StackPane();
     private final VariantStage view;
     private final Sources sources;
+    private final LiveStyles styles;
     private final Plugins plugins;
     private final HBox tabs = new HBox(2);
     private final StackPane panel = new StackPane();
@@ -52,13 +55,47 @@ final class VariantCard extends VBox {
     private Node component;
     private Throwable failure;
     private TextArea source;
+    private final BooleanProperty expanded = new SimpleBooleanProperty(true);
+    private final VBox body = new VBox(8);
+    /** The name its Console lines carry. */
+    private final Console.Tag tag;
+    /** How much of the body shows: 0 folded, 1 open; between the two while it moves. */
+    private final javafx.beans.property.DoubleProperty unfolded = new javafx.beans.property.SimpleDoubleProperty(1);
+    /** Holds the body at its own height and shows the part [unfolded] says, from the top, so the title above never moves. */
+    private final Pane drawer = new Pane(body) {
+        @Override
+        protected double computePrefHeight(double width) {
+            return body.prefHeight(width) * unfolded.get();
+        }
 
-    VariantCard(VariantSpec variant, int number, int of, List<String> stylesheets, Sources sources, Plugins plugins, BooleanProperty showSource) {
+        @Override
+        protected double computeMinHeight(double width) {
+            return computePrefHeight(width);
+        }
+
+        @Override
+        protected double computeMaxHeight(double width) {
+            return computePrefHeight(width);
+        }
+
+        @Override
+        protected void layoutChildren() {
+            body.resizeRelocate(0, 0, getWidth(), body.prefHeight(getWidth()));
+        }
+    };
+    private final javafx.scene.shape.Rectangle clip = new javafx.scene.shape.Rectangle();
+    private javafx.animation.Timeline folding;
+
+    VariantCard(VariantSpec variant, int number, int of, List<String> stylesheets, Sources sources, LiveStyles styles, Plugins plugins,
+                BooleanProperty showSource) {
         this.variant = variant;
+        this.tag = new Console.Tag(variant.id(), variant.component().id(), variant.component().name() + " › " + variant.title());
         this.sources = sources;
+        this.styles = styles;
         this.plugins = plugins;
         getStyleClass().add("abanico-card");
-        setSpacing(8);
+        // the gap under the title is the body's, so it folds away with it
+        body.setPadding(new javafx.geometry.Insets(8, 0, 0, 0));
 
         Label index = new Label(number + " / " + of);
         index.getStyleClass().add("abanico-card-index");
@@ -68,9 +105,23 @@ final class VariantCard extends VBox {
         Fonts.use(title, Fonts.DISPLAY);
         Region gap = new Region();
         HBox.setHgrow(gap, Priority.ALWAYS);
-        HBox head = new HBox(8, title, gap, index);
-        head.setAlignment(Pos.BASELINE_LEFT);
-        getChildren().add(head);
+        ToggleButton fold = new ToggleButton();
+        fold.getStyleClass().add("abanico-card-fold");
+        fold.setGraphic(Icons.chevron());
+        fold.setAccessibleText(variant.title());
+        fold.selectedProperty().bindBidirectional(expanded);
+        HBox head = new HBox(8, fold, title, gap, index);
+        head.setAlignment(Pos.CENTER_LEFT);
+        head.getStyleClass().add("abanico-card-head");
+        // the whole title row folds the card; the chevron does on its own
+        fold.setOnMouseClicked(javafx.event.Event::consume);
+        head.setOnMouseClicked(e -> expanded.set(!expanded.get()));
+        getChildren().addAll(head, drawer);
+        clip.widthProperty().bind(drawer.widthProperty());
+        clip.heightProperty().bind(drawer.heightProperty());
+        unfolded.addListener(o -> drawer.requestLayout());
+        // shown cards move; one not on screen yet just takes its place
+        expanded.addListener((o, was, now) -> fold(getScene() != null && getScene().getWindow() != null && getScene().getWindow().isShowing()));
 
         if (variant.description() != null && !variant.description().trim().isEmpty()) {
             Label description = new Label(variant.description());
@@ -78,7 +129,7 @@ final class VariantCard extends VBox {
             Fonts.use(description, Fonts.TEXT);
             description.setWrapText(true);
             description.setMaxWidth(Double.MAX_VALUE);
-            getChildren().add(description);
+            body.getChildren().add(description);
         }
 
         stage.getStyleClass().addAll("root", "abanico-stage");
@@ -87,18 +138,29 @@ final class VariantCard extends VBox {
         stage.setAlignment(Pos.TOP_LEFT);
         VBox.setVgrow(stage, Priority.ALWAYS);
         view = new VariantStage(this, stage, stylesheets);
-        getChildren().add(stage);
+        body.getChildren().add(stage);
 
         tabs.getStyleClass().add("abanico-tabs");
         Fonts.use(tabs, Fonts.TEXT);
         panel.getStyleClass().add("abanico-panel");
         panel.setAlignment(Pos.TOP_LEFT);
-        getChildren().addAll(tabs, panel);
+        body.getChildren().addAll(tabs, panel);
         group.selectedToggleProperty().addListener((o, was, now) -> showPanel(now == null ? null : (String) now.getUserData()));
 
         // The page's Source toggle opens every card's Source tab, and turning it off gives each its first tab back.
         followSource = (o, was, now) -> select(now ? SOURCE : firstTab());
         showSource.addListener(new WeakChangeListener<>(followSource));
+
+        // what is printed while an event goes through the card (its handlers, its listeners, its inputs) is the variant's
+        javafx.event.EventDispatcher plain = getEventDispatcher();
+        setEventDispatcher((event, tail) -> {
+            Console.Tag was = Console.enter(tag);
+            try {
+                return plain.dispatchEvent(event, tail);
+            } finally {
+                Console.leave(was);
+            }
+        });
 
         build(new VariantContext(variant));
         select(showSource.get() ? SOURCE : firstTab());
@@ -106,6 +168,15 @@ final class VariantCard extends VBox {
 
     /** Makes the variant's node with [ctx], puts it on the stage, applies the plugins and remakes the tabs. */
     private void build(VariantContext ctx) {
+        Console.Tag was = Console.enter(tag);
+        try {
+            make(ctx);
+        } finally {
+            Console.leave(was);
+        }
+    }
+
+    private void make(VariantContext ctx) {
         context = ctx;
         component = null;
         failure = null;
@@ -122,8 +193,51 @@ final class VariantCard extends VBox {
         // an overlay a plugin added stays, above the new node
         stage.getChildren().removeIf(n -> !n.getStyleClass().contains("abanico-overlay"));
         stage.getChildren().add(0, shown);
-        plugins.apply(view);
+        applyPlugins();
         makeTabs();
+    }
+
+    /** Applies the plugins, then points the stage's sheets at their latest saved text. */
+    void applyPlugins() {
+        plugins.apply(view);
+        styles.adopt(stage);
+    }
+
+    /** Shows the card whole, or only its title row. The variant stays built either way. */
+    private void fold(boolean animate) {
+        boolean open = expanded.get();
+        pseudoClassStateChanged(FOLDED, !open);
+        if (folding != null) folding.stop();
+        // the body is cut to the drawer only while it moves: open, nothing of it (a focus ring, a shadow) is cut
+        drawer.setClip(clip);
+        body.setVisible(true);
+        Runnable done = () -> {
+            body.setVisible(open);
+            if (open) drawer.setClip(null);
+        };
+        if (!animate) {
+            unfolded.set(open ? 1 : 0);
+            done.run();
+            return;
+        }
+        folding = new javafx.animation.Timeline(new javafx.animation.KeyFrame(FOLD_TIME,
+                new javafx.animation.KeyValue(unfolded, open ? 1 : 0, javafx.animation.Interpolator.EASE_BOTH)));
+        folding.setOnFinished(e -> done.run());
+        folding.play();
+    }
+
+    static final javafx.util.Duration FOLD_TIME = javafx.util.Duration.millis(220);
+
+    /** How much of the card's body shows, 0 to 1: it moves when the card folds or opens. */
+    javafx.beans.value.ObservableDoubleValue unfoldedProperty() {
+        return unfolded;
+    }
+
+    private static final javafx.css.PseudoClass FOLDED = javafx.css.PseudoClass.getPseudoClass("folded");
+
+    /** Whether the card shows whole ({@code true}) or only its title row. */
+    BooleanProperty expandedProperty() {
+        return expanded;
     }
 
     /** Makes the variant again with the values its inputs have now; the tab open stays open. */

@@ -61,6 +61,7 @@ public final class Abanico {
     private Approvals approvals;
     private AppBrand brand;
     private boolean showLibraries = true;
+    private boolean liveReload = true;
 
     private Abanico() {}
 
@@ -113,8 +114,8 @@ public final class Abanico {
     }
 
     /**
-     * The app's own brand, where Abanico's logo is (the sidebar's top left and the home page), with a quiet "Built with Abanico" kept on the
-     * home page. [name] is the logo's accessible text, and is shown instead when there is no logo. [logo] is a file, shown as it is: a PNG
+     * The app's own brand, where Abanico's logo is (the sidebar's top left and the home page), with a quiet "Built with Abanico" kept under
+     * the sidebar's tree. [name] is the logo's accessible text, and is shown instead when there is no logo. [logo] is a file, shown as it is: a PNG
      * (or JPEG, GIF), not an SVG, which JavaFX does not read; as a classpath resource ({@code /acme/logo.png}), a URL or a path on disk.
      * Give it at twice the height it is shown at (52 pixels in the sidebar, 88 on the home page) for sharp screens; {@code null} for the name
      * in text.
@@ -193,6 +194,16 @@ public final class Abanico {
         return this;
     }
 
+    /**
+     * Whether the open window follows the build: a style sheet saved under {@code src/main/resources} shows at once, and classes a build
+     * writes (say {@code ./gradlew -t classes}, beside the running app) are loaded again, with the catalog and the page open. On by default;
+     * it only acts on classes and sheets that come from a build's folders, never on those from published jars.
+     */
+    public Abanico liveReload(boolean on) {
+        this.liveReload = on;
+        return this;
+    }
+
     /** Starts JavaFX and opens the window. Returns when the app ends. */
     public void launch(String... args) {
         launching = this;
@@ -218,11 +229,32 @@ public final class Abanico {
     /** The window's content, for a stage or a tab of your own. Call on the JavaFX thread. */
     public AbanicoWindow window() {
         if (console) Console.install();
-        Catalog c = catalog.get();
-        for (VariantSet s : extraSets) c.add(s);
-        if (!showLibraries) c.removeLibraries();
-        return new AbanicoWindow(new Settings(title, stateKey == null ? title : stateKey, c, stylesheets, chromeStylesheets, sourceRoots, console,
-                allPlugins(), brand));
+        return new AbanicoWindow(new Settings(title, stateKey == null ? title : stateKey, makeCatalog(null), stylesheets, chromeStylesheets,
+                sourceRoots, console, allPlugins(), brand, liveReload ? this::makeCatalog : null));
+    }
+
+    /** The catalog, its classes loaded by [loader] when one is given (a reload), else as the app has them. */
+    private Catalog makeCatalog(ClassLoader loader) {
+        Thread thread = Thread.currentThread();
+        ClassLoader was = thread.getContextClassLoader();
+        if (loader != null) thread.setContextClassLoader(loader);
+        try {
+            Catalog c = catalog.get();
+            for (VariantSet s : extraSets) c.add(loader == null ? s : again(s, loader));
+            if (!showLibraries) c.removeLibraries();
+            return c;
+        } finally {
+            thread.setContextClassLoader(was);
+        }
+    }
+
+    /** [set] made anew from [loader]'s class of the same name, or [set] itself when it cannot be. */
+    private static VariantSet again(VariantSet set, ClassLoader loader) {
+        try {
+            return (VariantSet) loader.loadClass(set.getClass().getName()).getDeclaredConstructor().newInstance();
+        } catch (Exception | LinkageError e) {
+            return set;
+        }
     }
 
     private List<Plugin> allPlugins() {
@@ -284,9 +316,11 @@ public final class Abanico {
         final List<Plugin> plugins;
         /** The app's own brand, or {@code null} for Abanico's. */
         final AppBrand brand;
+        /** Makes the catalog again from a class loader's classes; {@code null} when the window does not follow the build. */
+        final java.util.function.Function<ClassLoader, Catalog> remake;
 
         Settings(String title, String stateKey, Catalog catalog, List<String> stylesheets, List<String> chromeStylesheets, List<Path> sourceRoots,
-                 boolean console, List<Plugin> plugins, AppBrand brand) {
+                 boolean console, List<Plugin> plugins, AppBrand brand, java.util.function.Function<ClassLoader, Catalog> remake) {
             this.title = title;
             this.stateKey = stateKey;
             this.catalog = catalog;
@@ -296,6 +330,7 @@ public final class Abanico {
             this.console = console;
             this.plugins = Collections.unmodifiableList(new ArrayList<>(plugins));
             this.brand = brand;
+            this.remake = remake;
         }
     }
 

@@ -94,7 +94,8 @@
 }
 
 .abanico-built-with {
-    -fx-padding: 8 0 0 0;
+    -fx-background-color: transparent;
+    -fx-padding: 6 12 8 16;
     -fx-opacity: 0.8;
 }
 
@@ -145,6 +146,13 @@
 
 .abanico-tree .tree-cell:selected {
     -fx-background-color: -abanico-selected;
+}
+
+/* the rows past the last item are empty cells: nothing to point at or choose */
+.abanico-tree .tree-cell:empty,
+.abanico-tree .tree-cell:empty:hover,
+.abanico-tree .tree-cell:empty:selected {
+    -fx-background-color: transparent;
 }
 
 .abanico-tree .tree-cell.abanico-tree-group .label {
@@ -333,8 +341,33 @@
     -fx-text-fill: #F8F4F4;
 }
 
+.abanico-icon-button {
+    -fx-background-color: -abanico-surface;
+    -fx-background-radius: 8;
+    -fx-border-color: -abanico-border;
+    -fx-border-radius: 8;
+    -fx-padding: 5 7 5 7;
+    -fx-cursor: hand;
+}
+
+.abanico-icon-button:selected {
+    -fx-background-color: -abanico-plum;
+    -fx-border-color: -abanico-plum;
+}
+
+.abanico-icon {
+    -fx-fill: transparent;
+    -fx-stroke: -abanico-ink;
+}
+
+.abanico-icon-button:selected .abanico-icon {
+    -fx-stroke: #F8F4F4;
+}
+
 .abanico-segment:focused,
-.abanico-toggle:focused {
+.abanico-toggle:focused,
+.abanico-icon-button:focused,
+.abanico-card-fold:focused {
     -fx-effect: dropshadow(gaussian, -abanico-pink, 4, 0.4, 0, 0);
 }
 
@@ -345,7 +378,26 @@
     -fx-background-radius: 12;
     -fx-border-color: -abanico-border;
     -fx-border-radius: 12;
-    -fx-padding: 14 16 16 16;
+    -fx-padding: 14 16 14 16;
+}
+
+.abanico-card-head {
+    -fx-cursor: hand;
+}
+
+.abanico-card-fold {
+    -fx-background-color: transparent;
+    -fx-background-radius: 4;
+    -fx-padding: 0;
+    -fx-cursor: hand;
+}
+
+.abanico-card-fold .abanico-icon {
+    -fx-stroke: -abanico-ink-muted;
+}
+
+.abanico-card-fold:selected .abanico-icon-box {
+    -fx-rotate: 90;
 }
 
 .abanico-card-title {
@@ -372,8 +424,7 @@
     -fx-padding: 12;
 }
 
-.abanico-source,
-.abanico-console-text {
+.abanico-source {
     -fx-font-size: 12.5px;
     -fx-background-color: -abanico-border, -abanico-surface;
     -fx-background-insets: 0, 1;
@@ -383,8 +434,7 @@
     -fx-highlight-text-fill: -abanico-ink;
 }
 
-.abanico-source .content,
-.abanico-console-text .content {
+.abanico-source .content {
     -fx-background-color: -abanico-surface;
 }
 
@@ -613,4 +663,55 @@
 .abanico-console-title {
     -fx-font-weight: bold;
     -fx-text-fill: -abanico-ink;
+}
+
+.abanico-console-only {
+    -fx-text-fill: -abanico-ink-muted;
+}
+
+.abanico-console-list {
+    -fx-background-color: -abanico-border, -abanico-surface;
+    -fx-background-insets: 0, 1;
+    -fx-background-radius: 6;
+    -fx-padding: 4 1 4 1;
+}
+
+.abanico-console-list .list-cell {
+    -fx-background-color: transparent;
+    -fx-text-fill: -abanico-ink;
+    -fx-padding: 1 8 1 8;
+}
+
+.abanico-console-list .list-cell:filled:hover {
+    -fx-background-color: -abanico-hover;
+}
+
+.abanico-console-list .list-cell:filled:selected {
+    -fx-background-color: -abanico-selected;
+}
+
+.abanico-console-line {
+    -fx-font-size: 12.5px;
+    -fx-text-fill: -abanico-ink;
+}
+
+.abanico-console-line.abanico-console-error {
+    -fx-text-fill: #C2253B;
+}
+
+.abanico.dark .abanico-console-line.abanico-console-error {
+    -fx-text-fill: #FF8A95;
+}
+
+.abanico-console-tag {
+    -fx-background-color: -abanico-hover;
+    -fx-background-radius: 4;
+    -fx-text-fill: -abanico-link;
+    -fx-font-size: 11.5px;
+    -fx-padding: 0 6 0 6;
+    -fx-cursor: hand;
+}
+
+.abanico-console-tag:hover {
+    -fx-underline: true;
 }

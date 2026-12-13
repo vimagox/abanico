@@ -37,6 +37,11 @@ public class AbanicoWindowTest extends FxTest {
                 x.setDisable(true);
                 return x;
             }).description("Cannot run now.");
+            b.variant("Default button", () -> {
+                Button x = new Button("Save");
+                x.setDefaultButton(true);
+                return x;
+            });
             catalog.component("Controls", "Text", "Label").variant("Plain", () -> new Label("Hello"));
             catalog.component("Charts", "Gauge").variant("Broken", () -> {
                 throw new IllegalStateException("no gauge today");
@@ -85,7 +90,7 @@ public class AbanicoWindowTest extends FxTest {
         window = show();
         fx(() -> window.open("Controls/Buttons/Button"));
         List<VariantCard> cards = fx(window::cards);
-        assertEquals(2, cards.size());
+        assertEquals(3, cards.size());
         assertEquals("Default", cards.get(0).variant().title());
         assertTrue(cards.get(1).component() instanceof Button);
         Object chosen = fx(() -> window.sidebar().tree().getSelectionModel().getSelectedItem().getValue());
@@ -174,5 +179,189 @@ public class AbanicoWindowTest extends FxTest {
         assertNotNull(text);
         assertTrue(text.contains("class AbanicoWindowTest"));
         assertNull(new Sources(java.util.Collections.<java.nio.file.Path>emptyList()).of(Set.class));
+    }
+
+    @Test
+    public void theToolbarIsOneRow_andTheSegmentsAsTallAsTheirButtons() throws Exception {
+        window = show();
+        // room for every tool in one row
+        widest();
+        fx(() -> window.open("Controls/Buttons/Button"));
+        org.testfx.util.WaitForAsyncUtils.waitForFxEvents();
+        double[] h = fx(() -> {
+            window.applyCss();
+            window.layout();
+            Region segments = (Region) window.lookup(".abanico-segments");
+            Region segment = (Region) window.lookup(".abanico-segment");
+            Region tools = (Region) window.lookup(".abanico-plugin-tools");
+            Region toggle = (Region) window.lookup(".abanico-toggle");
+            return new double[]{segments.getHeight(), segment.getHeight() + segments.snappedTopInset() + segments.snappedBottomInset(),
+                    tools.getHeight(), toggle.getHeight(), window.lookup(".abanico-page-scroll").getLayoutBounds().getWidth()};
+        });
+        assertEquals("the segments' pill", h[1], h[0], 1);
+        assertTrue("the plugins' tools in one row: " + h[2] + " against a tool of " + h[3] + ", in a page " + h[4] + " wide", h[2] < 2 * h[3]);
+    }
+
+    /** The widest page the headless screen (1280 wide) allows: the sidebar gives way. */
+    private void widest() throws Exception {
+        fx(() -> stage.setWidth(1280));
+        org.testfx.util.WaitForAsyncUtils.waitForFxEvents();
+        fx(() -> {
+            for (javafx.scene.Node n : window.lookupAll(".abanico-split")) {
+                javafx.scene.control.SplitPane split = (javafx.scene.control.SplitPane) n;
+                if (split.getItems().size() == 2) split.setDividerPositions(0);
+            }
+        });
+    }
+
+    private ComponentView page() {
+        return (ComponentView) window.lookup(".abanico-page-scroll");
+    }
+
+    private static boolean[] expanded(AbanicoWindow w) {
+        List<VariantCard> cards = w.cards();
+        boolean[] out = new boolean[cards.size()];
+        for (int i = 0; i < out.length; i++) out[i] = cards.get(i).expandedProperty().get();
+        return out;
+    }
+
+    @Test
+    public void foldingEveryVariant_leavesTheirTitles_andTheNextWindowFoldsThemToo() throws Exception {
+        window = show();
+        fx(() -> window.open("Controls/Buttons/Button"));
+        Button foldAll = fx(() -> (Button) window.lookup(".abanico-icon-button"));
+        fx(foldAll::fire);
+        assertFalse(expanded(window)[0] || expanded(window)[1]);
+        settle();
+        assertFalse("the variant is hidden, not gone", fx(() -> window.cards().get(0).stage().isVisible() && window.cards().get(0).stage().getScene() != null
+                && window.cards().get(0).stage().getParent().isVisible()));
+        assertNotNull(window.cards().get(0).component());
+        fx(window::save);
+
+        window = show();
+        assertEquals("Controls/Buttons/Button", window.current());
+        assertFalse(expanded(window)[0] || expanded(window)[1]);
+        fx(() -> ((Button) window.lookup(".abanico-icon-button")).fire());
+        assertTrue(expanded(window)[0] && expanded(window)[1]);
+    }
+
+    @Test
+    public void oneAtATime_foldsTheOthers_andTheNextWindowOpensTheSameOne() throws Exception {
+        window = show();
+        fx(() -> window.open("Controls/Buttons/Button"));
+        fx(() -> window.oneAtATimeProperty().set(true));
+        assertTrue(expanded(window)[0]);
+        assertFalse(expanded(window)[1]);
+        fx(() -> window.cards().get(1).expandedProperty().set(true));
+        assertFalse(expanded(window)[0]);
+        assertTrue(expanded(window)[1]);
+        // every card folded, then opened again: the one opened last comes back
+        Button foldAll = fx(() -> (Button) window.lookup(".abanico-icon-button"));
+        fx(foldAll::fire);
+        assertFalse(expanded(window)[0] || expanded(window)[1]);
+        fx(foldAll::fire);
+        assertTrue(expanded(window)[1]);
+        fx(window::save);
+
+        window = show();
+        assertTrue(window.oneAtATimeProperty().get());
+        assertFalse(expanded(window)[0]);
+        assertTrue(expanded(window)[1]);
+    }
+
+    @Test
+    public void aLongPage_opensScrolledWhereItWasLeft() throws Exception {
+        window = show();
+        fx(() -> stage.setHeight(260));
+        fx(() -> window.open("Controls/Buttons/Button"));
+        fx(() -> page().setVvalue(1));
+        double at = fx(() -> page().offset());
+        assertTrue("the page scrolls: " + at, at > 0);
+        fx(window::save);
+
+        window = show();
+        // the new scene is as tall as it was made; the stage is made short again
+        fx(() -> stage.setHeight(700));
+        fx(() -> stage.setHeight(260));
+        assertEquals(at, fx(() -> page().offset()), 1);
+    }
+
+    /** Waits for the cards to finish folding. */
+    private static void settle() throws Exception {
+        Thread.sleep((long) VariantCard.FOLD_TIME.toMillis() + 200);
+        org.testfx.util.WaitForAsyncUtils.waitForFxEvents();
+    }
+
+    private double titleY(int card) throws Exception {
+        return fx(() -> window.cards().get(card).lookup(".abanico-card-title").localToScene(0, 0).getY());
+    }
+
+    @Test
+    public void foldingACard_leavesItsTitleWhereItWas_inAListAndInAFan() throws Exception {
+        window = show();
+        fx(() -> window.open("Controls/Buttons/Button"));
+        for (boolean fan : new boolean[]{false, true}) {
+            fx(() -> window.fanLayoutProperty().set(fan));
+            settle();
+            double[] before = {titleY(0), titleY(1)};
+            fx(() -> window.cards().get(1).expandedProperty().set(false));
+            settle();
+            assertEquals("fan " + fan, before[0], titleY(0), 0.5);
+            assertEquals("fan " + fan, before[1], titleY(1), 0.5);
+            fx(() -> window.cards().get(1).expandedProperty().set(true));
+            settle();
+            assertEquals("fan " + fan, before[1], titleY(1), 0.5);
+        }
+    }
+
+    @Test
+    public void aFoldedCardInAFan_isOnlyItsTitle_andTheCardUnderItMovesUp() throws Exception {
+        window = show();
+        widest();
+        fx(() -> window.open("Controls/Buttons/Button"));
+        fx(() -> window.fanLayoutProperty().set(true));
+        settle();
+        fx(() -> window.cards().get(0).expandedProperty().set(false));
+        settle();
+        double[] c = fx(() -> {
+            VariantCard folded = window.cards().get(0);
+            VariantCard open = window.cards().get(1);
+            return new double[]{folded.getLayoutY(), open.getLayoutY(), folded.getHeight(), folded.prefHeight(folded.getWidth()),
+                    open.getHeight()};
+        });
+        assertEquals("side by side", c[0], c[1], 0.5);
+        assertEquals("the folded card's own height", c[3], c[2], 0.5);
+        assertTrue("shorter than the open one: " + c[2] + " against " + c[4], c[2] < c[4]);
+        // the columns stack on their own: the third card sits right under the folded first, not under the open second
+        double third = fx(() -> window.cards().get(2).getLayoutY());
+        assertEquals(c[0] + c[2] + 16, third, 0.5);
+    }
+
+    @Test
+    public void oneAtATime_holdsTheTitleClicked_whileTheOneAboveFolds() throws Exception {
+        window = show();
+        fx(() -> stage.setHeight(700));
+        fx(() -> stage.setHeight(300));
+        fx(() -> window.open("Controls/Buttons/Button"));
+        fx(() -> window.oneAtATimeProperty().set(true));
+        settle();
+        fx(() -> page().setVvalue(1));
+        double before = titleY(1);
+        fx(() -> window.cards().get(1).expandedProperty().set(true));
+        // halfway through, and at the end, the title has not moved
+        Thread.sleep((long) VariantCard.FOLD_TIME.toMillis() / 2);
+        assertEquals(before, titleY(1), 0.5);
+        settle();
+        assertFalse(expanded(window)[0]);
+        assertEquals(before, titleY(1), 0.5);
+    }
+
+    @Test
+    public void aLongComponentId_makesAKeyPreferencesTakes() {
+        StringBuilder id = new StringBuilder();
+        for (int i = 0; i < 20; i++) id.append("Folder").append(i).append('/');
+        String key = State.key("folded", id.toString());
+        assertTrue(key.length() <= java.util.prefs.Preferences.MAX_KEY_LENGTH);
+        assertFalse(key.equals(State.key("folded", id + "x")));
     }
 }

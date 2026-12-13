@@ -82,6 +82,16 @@ Look at the PNGs after a change to the app's look: they are the quickest way to 
   `gradle/try-local.init.gradle.kts` rehearse it as a user would.
 - **Never publish, and never create, read or move a signing key or Central credentials**: releasing is a person's ([RELEASING.md](RELEASING.md)).
 
+## Templates
+
+- `templates/library/` is a new component library's repository, as a person starts it (PLAN.md, proposal 5): a library on JavaFX
+  alone, a workbench with its variants, the checks without pictures and a look test, Gradle 9, CI, `.mcp.json`. It is a build of its
+  own, never part of Abanico's, and it names a released Abanico from Maven Central (`gradle/libs.versions.toml`).
+- `templates/try.sh` builds it as a project made from it would be, against Abanico as it is now (published to Maven local under the
+  template's version); CI runs it on Java 8 and 25. A change to the API or the plugin that breaks it is fixed in the template too.
+- Its `AGENTS.template.md` and `CLAUDE.template.md` are for that new repository, not for work here: they become `AGENTS.md` and
+  `CLAUDE.md` when it is copied. Keep its words and rules the same as Abanico's.
+
 ## The MCP server
 
 - A tool runs the command of the same name (`McpServer.call` builds its command line): add a command first, then its tool.

@@ -1,0 +1,11 @@
+# Weekly: the versions in gradle/libs.versions.toml (Abanico's among them) and the CI's actions.
+version: 2
+updates:
+  - package-ecosystem: gradle
+    directory: /
+    schedule:
+      interval: weekly
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly

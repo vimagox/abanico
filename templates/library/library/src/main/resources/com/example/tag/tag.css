@@ -1,0 +1,20 @@
+/* A tag: a word in a coloured box. Each tone's text keeps a contrast of 4.5:1 or more on its fill. */
+.tag {
+    -fx-background-color: #ECEFF1;
+    -fx-background-radius: 4;
+    -fx-padding: 2 8 2 8;
+    -fx-text-fill: #263238;
+    -fx-font-weight: bold;
+}
+.tag:info {
+    -fx-background-color: #E3F2FD;
+    -fx-text-fill: #0D47A1;
+}
+.tag:warning {
+    -fx-background-color: #FFF3E0;
+    -fx-text-fill: #7A3E00;
+}
+.tag:error {
+    -fx-background-color: #FFEBEE;
+    -fx-text-fill: #B71C1C;
+}

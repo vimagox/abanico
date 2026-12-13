@@ -8,7 +8,7 @@ import java.util.prefs.Preferences;
 
 /**
  * What an Abanico window remembers between runs, in the user's {@link Preferences}: the component last open, the recent ones, the window's
- * place and size, and the toggles. One node per app ({@code co/vimagox/abanico/<key>}), so two apps never share it.
+ * place and size, the toggles, and for each component its folded variants and how far it was scrolled. One node per app ({@code co/vimagox/abanico/<key>}), so two apps never share it.
  */
 final class State {
     static final int RECENTS = 8;
@@ -30,7 +30,38 @@ final class State {
     }
 
     void put(String key, String value) {
-        if (value == null) prefs.remove(key); else prefs.put(key, value);
+        // a value too long for Preferences is not remembered
+        write(() -> {
+            if (value == null || value.length() > Preferences.MAX_VALUE_LENGTH) prefs.remove(key); else prefs.put(key, value);
+        });
+    }
+
+    /** Runs [put], unless the node was removed meanwhile (a save that comes late): the state is a convenience. */
+    private static void write(Runnable put) {
+        try {
+            put.run();
+        } catch (IllegalStateException removed) {
+            // nothing to do
+        }
+    }
+
+    /** The lines stored under [key]; none when there are none. */
+    List<String> lines(String key) {
+        List<String> out = new ArrayList<>();
+        for (String s : prefs.get(key, "").split("\n")) if (!s.isEmpty()) out.add(s);
+        return out;
+    }
+
+    void putLines(String key, List<String> lines) {
+        put(key, lines.isEmpty() ? null : String.join("\n", lines));
+    }
+
+    /** A key for [what] of the component [id], within the length Preferences allows. */
+    static String key(String what, String id) {
+        String k = what + "." + id;
+        if (k.length() <= Preferences.MAX_KEY_LENGTH) return k;
+        String hash = Integer.toHexString(id.hashCode());
+        return k.substring(0, Preferences.MAX_KEY_LENGTH - hash.length() - 1) + "#" + hash;
     }
 
     boolean getBoolean(String key, boolean fallback) {
@@ -38,7 +69,7 @@ final class State {
     }
 
     void putBoolean(String key, boolean value) {
-        prefs.putBoolean(key, value);
+        write(() -> prefs.putBoolean(key, value));
     }
 
     double getDouble(String key, double fallback) {
@@ -46,7 +77,7 @@ final class State {
     }
 
     void putDouble(String key, double value) {
-        prefs.putDouble(key, value);
+        write(() -> prefs.putDouble(key, value));
     }
 
     /** The components opened last, newest first. */
@@ -63,13 +94,13 @@ final class State {
         list.remove(id);
         list.add(0, id);
         while (list.size() > RECENTS) list.remove(list.size() - 1);
-        prefs.put("recents", String.join("\n", list));
+        write(() -> prefs.put("recents", String.join("\n", list)));
     }
 
     void flush() {
         try {
             prefs.flush();
-        } catch (BackingStoreException e) {
+        } catch (BackingStoreException | IllegalStateException e) {
             // nothing to do: the state is a convenience
         }
     }

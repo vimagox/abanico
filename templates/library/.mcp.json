@@ -1,0 +1,5 @@
+{
+  "mcpServers": {
+    "abanico": { "command": "./workbench/build/abanico/mcp/abanico-mcp" }
+  }
+}

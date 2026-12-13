@@ -22,7 +22,8 @@ import java.util.List;
 
 /**
  * An Abanico window's content: the sidebar, the page (home, or the component open), and the Console under them. It remembers the component
- * open, the recent ones, the layout, the toggles, the sidebar's width and the window's place between runs.
+ * open, the recent ones, the layout, the toggles, the sidebar's width, the window's place, and each page's folds and scroll between runs,
+ * saved as they change.
  *
  * <p>Its own style sheet ({@code abanico.css}) and any given by {@link Abanico#appStylesheet} apply to it; the components' style sheets apply to
  * the variants' stages only.
@@ -33,7 +34,12 @@ public final class AbanicoWindow extends BorderPane {
     private final Abanico.Settings settings;
     private final State state;
     private final Sources sources;
-    private final Sidebar sidebar;
+    private final LiveStyles styles;
+    private Sidebar sidebar;
+    private Catalog catalog;
+    private final LiveCode code;
+    private Button consoleButton;
+    private Button themeButton;
     private final Plugins plugins;
     private final StackPane content = new StackPane();
     private final SplitPane split;
@@ -42,6 +48,9 @@ public final class AbanicoWindow extends BorderPane {
     private final BooleanProperty showSource = new SimpleBooleanProperty();
     private final BooleanProperty consoleShown = new SimpleBooleanProperty();
     private final BooleanProperty dark = new SimpleBooleanProperty();
+    private final BooleanProperty oneAtATime = new SimpleBooleanProperty();
+    /** Saves a little after the last change, so a window stopped without closing still comes back as it was. */
+    private final javafx.animation.PauseTransition saveSoon = new javafx.animation.PauseTransition(javafx.util.Duration.millis(500));
     private Node console;
     private String open;
     private Stage stage;
@@ -50,6 +59,13 @@ public final class AbanicoWindow extends BorderPane {
         this.settings = settings;
         this.state = new State(settings.stateKey);
         this.sources = new Sources(settings.sourceRoots);
+        this.catalog = settings.catalog;
+        this.styles = new LiveStyles(this, settings.sourceRoots, settings.remake != null);
+        // the build's folders are loaded again in front of the loader the app started with
+        ClassLoader app = Thread.currentThread().getContextClassLoader();
+        this.code = settings.remake == null ? null
+                : new LiveCode(LiveCode.roots(System.getProperty("java.class.path"), Catalog.class, AbanicoWindow.class),
+                app != null ? app : AbanicoWindow.class.getClassLoader(), loader -> javafx.application.Platform.runLater(() -> reload(loader)));
         this.plugins = new Plugins(this, settings.plugins);
         // The text face goes on the app's own parts (sidebar, home, console, headings), never on this root: the variants would inherit it.
         getStyleClass().add("abanico");
@@ -62,10 +78,23 @@ public final class AbanicoWindow extends BorderPane {
         fanLayout.set(state.getBoolean("fan", false));
         showSource.set(state.getBoolean("source", false));
         dark.set(state.getBoolean("dark", false));
-        fanLayout.addListener((o, was, now) -> state.putBoolean("fan", now));
-        showSource.addListener((o, was, now) -> state.putBoolean("source", now));
+        oneAtATime.set(state.getBoolean("oneAtATime", false));
+        oneAtATime.addListener((o, was, now) -> {
+            state.putBoolean("oneAtATime", now);
+            saveSoon();
+        });
+        saveSoon.setOnFinished(e -> save());
+        fanLayout.addListener((o, was, now) -> {
+            state.putBoolean("fan", now);
+            saveSoon();
+        });
+        showSource.addListener((o, was, now) -> {
+            state.putBoolean("source", now);
+            saveSoon();
+        });
         dark.addListener((o, was, now) -> {
             state.putBoolean("dark", now);
+            saveSoon();
             applyTheme();
         });
         applyTheme();
@@ -80,7 +109,9 @@ public final class AbanicoWindow extends BorderPane {
         theme.textProperty().bind(javafx.beans.binding.Bindings.when(dark).then("Light").otherwise("Dark"));
         theme.setOnAction(e -> dark.set(!dark.get()));
 
-        sidebar = new Sidebar(settings.catalog, this::open, this::home, consoleButton, theme, settings.brand);
+        this.consoleButton = consoleButton;
+        this.themeButton = theme;
+        sidebar = new Sidebar(catalog, this::open, this::home, consoleButton, theme, settings.brand);
         content.getStyleClass().add("abanico-content");
         split = new SplitPane(sidebar, content);
         split.getStyleClass().add("abanico-split");
@@ -106,7 +137,33 @@ public final class AbanicoWindow extends BorderPane {
         });
 
         String last = state.get("open", null);
-        if (last != null && settings.catalog.find(last) != null) open(last); else home();
+        if (last != null && catalog.find(last) != null) open(last); else home();
+        if (code != null) code.start();
+    }
+
+    /** Shows the catalog made again from [loader]'s classes: the sidebar, and the page open, at the same place. */
+    void reload(ClassLoader loader) {
+        Catalog fresh;
+        try {
+            fresh = settings.remake.apply(loader);
+        } catch (Throwable t) {
+            System.err.println("Abanico: the new classes could not be loaded; the window keeps the last ones");
+            t.printStackTrace();
+            return;
+        }
+        // what the variants look up later (resources, services) comes from the new classes too
+        Thread.currentThread().setContextClassLoader(loader);
+        catalog = fresh;
+        String query = sidebar.search().getText();
+        double[] dividers = split.getDividerPositions();
+        sidebar = new Sidebar(catalog, this::open, this::home, consoleButton, themeButton, settings.brand);
+        SplitPane.setResizableWithParent(sidebar, false);
+        split.getItems().set(0, sidebar);
+        split.setDividerPositions(dividers);
+        sidebar.search().setText(query);
+        // the page comes back folded and scrolled as it was: it remembers both
+        if (open != null && catalog.find(open) != null) open(open); else home();
+        System.err.println("Abanico: reloaded the code");
     }
 
     private void applyTheme() {
@@ -122,7 +179,7 @@ public final class AbanicoWindow extends BorderPane {
     private void showConsole(boolean show) {
         if (show) {
             if (console == null) {
-                console = new Console(() -> consoleShown.set(false));
+                console = new Console(() -> consoleShown.set(false), this::open);
                 Fonts.use(console, Fonts.TEXT);
             }
             if (!withConsole.getItems().contains(console)) {
@@ -137,7 +194,7 @@ public final class AbanicoWindow extends BorderPane {
 
     /** The catalog shown. */
     public Catalog catalog() {
-        return settings.catalog;
+        return catalog;
     }
 
     /** The id of the component open, or {@code null} on the home page. */
@@ -147,7 +204,7 @@ public final class AbanicoWindow extends BorderPane {
 
     /** Opens the component whose id is [id]; an unknown id opens the home page. */
     public void open(String id) {
-        ComponentSpec c = settings.catalog.find(id);
+        ComponentSpec c = catalog.find(id);
         if (c == null || c.variants().isEmpty()) {
             home();
             return;
@@ -155,7 +212,9 @@ public final class AbanicoWindow extends BorderPane {
         open = id;
         state.put("open", id);
         state.opened(id);
-        content.getChildren().setAll(new ComponentView(c, settings.stylesheets, sources, plugins, fanLayout, showSource));
+        saveSoon();
+        content.getChildren().setAll(new ComponentView(c, settings.stylesheets, sources, styles, plugins, fanLayout, showSource,
+                oneAtATime, state, this::saveSoon));
         sidebar.select(id);
     }
 
@@ -163,7 +222,7 @@ public final class AbanicoWindow extends BorderPane {
     public void home() {
         open = null;
         state.put("open", null);
-        content.getChildren().setAll(new HomeView(settings.title, settings.brand, settings.catalog, state.recents(), this::open));
+        content.getChildren().setAll(new HomeView(settings.title, settings.brand, catalog, state.recents(), this::open));
         sidebar.select(null);
     }
 
@@ -223,6 +282,11 @@ public final class AbanicoWindow extends BorderPane {
         return consoleShown;
     }
 
+    /** Whether a component's page keeps one variant open at a time, the others folded to their titles. */
+    public BooleanProperty oneAtATimeProperty() {
+        return oneAtATime;
+    }
+
     /** Whether the app is dark (the variants keep their own look). */
     public BooleanProperty darkProperty() {
         return dark;
@@ -247,6 +311,16 @@ public final class AbanicoWindow extends BorderPane {
         }
         stage.setMaximized(state.getBoolean("maximized", false));
         stage.setOnHiding(e -> save());
+        javafx.beans.InvalidationListener moved = o -> saveSoon();
+        stage.xProperty().addListener(moved);
+        stage.yProperty().addListener(moved);
+        stage.widthProperty().addListener(moved);
+        stage.heightProperty().addListener(moved);
+        stage.maximizedProperty().addListener(moved);
+    }
+
+    void saveSoon() {
+        saveSoon.playFromStart();
     }
 
     /** Saves what the window remembers. Called as it closes. */

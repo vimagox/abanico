@@ -138,6 +138,38 @@ public final class Workbench {
 Run it, open the Pill, and in each variant's **Checks** tab look at its picture and **Approve** it. The approved pictures go in
 `src/test/abanico`: commit them.
 
+The window follows the build while it runs. A style sheet saved under `src/main/resources` shows at once. New classes show once
+compiled (`./gradlew -t classes` in another terminal, or the IDE's build): the components and variants are loaded again and the
+page open is made again, folded and scrolled as it was, its inputs back to their first values. Plugins and the main class are not
+reloaded. It acts only on classes and sheets from the build's folders; `.liveReload(false)` turns it off.
+
+### The Console
+
+The **Console** link at the foot of the sidebar opens a panel under the page. It holds a copy of everything the app prints
+(`System.out`, `System.err`) and logs (`java.util.logging`, where JavaFX reports its warnings), from the moment the window opens, so
+what was printed before you looked is there too. Everything still prints where it did: your terminal, your IDE. In it you find:
+
+- **What a variant prints**: when a listener fires, in which order events come, what a value was.
+- **A variant that fails to build**: its card shows what it threw; the Console has the whole trace, after what was printed before it.
+- **An exception in an event handler or a listener**, which JavaFX prints and then carries on.
+- **A style sheet's mistakes**: a value JavaFX cannot read, a looked-up colour it cannot find. The variant only looks wrong; the
+  Console says why.
+- **Binding errors**, such as a `select` binding on a property that is not there.
+- **The live reload**: the sheet it reloaded, the code it reloaded, or why the new classes could not be loaded.
+
+A line printed while a variant is built, or while an event goes through its card (a click, a key, a change to one of its inputs),
+starts with the variant's name, once for a run of its lines. Click the name to see only that variant's lines; **Open** goes to its
+component and **All lines** brings back the rest. Lines from elsewhere (a timer, an animation, another thread) have no name. Errors
+are in red.
+
+**Copy** copies the lines shown, or the ones selected (⌘C / Ctrl+C too), **Clear** empties it and **Hide** closes it. It keeps the last
+5,000 lines, and the window remembers whether it was open and how tall. `.console(false)` leaves it out: nothing is copied and the
+link goes.
+
+To show something on purpose, use an output (`ctx.handler(...)`, `ctx.output(...)`, `ctx.emit(...)`) rather than a print: it belongs to
+the variant, is listed under its card in the Outputs tab, and a test can check it. A print says which variant it came from only
+when Abanico can tell.
+
 ## Next
 
 - [Workflows](workflows.md): how people and agents build components with Abanico, alone or together, and a library's repository.
