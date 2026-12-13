@@ -312,9 +312,12 @@ final class ComponentView extends ScrollPane {
             if (asFan) {
                 c.setPrefWidth(FAN_CARD_WIDTH);
                 c.setMaxWidth(FAN_CARD_WIDTH);
+                // its own height, not the row's: a folded card beside an open one stays a title
+                c.setMaxHeight(Region.USE_PREF_SIZE);
             } else {
                 c.setPrefWidth(Region.USE_COMPUTED_SIZE);
                 c.setMaxWidth(Double.MAX_VALUE);
+                c.setMaxHeight(Double.MAX_VALUE);
             }
         }
         if (asFan) fan.getChildren().addAll(cards); else list.getChildren().addAll(cards);

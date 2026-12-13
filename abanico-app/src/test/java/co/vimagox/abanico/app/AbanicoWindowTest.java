@@ -179,15 +179,8 @@ public class AbanicoWindowTest extends FxTest {
     @Test
     public void theToolbarIsOneRow_andTheSegmentsAsTallAsTheirButtons() throws Exception {
         window = show();
-        // room for every tool in one row: the headless screen is 1280 wide, so the sidebar gives way
-        fx(() -> stage.setWidth(1280));
-        org.testfx.util.WaitForAsyncUtils.waitForFxEvents();
-        fx(() -> {
-            for (javafx.scene.Node n : window.lookupAll(".abanico-split")) {
-                javafx.scene.control.SplitPane split = (javafx.scene.control.SplitPane) n;
-                if (split.getItems().size() == 2) split.setDividerPositions(0);
-            }
-        });
+        // room for every tool in one row
+        widest();
         fx(() -> window.open("Controls/Buttons/Button"));
         org.testfx.util.WaitForAsyncUtils.waitForFxEvents();
         double[] h = fx(() -> {
@@ -202,6 +195,18 @@ public class AbanicoWindowTest extends FxTest {
         });
         assertEquals("the segments' pill", h[1], h[0], 1);
         assertTrue("the plugins' tools in one row: " + h[2] + " against a tool of " + h[3] + ", in a page " + h[4] + " wide", h[2] < 2 * h[3]);
+    }
+
+    /** The widest page the headless screen (1280 wide) allows: the sidebar gives way. */
+    private void widest() throws Exception {
+        fx(() -> stage.setWidth(1280));
+        org.testfx.util.WaitForAsyncUtils.waitForFxEvents();
+        fx(() -> {
+            for (javafx.scene.Node n : window.lookupAll(".abanico-split")) {
+                javafx.scene.control.SplitPane split = (javafx.scene.control.SplitPane) n;
+                if (split.getItems().size() == 2) split.setDividerPositions(0);
+            }
+        });
     }
 
     private ComponentView page() {
@@ -302,6 +307,26 @@ public class AbanicoWindowTest extends FxTest {
             settle();
             assertEquals("fan " + fan, before[1], titleY(1), 0.5);
         }
+    }
+
+    @Test
+    public void aFoldedCardInAFan_isOnlyItsTitle_besideAnOpenOne() throws Exception {
+        window = show();
+        widest();
+        fx(() -> window.open("Controls/Buttons/Button"));
+        fx(() -> window.fanLayoutProperty().set(true));
+        settle();
+        fx(() -> window.cards().get(0).expandedProperty().set(false));
+        settle();
+        double[] c = fx(() -> {
+            VariantCard folded = window.cards().get(0);
+            VariantCard open = window.cards().get(1);
+            return new double[]{folded.getLayoutY(), open.getLayoutY(), folded.getHeight(), folded.prefHeight(folded.getWidth()),
+                    open.getHeight()};
+        });
+        assertEquals("side by side", c[0], c[1], 0.5);
+        assertEquals("the folded card's own height", c[3], c[2], 0.5);
+        assertTrue("shorter than the open one: " + c[2] + " against " + c[4], c[2] < c[4]);
     }
 
     @Test
