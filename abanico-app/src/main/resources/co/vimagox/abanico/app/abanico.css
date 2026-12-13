@@ -370,7 +370,7 @@
     -fx-background-radius: 12;
     -fx-border-color: -abanico-border;
     -fx-border-radius: 12;
-    -fx-padding: 14 16 16 16;
+    -fx-padding: 14 16 14 16;
 }
 
 .abanico-card-head {
@@ -390,10 +390,6 @@
 
 .abanico-card-fold:selected .abanico-icon-box {
     -fx-rotate: 90;
-}
-
-.abanico-card:folded {
-    -fx-padding: 10 16 10 16;
 }
 
 .abanico-card-title {

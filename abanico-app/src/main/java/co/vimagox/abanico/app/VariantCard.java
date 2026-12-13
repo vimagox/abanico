@@ -15,6 +15,7 @@ import javafx.scene.control.Toggle;
 import javafx.scene.control.ToggleButton;
 import javafx.scene.control.ToggleGroup;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.Pane;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
@@ -56,6 +57,32 @@ final class VariantCard extends VBox {
     private TextArea source;
     private final BooleanProperty expanded = new SimpleBooleanProperty(true);
     private final VBox body = new VBox(8);
+    /** How much of the body shows: 0 folded, 1 open; between the two while it moves. */
+    private final javafx.beans.property.DoubleProperty unfolded = new javafx.beans.property.SimpleDoubleProperty(1);
+    /** Holds the body at its own height and shows the part [unfolded] says, from the top, so the title above never moves. */
+    private final Pane drawer = new Pane(body) {
+        @Override
+        protected double computePrefHeight(double width) {
+            return body.prefHeight(width) * unfolded.get();
+        }
+
+        @Override
+        protected double computeMinHeight(double width) {
+            return computePrefHeight(width);
+        }
+
+        @Override
+        protected double computeMaxHeight(double width) {
+            return computePrefHeight(width);
+        }
+
+        @Override
+        protected void layoutChildren() {
+            body.resizeRelocate(0, 0, getWidth(), body.prefHeight(getWidth()));
+        }
+    };
+    private final javafx.scene.shape.Rectangle clip = new javafx.scene.shape.Rectangle();
+    private javafx.animation.Timeline folding;
 
     VariantCard(VariantSpec variant, int number, int of, List<String> stylesheets, Sources sources, LiveStyles styles, Plugins plugins,
                 BooleanProperty showSource) {
@@ -64,7 +91,8 @@ final class VariantCard extends VBox {
         this.styles = styles;
         this.plugins = plugins;
         getStyleClass().add("abanico-card");
-        setSpacing(8);
+        // the gap under the title is the body's, so it folds away with it
+        body.setPadding(new javafx.geometry.Insets(8, 0, 0, 0));
 
         Label index = new Label(number + " / " + of);
         index.getStyleClass().add("abanico-card-index");
@@ -85,9 +113,12 @@ final class VariantCard extends VBox {
         // the whole title row folds the card; the chevron does on its own
         fold.setOnMouseClicked(javafx.event.Event::consume);
         head.setOnMouseClicked(e -> expanded.set(!expanded.get()));
-        getChildren().addAll(head, body);
-        VBox.setVgrow(body, Priority.ALWAYS);
-        expanded.addListener((o, was, now) -> fold());
+        getChildren().addAll(head, drawer);
+        clip.widthProperty().bind(drawer.widthProperty());
+        clip.heightProperty().bind(drawer.heightProperty());
+        unfolded.addListener(o -> drawer.requestLayout());
+        // shown cards move; one not on screen yet just takes its place
+        expanded.addListener((o, was, now) -> fold(getScene() != null && getScene().getWindow() != null && getScene().getWindow().isShowing()));
 
         if (variant.description() != null && !variant.description().trim().isEmpty()) {
             Label description = new Label(variant.description());
@@ -150,10 +181,33 @@ final class VariantCard extends VBox {
     }
 
     /** Shows the card whole, or only its title row. The variant stays built either way. */
-    private void fold() {
-        body.setVisible(expanded.get());
-        body.setManaged(expanded.get());
-        pseudoClassStateChanged(FOLDED, !expanded.get());
+    private void fold(boolean animate) {
+        boolean open = expanded.get();
+        pseudoClassStateChanged(FOLDED, !open);
+        if (folding != null) folding.stop();
+        // the body is cut to the drawer only while it moves: open, nothing of it (a focus ring, a shadow) is cut
+        drawer.setClip(clip);
+        body.setVisible(true);
+        Runnable done = () -> {
+            body.setVisible(open);
+            if (open) drawer.setClip(null);
+        };
+        if (!animate) {
+            unfolded.set(open ? 1 : 0);
+            done.run();
+            return;
+        }
+        folding = new javafx.animation.Timeline(new javafx.animation.KeyFrame(FOLD_TIME,
+                new javafx.animation.KeyValue(unfolded, open ? 1 : 0, javafx.animation.Interpolator.EASE_BOTH)));
+        folding.setOnFinished(e -> done.run());
+        folding.play();
+    }
+
+    static final javafx.util.Duration FOLD_TIME = javafx.util.Duration.millis(220);
+
+    /** How much of the card's body shows, 0 to 1: it moves when the card folds or opens. */
+    javafx.beans.value.ObservableDoubleValue unfoldedProperty() {
+        return unfolded;
     }
 
     private static final javafx.css.PseudoClass FOLDED = javafx.css.PseudoClass.getPseudoClass("folded");

@@ -48,6 +48,10 @@ final class ComponentView extends ScrollPane {
     private final javafx.beans.value.ChangeListener<Boolean> keepOne;
     /** The offset to scroll to once the page is laid out, or a negative number when there is none, or the person scrolled since. */
     private double scrollTo = -1;
+    /** The card held in place while cards fold, and how far below the top of the view it is. */
+    private VariantCard anchor;
+    private double anchorAt;
+    private boolean cascading;
 
     ComponentView(ComponentSpec component, List<String> stylesheets, Sources sources, LiveStyles styles, Plugins plugins, BooleanProperty fanLayout,
                   BooleanProperty showSource, BooleanProperty oneAtATime, State state, Runnable changed) {
@@ -118,6 +122,7 @@ final class ComponentView extends ScrollPane {
         source.selectedProperty().bindBidirectional(showSource);
         foldAll.getStyleClass().add("abanico-icon-button");
         foldAll.setOnAction(e -> {
+            anchor = null;
             if (anyExpanded()) {
                 for (VariantCard c : cards) c.expandedProperty().set(false);
             } else if (oneAtATime.get()) {
@@ -162,6 +167,8 @@ final class ComponentView extends ScrollPane {
         }
         fold();
         fan.getStyleClass().add("abanico-fan");
+        // cards meet at the top of their row: a folded one keeps its title where it was
+        fan.setRowValignment(javafx.geometry.VPos.TOP);
         list.getStyleClass().add("abanico-list");
         page.getChildren().add(new Pane());
         arrange(fanLayout.get());
@@ -186,15 +193,19 @@ final class ComponentView extends ScrollPane {
         }
         for (VariantCard c : cards) {
             c.expandedProperty().addListener((o, was, now) -> {
+                if (!cascading) hold(c);
                 if (now) {
                     state.put(key("one"), c.variant().id());
                     if (oneAtATime.get()) {
+                        cascading = true;
                         for (VariantCard other : cards) if (other != c) other.expandedProperty().set(false);
-                        reveal(c);
+                        cascading = false;
                     }
                 }
                 rememberFolds();
             });
+            // every step of a fold keeps the card held where it was on screen
+            c.unfoldedProperty().addListener((o, was, now) -> keep());
         }
         rememberFolds();
     }
@@ -235,16 +246,22 @@ final class ComponentView extends ScrollPane {
         return firstExpanded() != null;
     }
 
-    /** Scrolls so that [card]'s top shows, once the folds are laid out. */
-    private void reveal(VariantCard card) {
-        javafx.application.Platform.runLater(() -> {
-            if (getScene() == null) return;
-            layout();
-            double top = page.sceneToLocal(card.localToScene(0, 0)).getY();
-            double view = getViewportBounds().getHeight();
-            double at = offset();
-            if (top < at || top > at + view - 40) setOffset(Math.max(0, top - 8));
-        });
+    /** Holds [card] where it is on screen while the cards fold and open: the title a person clicked stays under the pointer. */
+    private void hold(VariantCard card) {
+        if (getScene() == null) return;
+        layout();
+        anchor = card;
+        anchorAt = top(card) - offset();
+    }
+
+    private void keep() {
+        if (anchor == null || getScene() == null) return;
+        layout();
+        setOffset(Math.max(0, top(anchor) - anchorAt));
+    }
+
+    private double top(VariantCard card) {
+        return page.sceneToLocal(card.localToScene(0, 0)).getY();
     }
 
     /** Scrolls to where the page was left, once it is tall enough, and from then on remembers where it is. */

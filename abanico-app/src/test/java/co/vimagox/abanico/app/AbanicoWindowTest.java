@@ -212,6 +212,7 @@ public class AbanicoWindowTest extends FxTest {
         Button foldAll = fx(() -> (Button) window.lookup(".abanico-icon-button"));
         fx(foldAll::fire);
         assertFalse(expanded(window)[0] || expanded(window)[1]);
+        settle();
         assertFalse("the variant is hidden, not gone", fx(() -> window.cards().get(0).stage().isVisible() && window.cards().get(0).stage().getScene() != null
                 && window.cards().get(0).stage().getParent().isVisible()));
         assertNotNull(window.cards().get(0).component());
@@ -263,6 +264,53 @@ public class AbanicoWindowTest extends FxTest {
         fx(() -> stage.setHeight(700));
         fx(() -> stage.setHeight(260));
         assertEquals(at, fx(() -> page().offset()), 1);
+    }
+
+    /** Waits for the cards to finish folding. */
+    private static void settle() throws Exception {
+        Thread.sleep((long) VariantCard.FOLD_TIME.toMillis() + 200);
+        org.testfx.util.WaitForAsyncUtils.waitForFxEvents();
+    }
+
+    private double titleY(int card) throws Exception {
+        return fx(() -> window.cards().get(card).lookup(".abanico-card-title").localToScene(0, 0).getY());
+    }
+
+    @Test
+    public void foldingACard_leavesItsTitleWhereItWas_inAListAndInAFan() throws Exception {
+        window = show();
+        fx(() -> window.open("Controls/Buttons/Button"));
+        for (boolean fan : new boolean[]{false, true}) {
+            fx(() -> window.fanLayoutProperty().set(fan));
+            settle();
+            double[] before = {titleY(0), titleY(1)};
+            fx(() -> window.cards().get(1).expandedProperty().set(false));
+            settle();
+            assertEquals("fan " + fan, before[0], titleY(0), 0.5);
+            assertEquals("fan " + fan, before[1], titleY(1), 0.5);
+            fx(() -> window.cards().get(1).expandedProperty().set(true));
+            settle();
+            assertEquals("fan " + fan, before[1], titleY(1), 0.5);
+        }
+    }
+
+    @Test
+    public void oneAtATime_holdsTheTitleClicked_whileTheOneAboveFolds() throws Exception {
+        window = show();
+        fx(() -> stage.setHeight(700));
+        fx(() -> stage.setHeight(300));
+        fx(() -> window.open("Controls/Buttons/Button"));
+        fx(() -> window.oneAtATimeProperty().set(true));
+        settle();
+        fx(() -> page().setVvalue(1));
+        double before = titleY(1);
+        fx(() -> window.cards().get(1).expandedProperty().set(true));
+        // halfway through, and at the end, the title has not moved
+        Thread.sleep((long) VariantCard.FOLD_TIME.toMillis() / 2);
+        assertEquals(before, titleY(1), 0.5);
+        settle();
+        assertFalse(expanded(window)[0]);
+        assertEquals(before, titleY(1), 0.5);
     }
 
     @Test
