@@ -57,6 +57,8 @@ final class VariantCard extends VBox {
     private TextArea source;
     private final BooleanProperty expanded = new SimpleBooleanProperty(true);
     private final VBox body = new VBox(8);
+    /** The name its Console lines carry. */
+    private final Console.Tag tag;
     /** How much of the body shows: 0 folded, 1 open; between the two while it moves. */
     private final javafx.beans.property.DoubleProperty unfolded = new javafx.beans.property.SimpleDoubleProperty(1);
     /** Holds the body at its own height and shows the part [unfolded] says, from the top, so the title above never moves. */
@@ -87,6 +89,7 @@ final class VariantCard extends VBox {
     VariantCard(VariantSpec variant, int number, int of, List<String> stylesheets, Sources sources, LiveStyles styles, Plugins plugins,
                 BooleanProperty showSource) {
         this.variant = variant;
+        this.tag = new Console.Tag(variant.id(), variant.component().id(), variant.component().name() + " › " + variant.title());
         this.sources = sources;
         this.styles = styles;
         this.plugins = plugins;
@@ -148,12 +151,32 @@ final class VariantCard extends VBox {
         followSource = (o, was, now) -> select(now ? SOURCE : firstTab());
         showSource.addListener(new WeakChangeListener<>(followSource));
 
+        // what is printed while an event goes through the card (its handlers, its listeners, its inputs) is the variant's
+        javafx.event.EventDispatcher plain = getEventDispatcher();
+        setEventDispatcher((event, tail) -> {
+            Console.Tag was = Console.enter(tag);
+            try {
+                return plain.dispatchEvent(event, tail);
+            } finally {
+                Console.leave(was);
+            }
+        });
+
         build(new VariantContext(variant));
         select(showSource.get() ? SOURCE : firstTab());
     }
 
     /** Makes the variant's node with [ctx], puts it on the stage, applies the plugins and remakes the tabs. */
     private void build(VariantContext ctx) {
+        Console.Tag was = Console.enter(tag);
+        try {
+            make(ctx);
+        } finally {
+            Console.leave(was);
+        }
+    }
+
+    private void make(VariantContext ctx) {
         context = ctx;
         component = null;
         failure = null;

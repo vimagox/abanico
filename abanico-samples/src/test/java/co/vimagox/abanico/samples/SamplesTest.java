@@ -76,6 +76,28 @@ public class SamplesTest {
             w.layout();
             ((javafx.scene.control.ToggleButton) w.lookupAll(".abanico-card-fold").toArray()[2]).setSelected(true);
         });
+        // the Console, with the lines of the variant that fails to build under its name
+        shot(dir, "progress-console", "Samples/Status/ProgressBar", w -> {
+            w.consoleShownProperty().set(true);
+            w.applyCss();
+            w.layout();
+            // scroll to the broken variant's lines and click its name, as a person would
+            @SuppressWarnings("unchecked")
+            javafx.scene.control.ListView<Object> list = (javafx.scene.control.ListView<Object>) w.lookup(".abanico-console-list");
+            for (int i = 0; i < list.getItems().size(); i++) {
+                if (list.getItems().get(i).toString().startsWith("[ProgressBar › Broken]")) {
+                    list.scrollTo(i);
+                    break;
+                }
+            }
+            w.layout();
+            for (javafx.scene.Node n : w.lookupAll(".abanico-console-tag")) {
+                if (n.isVisible() && ((javafx.scene.control.Button) n).getText().equals("ProgressBar › Broken")) {
+                    ((javafx.scene.control.Button) n).fire();
+                    break;
+                }
+            }
+        });
         shot(dir, "progress-dark", "Samples/Status/ProgressBar", w -> w.darkProperty().set(true));
         // inputs and outputs: a changed input, and outputs put out
         shot(dir, "slider-inputs-outputs", "Samples/Input/Slider", w -> {
@@ -142,7 +164,7 @@ public class SamplesTest {
         // each picture starts from nothing remembered: no folds, no scroll
         java.util.prefs.Preferences.userRoot().node("co/vimagox/abanico/abanico-samples-test").clear();
         WaitForAsyncUtils.asyncFx(() -> {
-            AbanicoWindow w = Abanico.create().title("Abanico samples").stateKey("abanico-samples-test").console(false)
+            AbanicoWindow w = Abanico.create().title("Abanico samples").stateKey("abanico-samples-test")
                     .stylesheet("/co/vimagox/abanico/samples/samples.css")
                     .theme("Dark", "/co/vimagox/abanico/samples/samples-dark.css")
                     .checks(approved, received)

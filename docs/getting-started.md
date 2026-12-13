@@ -158,12 +158,18 @@ what was printed before you looked is there too. Everything still prints where i
 - **Binding errors**, such as a `select` binding on a property that is not there.
 - **The live reload**: the sheet it reloaded, the code it reloaded, or why the new classes could not be loaded.
 
-**Clear** empties it and **Hide** closes it. It keeps the last 200,000 characters, and the window remembers whether it was open and how
-tall. `.console(false)` leaves it out: nothing is copied and the link goes.
+A line printed while a variant is built, or while an event goes through its card (a click, a key, a change to one of its inputs),
+starts with the variant's name, once for a run of its lines. Click the name to see only that variant's lines; **Open** goes to its
+component and **All lines** brings back the rest. Lines from elsewhere (a timer, an animation, another thread) have no name. Errors
+are in red.
+
+**Copy** copies the lines shown, or the ones selected (⌘C / Ctrl+C too), **Clear** empties it and **Hide** closes it. It keeps the last
+5,000 lines, and the window remembers whether it was open and how tall. `.console(false)` leaves it out: nothing is copied and the
+link goes.
 
 To show something on purpose, use an output (`ctx.handler(...)`, `ctx.output(...)`, `ctx.emit(...)`) rather than a print: it belongs to
-the variant, is listed under its card in the Outputs tab, and a test can check it. The Console is shared by every variant and does not say
-which one printed a line.
+the variant, is listed under its card in the Outputs tab, and a test can check it. A print says which variant it came from only
+when Abanico can tell.
 
 ## Next
 

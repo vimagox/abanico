@@ -179,7 +179,7 @@ public final class AbanicoWindow extends BorderPane {
     private void showConsole(boolean show) {
         if (show) {
             if (console == null) {
-                console = new Console(() -> consoleShown.set(false));
+                console = new Console(() -> consoleShown.set(false), this::open);
                 Fonts.use(console, Fonts.TEXT);
             }
             if (!withConsole.getItems().contains(console)) {
