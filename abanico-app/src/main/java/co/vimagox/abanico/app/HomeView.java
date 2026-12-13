@@ -17,7 +17,7 @@ import java.util.Map;
 import java.util.function.Consumer;
 
 /**
- * The page the app opens on: the logo (Abanico's, or the app's own with a quiet "Built with Abanico" at the foot), the catalog's name
+ * The page the app opens on: the logo (Abanico's, or the app's own), the catalog's name
  * and size, the components opened last, and a card per section (the first part of a component's path) with what is in it.
  */
 final class HomeView extends ScrollPane {
@@ -100,18 +100,7 @@ final class HomeView extends ScrollPane {
             cards.getChildren().add(card);
         }
         page.getChildren().add(cards);
-        if (brand != null) page.getChildren().add(builtWith());
         setContent(page);
-    }
-
-    /** "Built with Abanico", small and muted, with the fan: Abanico's line on an app that shows its own brand. */
-    static HBox builtWith() {
-        Label text = new Label("Built with Abanico");
-        text.getStyleClass().add("abanico-muted");
-        HBox line = new HBox(6, Brand.mark(12), text);
-        line.setAlignment(Pos.CENTER_LEFT);
-        line.getStyleClass().add("abanico-built-with");
-        return line;
     }
 
     private static Label heading(String text) {

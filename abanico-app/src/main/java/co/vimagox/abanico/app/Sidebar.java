@@ -84,7 +84,20 @@ final class Sidebar extends VBox {
 
         VBox.setMargin(search, new javafx.geometry.Insets(0, 12, 6, 12));
         getChildren().addAll(header, search, tree, foot);
+        // an app that shows its own brand keeps a quiet line for Abanico, on every page
+        if (brand != null) getChildren().add(builtWith());
         fill("");
+    }
+
+    /** "Built with Abanico", small and muted, with the fan. */
+    static HBox builtWith() {
+        Label text = new Label("Built with Abanico");
+        text.getStyleClass().add("abanico-muted");
+        HBox line = new HBox(6, Brand.mark(12), text);
+        line.setAlignment(Pos.CENTER_LEFT);
+        line.getStyleClass().add("abanico-built-with");
+        line.setAccessibleText("Built with Abanico");
+        return line;
     }
 
     TextField search() {

@@ -317,8 +317,8 @@ them. See [Sharing a library's variants](docs/libraries.md).
 
 ### Your brand, and your look
 
-Put your own name and logo where Abanico's is (the sidebar's top left and the home page); a small "Built with Abanico" stays at the foot of
-the home page:
+Put your own name and logo where Abanico's is (the sidebar's top left and the home page); a small "Built with Abanico", with the fan, stays at
+the foot of the sidebar:
 
 ```java
 Abanico.create().brand("Acme", "/acme/acme-logo.png", "/acme/acme-logo-reversed.png")   // the second for the dark app; optional

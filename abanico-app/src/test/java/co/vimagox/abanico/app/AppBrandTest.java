@@ -104,8 +104,10 @@ public class AppBrandTest extends FxTest {
         double left = fx(() -> big.localToScene(big.getBoundsInLocal()).getMinX() - page.localToScene(page.getBoundsInLocal()).getMinX());
         assertTrue("the logo is at the left: " + left, left < 60);
         assertNull(page.lookup(".abanico-logo"));
-        Node built = page.lookup(".abanico-built-with");
+        // Abanico's line on every page, at the foot of the sidebar
+        Node built = fx(() -> w.sidebar().lookup(".abanico-built-with"));
         assertNotNull("Built with Abanico", built);
+        assertEquals("the fan, then the words", 2, (int) fx(() -> ((javafx.scene.Parent) built).getChildrenUnmodifiable().size()));
         assertTrue(fx(() -> ((Label) built.lookup(".abanico-muted")).getText()).contains("Abanico"));
     }
 
@@ -113,7 +115,7 @@ public class AppBrandTest extends FxTest {
     public void withoutABrand_AbanicosLogoStays_andNoBuiltWithLine() throws Exception {
         AbanicoWindow w = show(Abanico.create());
         assertNotNull(fx(() -> w.sidebar().lookup(".abanico-logo")));
-        assertNull(fx(() -> home(w).lookup(".abanico-built-with")));
+        assertNull(fx(() -> w.sidebar().lookup(".abanico-built-with")));
     }
 
     @Test
