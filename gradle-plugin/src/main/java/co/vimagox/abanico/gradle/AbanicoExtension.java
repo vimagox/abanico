@@ -1,6 +1,7 @@
 package co.vimagox.abanico.gradle;
 
 import org.gradle.api.provider.ListProperty;
+import org.gradle.api.provider.MapProperty;
 import org.gradle.api.provider.Property;
 
 /**
@@ -11,6 +12,10 @@ import org.gradle.api.provider.Property;
  *     stylesheets.add("/acme/acme.css")
  *     approved.set("src/test/abanico")
  *     pictures.set(false)   // a library that checks its looks otherwise: abanicoCheck checks builds and accessibility only
+ *     themes.put("Dark", "/acme/dark.css")   // the accessibility rules in this theme too
+ *     textScales.add(2.0)                    // and at twice the text size, where a text cut short warns
+ *     toAccept.put("1.0", "abanico/1.0.txt")  // a list to accept; abanicoRequireAccepted fails until it is accepted
+ *     requireAccepted.add("1.0")
  * }
  * </pre>
  */
@@ -58,6 +63,44 @@ public abstract class AbanicoExtension {
      * @return the property
      */
     public abstract Property<Boolean> getPictures();
+
+    /**
+     * Themes the accessibility rules are checked in too, by name: each its style sheets (classpath resources or files, comma between them),
+     * added after the components' own. Contrast fails most in a dark theme.
+     *
+     * @return the property
+     */
+    public abstract MapProperty<String, String> getThemes();
+
+    /**
+     * Text sizes the accessibility rules are checked at too, as scales of the system's (1.5, 2.0); there, a text cut short is a warning.
+     *
+     * @return the property
+     */
+    public abstract ListProperty<Double> getTextScales();
+
+    /**
+     * Where a person's acceptances of components are kept (the workbench's {@code accepted(file)}), from the project's folder.
+     * {@code abanico/accepted.txt} by default.
+     *
+     * @return the property
+     */
+    public abstract Property<String> getAccepted();
+
+    /**
+     * Lists of components to accept, by name: each a file of component ids, one a line (the workbench's {@code toAccept(name, file)}).
+     *
+     * @return the property
+     */
+    public abstract MapProperty<String, String> getToAccept();
+
+    /**
+     * What abanicoRequireAccepted requires accepted and unchanged: lists of {@link #getToAccept()} by name, or {@code all} for every one of
+     * the workbench's own components. All, by default.
+     *
+     * @return the property
+     */
+    public abstract ListProperty<String> getRequireAccepted();
 
     /**
      * The received pictures' folder. {@code build/abanico} by default.

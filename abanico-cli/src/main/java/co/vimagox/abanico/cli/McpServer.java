@@ -27,7 +27,7 @@ import java.util.concurrent.TimeUnit;
  * --received, --width, --pictures) added, so the agent sees what a person running it sees.
  *
  * <p>There is no tool to approve a picture: a person approves, in Abanico's Checks tab or with {@code abanico approve}. Nor can promote be
- * forced from here.
+ * forced from here, nor a component accepted: {@code acceptance} only reads.
  *
  * <p>With {@code --classpath}, the project's classes are read again when they change; with {@code --compile "./gradlew -q classes"},
  * that command runs before each tool that reads them, and its output is the tool's error when it fails.
@@ -40,9 +40,12 @@ final class McpServer {
             "and checks every variant: it builds, keeps the accessibility rules, and looks like its approved picture.",
             "Start with the guide tool. Read the catalog with manifest, look at a variant with render_variant (with input values of",
             "your own), and run check_variants after each change. Pictures are approved by a person, not by you: say which ones wait",
-            "and why they look right. A component moves to its library with promote_component once every variant passes and is approved.");
+            "and why they look right. A component moves to its library with promote_component once every variant passes and is approved.",
+            "A person accepts a whole component in the workbench; acceptance says which are accepted, changed since, or not yet. You never",
+            "accept one: say which are left, and make them ready for a person to try.");
     /** Server options passed on to every command. */
-    static final List<String> SHARED = Arrays.asList("variants", "stylesheet", "approved", "received", "width", "pictures");
+    static final List<String> SHARED = Arrays.asList("variants", "stylesheet", "approved", "received", "width", "pictures", "accepted", "list",
+            "theme", "text-scale");
     static final int PICTURES = 4;
 
     private final BufferedReader in;
@@ -242,6 +245,10 @@ final class McpServer {
         Map<String, Object> hints = (Map<String, Object>) promote.get("annotations");
         hints.put("destructiveHint", true);
         t.add(promote);
+        t.add(tool("acceptance", "Which components are accepted",
+                "Which of the workbench's own components a person accepted, which changed since (their look is not the one accepted) and "
+                        + "which are not yet, and how far each list to accept is. Only reads: a person accepts, in the workbench.", true,
+                props()));
         t.add(tool("export_site", "Export the catalog as a web site",
                 "Writes the catalog as a static web site: every variant's picture, check status, inputs and outputs.", false,
                 props("out", "string", "The site's folder; build/abanico/site by default.", "title", "string", "The site's title.")));
@@ -283,6 +290,8 @@ final class McpServer {
         } else if ("promote_component".equals(name)) {
             argv.addAll(Arrays.asList("promote", "--package", text(a, "package", true), "--to", text(a, "to", true)));
             if (Boolean.TRUE.equals(a.get("dry_run"))) argv.add("--dry-run");
+        } else if ("acceptance".equals(name)) {
+            argv.addAll(Arrays.asList("accepted", "--json"));
         } else if ("export_site".equals(name)) {
             argv.add("export");
             String outDir = text(a, "out", false), title = text(a, "title", false);

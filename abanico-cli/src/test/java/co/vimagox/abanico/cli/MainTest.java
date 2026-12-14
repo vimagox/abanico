@@ -230,4 +230,42 @@ public class MainTest {
         assertTrue(Files.exists(new Approvals(tmp.getRoot().toPath().resolve("approved"), tmp.getRoot().toPath().resolve("received"))
                 .approvedPicture(new co.vimagox.abanico.Catalog().add(new co.vimagox.abanico.cli.promo.PromoVariants()).findVariant("Promo/Box/Plum"))));
     }
+
+    @Test
+    public void accepted_saysWhereEachComponentStands_andRequireIsTheGate() throws Exception {
+        // JavaFX started, so the version a look is taken on is known
+        assertEquals(0, run(folders("list")));
+        String fx = co.vimagox.abanico.check.LookPrint.version();
+        java.nio.file.Path accepted = tmp.getRoot().toPath().resolve("accepted.txt");
+        java.nio.file.Path list = tmp.getRoot().toPath().resolve("1.0.txt");
+        java.nio.file.Files.write(accepted, java.util.Arrays.asList("Fixture/Field = Ada, 2026-12-13T10:00:00Z"), StandardCharsets.UTF_8);
+        java.nio.file.Files.write(list, java.util.Arrays.asList("Fixture/Field", "# only the field"), StandardCharsets.UTF_8);
+        String[] files = {"--accepted", accepted.toString(), "--list", "1.0=" + list};
+
+        assertEquals(0, run(folders(concat(new String[] {"accepted"}, files))));
+        assertTrue(out, out.contains("1.0: 1 of 1 accepted"));
+        assertTrue(out, out.matches("(?s).*\u2713 Fixture/Field +accepted by Ada on 2026-12-13.*"));
+        // all: the broken one is not accepted
+        assertEquals(1, run(folders(concat(new String[] {"accepted", "--require", "all"}, files))));
+        assertTrue(out, out.matches("(?s).*\u00b7 Fixture/Broken +not accepted yet.*"));
+        assertEquals(0, run(folders(concat(new String[] {"accepted", "--require", "1.0"}, files))));
+        assertEquals(2, run(folders(concat(new String[] {"accepted", "--require", "2.0"}, files))));
+
+        // a look kept that is not the one now: changed since, and the gate fails
+        java.nio.file.Files.write(accepted, java.util.Arrays.asList("Fixture/Field = Ada, 2026-12-13T10:00:00Z, " + fx + ":0000000000000000"),
+                StandardCharsets.UTF_8);
+        assertEquals(1, run(folders(concat(new String[] {"accepted", "--require", "1.0"}, files))));
+        assertTrue(out, out.matches("(?s).*~ Fixture/Field +changed since Ada accepted it on 2026-12-13.*"));
+        // taken on another JavaFX: not compared, not a failure
+        java.nio.file.Files.write(accepted, java.util.Arrays.asList("Fixture/Field = Ada, 2026-12-13T10:00:00Z, fx99:0000000000000000"),
+                StandardCharsets.UTF_8);
+        assertEquals(0, run(folders(concat(new String[] {"accepted", "--require", "1.0", "--json"}, files))));
+        assertTrue(out, out.contains("\"status\": \"accepted-elsewhere\""));
+    }
+
+    private static String[] concat(String[] a, String[] b) {
+        String[] all = java.util.Arrays.copyOf(a, a.length + b.length);
+        System.arraycopy(b, 0, all, a.length, b.length);
+        return all;
+    }
 }

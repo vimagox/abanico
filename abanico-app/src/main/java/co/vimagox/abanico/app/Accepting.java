@@ -4,6 +4,8 @@ import co.vimagox.abanico.Catalog;
 import co.vimagox.abanico.ComponentSpec;
 import co.vimagox.abanico.check.Acceptances;
 import co.vimagox.abanico.check.Approvals;
+import co.vimagox.abanico.check.LookPrint;
+import javafx.application.Platform;
 
 import java.io.IOException;
 import java.nio.file.Path;
@@ -13,10 +15,12 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Supplier;
+import java.util.function.UnaryOperator;
 
 /**
- * Which components a person has accepted, and which the sidebar shows: all, those not yet accepted, a list's, or a list's not yet
- * accepted. Off when the app was given no file ({@link Abanico#accepted}). Only the workbench's own components are accepted.
+ * Which components a person has accepted, which changed since (their look's {@link LookPrint} is not the one kept), and which the sidebar
+ * shows: all, those not yet accepted (or changed since), a list's, or a list's not yet accepted. Off when the app was given no file
+ * ({@link Abanico#accepted}). Only the workbench's own components are accepted.
  */
 final class Accepting {
     static final String ALL = "All components";
@@ -28,15 +32,80 @@ final class Accepting {
     private final Map<String, List<String>> lists = new LinkedHashMap<>();
     private final Supplier<Catalog> catalog;
     private final State state;
+    private final List<String> stylesheets;
+    private final UnaryOperator<String> readFrom;
+    /** Each component's look now, by id: taken a few at a time after the window opens, and again after a reload. */
+    private final Map<String, String> looks = new java.util.HashMap<>();
+    private int warming;
     private Runnable changed = () -> {};
 
-    /** [store]: {@code null} when acceptance is off. */
-    Accepting(Acceptances store, Map<String, Path> listFiles, Supplier<Catalog> catalog, State state) {
+    /**
+     * [store]: {@code null} when acceptance is off. [stylesheets]: the components' sheets, as the variants are shown with; [readFrom]: where
+     * a sheet's content is read from (its source file, when it is edited live).
+     */
+    Accepting(Acceptances store, Map<String, Path> listFiles, Supplier<Catalog> catalog, State state, List<String> stylesheets,
+              UnaryOperator<String> readFrom) {
         this.store = store;
         this.listFiles = new LinkedHashMap<>(listFiles);
         this.catalog = catalog;
         this.state = state;
+        this.stylesheets = new ArrayList<>(stylesheets);
+        this.readFrom = readFrom;
         readLists();
+    }
+
+    /** [c]'s look now, taken at once. */
+    String lookNow(ComponentSpec c) {
+        String look = LookPrint.of(c, stylesheets, readFrom);
+        looks.put(c.id(), look);
+        return look;
+    }
+
+    /** Forgets the looks taken (the code or a sheet changed), and takes them again, a component a pulse, then says so. */
+    void relook() {
+        looks.clear();
+        if (store == null) return;
+        int run = ++warming;
+        List<ComponentSpec> todo = new ArrayList<>();
+        for (ComponentSpec c : catalog.get().components()) if (acceptable(c) && store.of(c.id()) != null) todo.add(c);
+        step(todo, 0, run);
+    }
+
+    private void step(List<ComponentSpec> todo, int i, int run) {
+        if (run != warming) return;
+        if (i >= todo.size()) {
+            if (!todo.isEmpty()) changed.run();
+            return;
+        }
+        Platform.runLater(() -> {
+            if (run != warming) return;
+            try {
+                if (!looks.containsKey(todo.get(i).id())) lookNow(todo.get(i));
+            } catch (RuntimeException e) {
+                System.err.println("Abanico: could not take the look of " + todo.get(i).id() + ": " + e);
+            }
+            step(todo, i + 1, run);
+        });
+    }
+
+    /** Where [c] stands, with its look as last taken (none yet: as accepted); {@code null} when it cannot be accepted here. */
+    Acceptances.Status status(ComponentSpec c) {
+        if (!acceptable(c)) return null;
+        return Acceptances.status(store.of(c.id()), looks.get(c.id()));
+    }
+
+    /** Where [c] stands, its look taken now if it was not yet. */
+    Acceptances.Status statusNow(ComponentSpec c) {
+        if (!acceptable(c)) return null;
+        Acceptances.Acceptance a = store.of(c.id());
+        if (a != null && a.look() != null && !looks.containsKey(c.id())) lookNow(c);
+        return status(c);
+    }
+
+    /** Whether [c] is still to be looked at: not accepted, or changed since. */
+    private boolean toLookAt(ComponentSpec c) {
+        Acceptances.Status s = status(c);
+        return s == Acceptances.Status.NOT_YET || s == Acceptances.Status.CHANGED;
     }
 
     /** Told after each change: an acceptance, a withdrawal, another view. */
@@ -108,11 +177,11 @@ final class Accepting {
         return of(c) != null;
     }
 
-    /** Keeps that the person at the screen accepts [c]. */
+    /** Keeps that the person at the screen accepts [c], as it looks now. */
     void accept(ComponentSpec c) {
         if (!acceptable(c)) return;
         try {
-            store.accept(c.id(), Approvals.approver());
+            store.accept(c.id(), Approvals.approver(), lookNow(c));
         } catch (IOException e) {
             System.err.println("Abanico: could not write " + store.file() + ": " + e.getMessage());
         }
@@ -135,7 +204,7 @@ final class Accepting {
         String v = view();
         if (ALL.equals(v)) return true;
         if (!inScope(c, v)) return false;
-        return !v.equals(NOT_YET) && !v.endsWith(NOT_YET_OF) || !accepted(c);
+        return !v.equals(NOT_YET) && !v.endsWith(NOT_YET_OF) || toLookAt(c);
     }
 
     /** Whether [c] is among the components the view [v] is about: the workbench's own, or a list's. */
@@ -151,17 +220,19 @@ final class Accepting {
         return lists.containsKey(name) ? name : null;
     }
 
-    /** How far the view's components are accepted: "3 of 27 accepted", or a list's, "0.1: 3 of 20 accepted". */
+    /** How far the view's components are accepted: "3 of 27 accepted", a list's "0.1: 3 of 20 accepted", and how many changed since. */
     String progress() {
-        int in = 0, done = 0;
+        int in = 0, done = 0, changedSince = 0;
         String v = view();
         for (ComponentSpec c : catalog.get().components()) {
             if (!inScope(c, v)) continue;
             in++;
-            if (accepted(c)) done++;
+            Acceptances.Status s = status(c);
+            if (s == Acceptances.Status.CHANGED) changedSince++;
+            else if (s != Acceptances.Status.NOT_YET) done++;
         }
         String list = list(v);
-        return (list == null ? "" : list + ": ") + done + " of " + in + " accepted";
+        return (list == null ? "" : list + ": ") + done + " of " + in + " accepted" + (changedSince == 0 ? "" : ", " + changedSince + " changed");
     }
 
     /** The ids a list names that the catalog does not have: a typo, or a component gone. */
@@ -185,7 +256,7 @@ final class Accepting {
         for (int i = 1; i <= order.size(); i++) {
             ComponentSpec c = order.get(Math.floorMod(at + i, order.size()));
             if (c.id().equals(current == null ? null : current.id())) continue;
-            if (inScope(c, v) && !accepted(c) && !c.variants().isEmpty()) return c;
+            if (inScope(c, v) && toLookAt(c) && !c.variants().isEmpty()) return c;
         }
         return null;
     }

@@ -9,6 +9,7 @@ import org.junit.runner.RunWith;
  * approve it in the samples app's Checks tab ({@code ./gradlew :abanico-samples:run}).
  */
 @RunWith(AbanicoRunner.class)
-@AbanicoChecks(stylesheets = "/co/vimagox/abanico/samples/samples.css", except = "Samples/Status/ProgressBar/Broken")
+@AbanicoChecks(stylesheets = "/co/vimagox/abanico/samples/samples.css", except = "Samples/Status/ProgressBar/Broken",
+        themes = "Dark=/co/vimagox/abanico/samples/samples-dark.css", textScales = 2)
 public class SampleChecksTest {
 }

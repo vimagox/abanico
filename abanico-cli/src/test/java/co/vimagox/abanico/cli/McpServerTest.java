@@ -100,6 +100,9 @@ public class McpServerTest {
         for (Object t : (List<?>) result(r.get(1)).get("tools")) names.add((String) ((Map<?, ?>) t).get("name"));
         assertTrue(names.toString(), names.contains("render_variant") && names.contains("check_variants") && names.contains("export_site"));
         assertFalse("a person approves", names.toString().contains("approve"));
+        // acceptance only reads: no tool accepts a component
+        assertTrue(names.toString(), names.contains("acceptance"));
+        for (String n : names) assertFalse(n, n.startsWith("accept") && !n.equals("acceptance"));
 
         assertEquals("three", r.get(2).get("id"));
         assertEquals(-32601.0, ((Map<?, ?>) r.get(3).get("error")).get("code"));

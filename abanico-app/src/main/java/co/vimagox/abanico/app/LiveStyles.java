@@ -39,6 +39,7 @@ final class LiveStyles {
     private int version;
 
     private final boolean on;
+    private Runnable reloaded = () -> {};
 
     LiveStyles(Parent window, List<Path> sourceRoots, boolean on) {
         this.window = window;
@@ -47,6 +48,18 @@ final class LiveStyles {
             Path parent = root.getParent();
             if (parent != null) resourceRoots.add(parent.resolve("resources"));
         }
+    }
+
+    /** Told after a sheet is reloaded. */
+    void onReload(Runnable reloaded) {
+        this.reloaded = reloaded;
+    }
+
+    /** The URL to read [url]'s content from: its source file when it has one, else itself. */
+    String readFrom(String url) {
+        String key = url.indexOf('?') < 0 ? url : url.substring(0, url.indexOf('?'));
+        Path file = find(key);
+        return file != null ? file.toUri().toString() : key;
     }
 
     /** Watches the source files of the sheets under [root], and points them at the latest version of those already changed. */
@@ -148,6 +161,7 @@ final class LiveStyles {
         current.put(file, latest);
         sourceOf.put(file.toUri().toString(), file);
         walk(window);
+        reloaded.run();
         System.err.println("Abanico: reloaded " + file.getFileName());
     }
 }

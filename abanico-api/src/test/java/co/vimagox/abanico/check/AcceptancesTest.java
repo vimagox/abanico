@@ -59,14 +59,28 @@ public class AcceptancesTest {
     }
 
     @Test
-    public void aLine_isReadFromItsLastEquals_andItsLastComma() {
+    public void aLine_isItsIdToTheLastEquals_thenWhoWhenAndItsLook() {
         Acceptances.Acceptance a = Acceptances.parse("  Odd/A = B = Ada, 2026-12-13T10:00:00Z ");
         assertEquals("Odd/A = B", a.component());
         assertEquals("Ada", a.by());
         assertEquals("2026-12-13T10:00:00Z", a.at());
+        assertNull(a.look());
+        Acceptances.Acceptance b = Acceptances.parse("A/B = Ada, 2026-12-13T10:00:00Z, fx8:0123456789abcdef");
+        assertEquals("Ada", b.by());
+        assertEquals("fx8:0123456789abcdef", b.look());
         assertNull(Acceptances.parse("# a comment"));
         assertNull(Acceptances.parse("no equals here"));
         assertEquals("", Acceptances.parse("A = Ada").at());
+    }
+
+    @Test
+    public void aComponent_isChangedSinceAccepted_onlyWhenItsLookDiffers_onTheSameJavaFx() {
+        Acceptances.Acceptance a = new Acceptances.Acceptance("A", "Ada", "2026-12-13T10:00:00Z", "fx8:aaaa");
+        assertEquals(Acceptances.Status.NOT_YET, Acceptances.status(null, "fx8:aaaa"));
+        assertEquals(Acceptances.Status.ACCEPTED, Acceptances.status(a, "fx8:aaaa"));
+        assertEquals(Acceptances.Status.CHANGED, Acceptances.status(a, "fx8:bbbb"));
+        assertEquals(Acceptances.Status.ACCEPTED_ELSEWHERE, Acceptances.status(a, "fx21:bbbb"));
+        assertEquals(Acceptances.Status.ACCEPTED, Acceptances.status(new Acceptances.Acceptance("A", "Ada", ""), "fx8:bbbb"));
     }
 
     @Test

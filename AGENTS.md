@@ -24,7 +24,11 @@ Abanico serves both: a change for one must not break the other (above all, the p
 
 In both, a person can **accept** a whole component once they have tried it in the workbench (`Abanico.create().accepted(file)`, lists
 to go through with `.toAccept(name, file)`; `Acceptances` in `abanico-api`). Accepting says the component is right as it is; what it
-holds back (a release, a promote, nothing) is each repository's rule, and it has nothing to do with publishing.
+holds back (a release, a promote, nothing) is each repository's rule, and it has nothing to do with publishing. Each acceptance keeps the
+look's fingerprint (`LookPrint`): the colours JavaFX resolved, the nodes' classes and states, the style sheets' content, never sizes or
+fonts as drawn (they differ between systems), compared only on the same JavaFX. A different one is "changed since accepted", in the
+workbench and in `abanico accepted` (`abanicoRequireAccepted`, the gate a release can depend on). The workbench and the command line
+take it the same way: change one, change both.
 
 Building a component *with* Abanico (not working on Abanico): follow [docs/guide.md](docs/guide.md) (`./gradlew abanicoGuide`). The guide
 is the CLI's resource `guide.md`; keep the two the same.
@@ -102,7 +106,7 @@ Look at the PNGs after a change to the app's look: they are the quickest way to 
 
 - A tool runs the command of the same name (`McpServer.call` builds its command line): add a command first, then its tool.
 - Nothing but protocol on stdout: `Main.main` sends `System.out` to stderr while the server runs.
-- No tool approves a picture, accepts a component or forces a promote. Keep it so.
+- No tool approves a picture, accepts a component or forces a promote. Keep it so: `acceptance` only reads.
 
 ## The site and the docs
 

@@ -68,7 +68,9 @@ public final class AbanicoWindow extends BorderPane {
                 : new LiveCode(LiveCode.roots(System.getProperty("java.class.path"), Catalog.class, AbanicoWindow.class),
                 app != null ? app : AbanicoWindow.class.getClassLoader(), loader -> javafx.application.Platform.runLater(() -> reload(loader)));
         this.plugins = new Plugins(this, settings.plugins);
-        this.accepting = new Accepting(settings.acceptances, settings.toAccept, () -> catalog, state);
+        this.accepting = new Accepting(settings.acceptances, settings.toAccept, () -> catalog, state, settings.stylesheets, styles::readFrom);
+        // a sheet saved, or the code built again: the looks are taken again, to tell what changed since it was accepted
+        styles.onReload(accepting::relook);
         for (String list : accepting.listNames()) {
             for (String id : accepting.unknown(list)) System.err.println("Abanico: the list " + list + " names " + id + ", which the catalog does not have");
         }
@@ -148,6 +150,7 @@ public final class AbanicoWindow extends BorderPane {
 
         String last = state.get("open", null);
         if (last != null && catalog.find(last) != null) open(last); else home();
+        accepting.relook();
         if (code != null) code.start();
     }
 
@@ -165,6 +168,7 @@ public final class AbanicoWindow extends BorderPane {
         Thread.currentThread().setContextClassLoader(loader);
         catalog = fresh;
         accepting.reread();
+        accepting.relook();
         String query = sidebar.search().getText();
         double[] dividers = split.getDividerPositions();
         sidebar = new Sidebar(catalog, this::open, this::home, consoleButton, themeButton, settings.brand, accepting);

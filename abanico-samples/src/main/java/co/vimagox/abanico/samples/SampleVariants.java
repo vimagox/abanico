@@ -40,7 +40,8 @@ public final class SampleVariants implements VariantSet {
             b.setContentDisplay(javafx.scene.control.ContentDisplay.RIGHT);
             return b;
         }).minHeight(60);
-        badge.variant(new BadgeLong());
+        // it cuts its text on purpose, so a text cut short at a larger size is no finding
+        badge.variant(new BadgeLong()).allow(co.vimagox.abanico.check.Accessibility.TEXT_CUT);
         badge.variantWith("Any text", ctx -> {
             Badge b = new Badge("");
             b.textProperty().bind(ctx.text("Text", "in review"));
