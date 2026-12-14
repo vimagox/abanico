@@ -39,7 +39,8 @@ On the command line, `--theme Dark=/com/acme/acme-dark.css` and `--text-scale 2`
 (`[Dark] contrast: ...`, `[200% text] text-cut: ...`) and is not said again when the variant already has it as it starts. With larger
 text, one more rule warns: **`text-cut`**, a label, button or other labeled that shows only part of its text, ended by an ellipsis
 (WCAG 1.4.4: text can grow to 200% without losing content). A variant that cuts its text on purpose says so, and allows it:
-`.allow(Accessibility.TEXT_CUT)`. The picture is taken as the variant starts, never in a theme or at another size.
+`.allow(Accessibility.TEXT_CUT)`. The variant is made again for each theme and size, in it from the start, as an app starts in its
+theme. The picture is taken as the variant starts, never in a theme or at another size.
 
 ## Looks without pictures
 

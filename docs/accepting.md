@@ -43,8 +43,9 @@ accepted; another library's are there to look at.
 ## In the window
 
 - **On a component's page**, under its description: **Accept as** your name, or who accepted it and when, with **Withdraw** to take it
-  back. When its look changed since, the page says so, with **Accept again**. **Next to accept** opens the next component that is not
-  yet accepted, or changed since.
+  back. When its look changed since, the page says which variants changed (or that only its style sheets did), with **Accept again**,
+  and each of those variants' cards says *changed since accepted*. **Next to accept** opens the next component to look at: one changed
+  since first, then one not yet accepted; **Previous** goes back to where you pressed it.
 - **In the tree**, an accepted component has a check after its name, and one whose look changed since says *changed*.
 - **Show**, under the search, picks what the tree shows: all components, those not yet accepted (or changed since), a list's, or a
   list's not yet accepted. The foot of the sidebar says how far they are: `1.0: 12 of 27 accepted, 2 changed`.
@@ -56,11 +57,11 @@ The name is your system's user name, or `-Dabanico.approver=...` when the workbe
 `abanico/accepted.txt`, written by Accept and Withdraw, one line a component, sorted, so a change is one line in a diff:
 
 ```
-Controls/Buttons/AcmeButton = Ada, 2026-12-13T10:02:11Z, fx8:4f1c0a9e7d2b8c31
-Controls/Fields/AcmeField = Ada, 2026-12-13T10:14:40Z, fx8:a07e55d21c9b0f42
+Controls/Buttons/AcmeButton = Ada, 2026-12-13T10:02:11Z, fx8:4f1c0a9e7d2b8c31/sheets=9a0c11e4/3b7d2a=51e0c9d2/c04f18=0f2a7b63
+Controls/Fields/AcmeField = Ada, 2026-12-13T10:14:40Z, fx8:a07e55d21c9b0f42/sheets=9a0c11e4/77e1a0=c3d94f10
 ```
 
-The last part is the component's look when it was accepted, below.
+The last part is the component's look when it was accepted (below): the whole, then its style sheets, then each variant.
 
 A list, written by hand (or by an agent): the components' ids, one a line, `#` for comments.
 
@@ -87,7 +88,9 @@ record of who looked at what, and a pull request shows them.
 An acceptance keeps a fingerprint of the component's look. Every variant is built as it starts, and the fingerprint reads, for each of
 its nodes, its class, style classes, id, inline style and states (pseudo-classes); the colours JavaFX resolved for its fills, borders,
 text and shapes; and the content of every style sheet that applies (the components' own, a control's). When any of that is different,
-the component **changed since accepted**: the workbench says so, and it is to be looked at again.
+the component **changed since accepted**: the workbench says so, and it is to be looked at again. The fingerprint keeps a part for each
+variant and one for the style sheets, so it also says which variants look different now, or that only a sheet changed (a size, which is
+not read, or a rule no variant shows).
 
 Sizes, places, fonts as drawn and the text itself are not read: they differ from one system to another, and the same component on a Mac
 and on Linux has the same fingerprint. Colours can differ between JavaFX versions (Modena changes), so a fingerprint names its version
@@ -104,7 +107,7 @@ sheet, asks for a person again.
 ```text
 1.0: 25 of 27 accepted, 1 changed since
   ✓ Controls/Fields/AcmeField        accepted by Ada on 2026-12-13
-  ~ Controls/Buttons/AcmeButton      changed since Ada accepted it on 2026-12-13: to look at again
+  ~ Controls/Buttons/AcmeButton      changed since Ada accepted it on 2026-12-13 (the variant Disabled): to look at again
   · Feedback/AcmeNotice              not accepted yet
 ```
 
@@ -122,7 +125,11 @@ abanico {
 tasks.named("publish") { dependsOn(":workbench:abanicoRequireAccepted") }
 ```
 
-Without Gradle: `abanico accepted --accepted abanico/accepted.txt --list 1.0=abanico/1.0.txt [--require 1.0] [--json]`.
+Without Gradle: `abanico accepted --accepted abanico/accepted.txt --list 1.0=abanico/1.0.txt [--require 1.0] [--json]`. With `--json`,
+a component changed since has `changedVariants` and `sheetsChanged`.
+
+The exported catalog (`abanicoExport`) says it too, when the file of acceptances is there: *Accepted* on each accepted component (by
+whom and when, on hover), *Changed since accepted* or *Not accepted yet* on the others, and how many are accepted at the top.
 
 ## With an AI agent
 

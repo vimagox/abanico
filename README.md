@@ -229,7 +229,7 @@ Abanico.create()
 **Show** (under the search) picks all components, those not yet accepted, a list's, or a list's not yet accepted; the foot says how far
 it is (`1.0: 12 of 27 accepted`), and each page has **Next to accept**. An acceptance keeps a fingerprint of the component's look (the
 colours JavaFX resolved, the nodes' classes and states, the style sheets' content): when the look changes, the component is *changed
-since accepted* until a person accepts it again. `abanicoAccepted` reports it all, and `abanicoRequireAccepted` fails while a list is
+since accepted*, with the variants that changed, until a person accepts it again. `abanicoAccepted` reports it all, and `abanicoRequireAccepted` fails while a list is
 not accepted, so a release can depend on it. Accepting is not publishing: what it holds back (a release, a promote, nothing) is your
 repository's rule. No command or agent tool accepts a component. See [Accepting components](docs/accepting.md).
 
@@ -256,7 +256,7 @@ abanico {
 | `abanicoRequireAccepted` | fails unless the components of `abanico { requireAccepted }` are accepted and unchanged: for a release to depend on |
 | `abanicoNew`        | a new component's files (the component, its variants, their registration, a test): `-Pcomponent=Status/Badge -Ppackage=com.acme.badge` |
 | `abanicoPromote`    | moves a component that passes its checks and has its pictures approved, with its tests, from the workbench to its library; its variants stay: `-Ppackage=com.acme.badge -Pto=../acme-components [-PdryRun=true]` |
-| `abanicoExport`     | the catalog as a static web site (`build/abanico/site`): every variant's picture, checks, inputs and outputs: `[-Ptitle=name]` |
+| `abanicoExport`     | the catalog as a static web site (`build/abanico/site`): every variant's picture, checks, inputs and outputs, and which components a person accepted: `[-Ptitle=name]` |
 | `abanicoMcp`        | writes `build/abanico/mcp/abanico-mcp`, an MCP server for AI agents (below)                                    |
 | `abanicoGuide`      | [how to build a component with Abanico](docs/guide.md), step by step                                           |
 

@@ -34,7 +34,7 @@ abanico {
 | `abanicoRequireAccepted` | fails unless `requireAccepted` (lists, or `all`) is accepted and unchanged: for a release to depend on |
 | `abanicoNew` | a new component's files: `-Pcomponent=Status/Pill -Ppackage=com.acme.pill` |
 | `abanicoPromote` | moves a done component, with its tests, to its library: `-Ppackage=com.acme.pill -Pto=../acme-components [-PdryRun=true] [-Pforce=true]` |
-| `abanicoExport` | the catalog as a static web site, in `build/abanico/site`: `[-Ptitle=name]` |
+| `abanicoExport` | the catalog as a static web site, in `build/abanico/site`: `[-Ptitle=name]`; with `accepted.txt`, which components a person accepted |
 | `abanicoMcp` | writes `build/abanico/mcp/abanico-mcp`, an MCP server for agents: see [With AI agents](agents.md) |
 | `abanicoGuide` | [how to build a component](guide.md), step by step |
 
