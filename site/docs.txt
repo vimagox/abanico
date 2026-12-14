@@ -6,6 +6,7 @@ Build
 guide.md
 variants.md
 checks.md
+accepting.md
 libraries.md
 Tools
 command-line.md

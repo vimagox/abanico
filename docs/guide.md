@@ -60,6 +60,10 @@ The workbench's tests then check each state's look from the styles JavaFX resolv
 fill and text colours of each state, and `ResolvedLook.assertLooksApart` so no two states look the same. They go in the workbench, not the
 library, so the library depends on nothing but JavaFX.
 
+Then the person accepts the whole component, when the workbench keeps acceptances (`.accepted("abanico/accepted.txt")`): its page has
+**Accept**, and the tree marks it. An agent never accepts: it can write a list of the components to accept (`.toAccept(name, file)`, their
+ids one a line) and read `accepted.txt` to say what is left. Accepting is not publishing; what it holds back is the repository's rule.
+
 ## 6. Promote it
 
 In an app repository, the component moves from the workbench to its library. (In a library repository, where the component is already
@@ -78,7 +82,8 @@ It is promoted into the app's screens module, not into a library, unless several
 `./gradlew abanicoMcp` writes `build/abanico/mcp/abanico-mcp`, an MCP server for the project, and prints the lines to add to the agent's
 MCP settings. Its tools are these steps: `guide`, `list_variants`, `manifest`, `render_variant` (a picture the agent can see),
 `check_variants` (with pictures of what changed), `new_component`, `promote_component` and `export_site`. It compiles the project before
-each tool that reads it, and reads the classes again, so the agent sees its last edit. There is no tool to approve a picture: a person does.
+each tool that reads it, and reads the classes again, so the agent sees its last edit. There is no tool to approve a picture or to accept a
+component: a person does.
 
 ## Share it
 

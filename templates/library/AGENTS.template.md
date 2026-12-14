@@ -38,7 +38,9 @@ A component is written in place in `library/`, in its final package, with its te
 - **Accessibility findings are fixed in the component or the variant** (a label, an accessible text, a colour), not allowed away.
 - **Java 8 source** in `library/` and `workbench/`, as long as the library supports Java 8: no `var`, records, text blocks,
   `List.of`, switch expressions or `String.repeat`. **JavaFX API only**: no `com.sun.*`. JavaFX stays `compileOnly`.
-- A person looks at the workbench, on each JavaFX it supports, before a release: agents never decide a look is right.
+- A person looks at the workbench, on each JavaFX it supports, before a release, and **accepts** each component there (Accept, kept
+  in `workbench/abanico/accepted.txt`): agents never decide a look is right, and never write that file. An agent may write a list of
+  the components to accept (`.toAccept(name, file)`, their ids one a line) and say which are not yet accepted.
 - **The workbench a person has open follows your builds** (style sheets as saved, classes once compiled). It is for the person to
   see your change; it is not a check. What decides is `./gradlew build` and `:workbench:abanicoCheck`, each in a fresh JVM.
 

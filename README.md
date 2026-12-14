@@ -23,7 +23,7 @@ running, with its description and its source. It runs on **Java 8 and on Java 11
 
 ## Status
 
-`0.1.0`, on Maven Central. Early: the API may change before 1.0. What is here is phases 1 to 6 of the [roadmap](#roadmap). The docs are in [docs/](docs), and on [the site](https://vimagox.co/abanico/docs/getting-started.html).
+`0.2.0`, on Maven Central. Early: the API may change before 1.0. What is here is phases 1 to 8 of the [roadmap](#roadmap). The docs are in [docs/](docs), and on [the site](https://vimagox.co/abanico/docs/getting-started.html).
 
 ## Get it
 
@@ -33,15 +33,15 @@ On Maven Central, group `co.vimagox.abanico`; the Gradle plugin is there too, no
 // settings.gradle.kts
 pluginManagement {
     repositories { mavenCentral(); gradlePluginPortal() }
-    plugins { id("co.vimagox.abanico") version "0.1.0" }
+    plugins { id("co.vimagox.abanico") version "0.2.0" }
 }
 
 // build.gradle.kts
 plugins { id("co.vimagox.abanico") }
 repositories { mavenCentral() }
 dependencies {
-    implementation("co.vimagox.abanico:abanico-app:0.1.0")      // the window
-    testImplementation("co.vimagox.abanico:abanico-test:0.1.0") // the checks as JUnit tests, ResolvedLook
+    implementation("co.vimagox.abanico:abanico-app:0.2.0")      // the window
+    testImplementation("co.vimagox.abanico:abanico-test:0.2.0") // the checks as JUnit tests, ResolvedLook
 }
 ```
 
@@ -209,6 +209,24 @@ Colours are `#RRGGBB` (`#RRGGBBAA` when not opaque). Modena draws most borders a
 stroke, or else the first fill drawn at its edge (`borderFrom()` says which); a gradient's colour is its last stop, and `fills()` names
 every stop. It works the same on JavaFX 8 and on OpenJFX 17, 21 and 25.
 
+## Accepting components
+
+Checks say a variant builds, keeps the accessibility rules and looks as it did; a person says a component is *right*. Give the workbench a
+file to keep acceptances in, and each component's page has **Accept**: you try every variant (light and dark, the keyboard alone, larger
+text) and accept the whole component. The tree marks what is accepted, and a list (a release, a milestone) can be gone through one
+component after the other:
+
+```java
+Abanico.create()
+        .accepted("abanico/accepted.txt")      // one line a component: who accepted it, and when; commit it
+        .toAccept("1.0", "abanico/1.0.txt")    // the ids of the components to accept for 1.0, one a line
+        ...
+```
+
+**Show** (under the search) picks all components, those not yet accepted, a list's, or a list's not yet accepted; the foot says how far
+it is (`1.0: 12 of 27 accepted`), and each page has **Next to accept**. Accepting is not publishing: what it holds back (a release, a
+promote, nothing) is your repository's rule. No command or agent tool accepts a component. See [Accepting components](docs/accepting.md).
+
 ## From the command line and Gradle
 
 The `co.vimagox.abanico` Gradle plugin runs Abanico's command line (`abanico-cli`) with your project's classes, headless:
@@ -247,8 +265,8 @@ Without Gradle, `co.vimagox.abanico.cli.Main` takes the same commands (`help` li
 Its tools are the commands: `guide`, `list_variants`, `manifest`, `render_variant` (with input values; the agent sees the picture),
 `check_variants` (with a picture of each change, pink where it differs), `new_component`, `promote_component` and `export_site`. Before each
 tool that reads the project it compiles it, and it reads the classes again when they changed, so the agent sees its last edit without a
-restart; a compile error is the tool's answer. There is no tool to approve a picture, and promote cannot be forced from it: a person
-approves.
+restart; a compile error is the tool's answer. There is no tool to approve a picture or accept a component, and promote cannot be forced
+from it: a person approves and accepts.
 
 ## Show them
 
@@ -446,6 +464,8 @@ Abanico depends on JavaFX at compile time only: your application brings the Java
 
 7. **For libraries**: checks without pictures (`pictures.set(false)`, `ResolvedLook` for each state's look), an app's own brand,
    another library's variants in a workbench, and on Maven Central (0.1.0). Done.
+8. **Accepting components**: a person accepts a whole component in the workbench, the tree shows what is accepted, and lists (a release, a
+   milestone) are gone through one component after the other (0.2.0). Done.
 
 What may come next, as proposals: [PLAN.md](PLAN.md).
 
