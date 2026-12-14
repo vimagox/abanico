@@ -40,7 +40,9 @@ A component is written in place in `library/`, in its final package, with its te
   `List.of`, switch expressions or `String.repeat`. **JavaFX API only**: no `com.sun.*`. JavaFX stays `compileOnly`.
 - A person looks at the workbench, on each JavaFX it supports, before a release, and **accepts** each component there (Accept, kept
   in `workbench/abanico/accepted.txt`): agents never decide a look is right, and never write that file. An agent may write a list of
-  the components to accept (`.toAccept(name, file)`, their ids one a line) and say which are not yet accepted.
+  the components to accept (`.toAccept(name, file)`, their ids one a line) and say which are not yet accepted. The name an acceptance
+  keeps is `abanico.approver` (in the person's `~/.gradle/gradle.properties`), else their system's user name; it is public with the
+  file and the exported catalog.
 - **The workbench a person has open follows your builds** (style sheets as saved, classes once compiled). It is for the person to
   see your change; it is not a check. What decides is `./gradlew build` and `:workbench:abanicoCheck`, each in a fresh JVM.
 

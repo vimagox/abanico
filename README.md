@@ -221,7 +221,7 @@ component after the other:
 
 ```java
 Abanico.create()
-        .accepted("abanico/accepted.txt")      // one line a component: who accepted it, and when; commit it
+        .accepted("abanico/accepted.txt")      // one line a component: who accepted it (-Dabanico.approver, else your user name), and when; commit it
         .toAccept("1.0", "abanico/1.0.txt")    // the ids of the components to accept for 1.0, one a line
         ...
 ```

@@ -25,4 +25,7 @@ application {
 tasks.named<JavaExec>("run") {
     // the Source tab reads the variants from here
     workingDir = projectDir
+    // the name an acceptance keeps, public with accepted.txt: abanico.approver=your-handle in ~/.gradle/gradle.properties (else the
+    // system's user name)
+    providers.gradleProperty("abanico.approver").orNull?.let { systemProperty("abanico.approver", it) }
 }

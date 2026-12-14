@@ -63,7 +63,8 @@ fill and text colours of each state, and `ResolvedLook.assertLooksApart` so no t
 library, so the library depends on nothing but JavaFX.
 
 Then the person accepts the whole component, when the workbench keeps acceptances (`.accepted("abanico/accepted.txt")`): its page has
-**Accept**, and the tree marks it. An agent never accepts: it can write a list of the components to accept (`.toAccept(name, file)`, their
+**Accept**, and the tree marks it. The name kept is `-Dabanico.approver`, else the system's user name, and it is public with
+`accepted.txt` and the exported catalog: set it to a name meant to be seen. An agent never accepts: it can write a list of the components to accept (`.toAccept(name, file)`, their
 ids one a line) and say what is left (`acceptance`, or `./gradlew abanicoAccepted`). An acceptance keeps the look's fingerprint: a change
 of the look makes it *changed since accepted* (the page names the variants that changed) until a person accepts it again, and `abanicoRequireAccepted` fails until then. Accepting is
 not publishing; what it holds back is the repository's rule.

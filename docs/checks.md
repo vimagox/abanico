@@ -93,7 +93,8 @@ Abanico.create().checks("src/test/abanico", "build/abanico")...
 
 Each variant's **Checks** tab says where it stands (approved, changed, new), shows the approved, received and diff pictures at full size,
 and the rules it breaks as it is shown now. **Approve** keeps the received picture in `src/test/abanico`, with a record beside it: who,
-when, the picture's hash and the input values. Commit both.
+when, the picture's hash and the input values. Commit both. The *who* is `-Dabanico.approver`, else your system's user name, and it is
+public with the repository: set it as for [accepting](accepting.md).
 
 `./gradlew abanicoApprove -Pvariant=... -Papprover=name` does the same from the command line, for a person who looked at the picture. To
 start a library that already has many variants, `-Dabanico.approve=new` on the tests approves every picture that has none yet; a changed

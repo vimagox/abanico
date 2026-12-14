@@ -50,7 +50,11 @@ accepted; another library's are there to look at.
 - **Show**, under the search, picks what the tree shows: all components, those not yet accepted (or changed since), a list's, or a
   list's not yet accepted. The foot of the sidebar says how far they are: `1.0: 12 of 27 accepted, 2 changed`.
 
-The name is your system's user name, or `-Dabanico.approver=...` when the workbench starts, the same as for approving pictures.
+**The name kept** is `-Dabanico.approver=...` when the workbench starts, else your system's user name: the same as for approving pictures.
+It is written into `accepted.txt`, which you commit, and the exported catalog shows it (*Accepted by ...*), so in a public repository or
+catalog it is public. Set it to the name you want seen: in `~/.gradle/gradle.properties`, `abanico.approver=your-handle`, given to the
+workbench's `run` task (`systemProperty("abanico.approver", ...)`, as the library template does), or `-Dabanico.approver` in your IDE's
+run configuration.
 
 ## The files
 
