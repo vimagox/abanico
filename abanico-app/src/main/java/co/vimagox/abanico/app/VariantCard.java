@@ -63,6 +63,12 @@ final class VariantCard extends VBox {
     private final javafx.beans.property.DoubleProperty unfolded = new javafx.beans.property.SimpleDoubleProperty(1);
     /** Holds the body at its own height and shows the part [unfolded] says, from the top, so the title above never moves. */
     private final Pane drawer = new Pane(body) {
+        // its height follows its width (a description wraps to more lines in a narrower card): the card measures it at its own width
+        @Override
+        public javafx.geometry.Orientation getContentBias() {
+            return javafx.geometry.Orientation.HORIZONTAL;
+        }
+
         @Override
         protected double computePrefHeight(double width) {
             return body.prefHeight(width) * unfolded.get();
