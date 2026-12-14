@@ -47,6 +47,8 @@ Tests make a variant with values of their own and read what it put out:
 
 Every variant must build and lay out, keep the accessibility rules (a name for every button, a label for every field, contrast for text),
 and be its approved picture. Fix what fails in the component or the variant: a label (`Label.setLabelFor`), an accessible text, a colour.
+With `themes` and `textScales` set (`abanico { themes.put("Dark", ...); textScales.add(2.0) }`), the rules run again in each theme and at
+each size: a finding says where (`[Dark] contrast`), and a text cut short at a larger size warns (`text-cut`).
 
 ## 5. A person looks at it
 
@@ -62,7 +64,9 @@ library, so the library depends on nothing but JavaFX.
 
 Then the person accepts the whole component, when the workbench keeps acceptances (`.accepted("abanico/accepted.txt")`): its page has
 **Accept**, and the tree marks it. An agent never accepts: it can write a list of the components to accept (`.toAccept(name, file)`, their
-ids one a line) and read `accepted.txt` to say what is left. Accepting is not publishing; what it holds back is the repository's rule.
+ids one a line) and say what is left (`acceptance`, or `./gradlew abanicoAccepted`). An acceptance keeps the look's fingerprint: a change
+of the look makes it *changed since accepted* until a person accepts it again, and `abanicoRequireAccepted` fails until then. Accepting is
+not publishing; what it holds back is the repository's rule.
 
 ## 6. Promote it
 
@@ -81,7 +85,7 @@ It is promoted into the app's screens module, not into a library, unless several
 
 `./gradlew abanicoMcp` writes `build/abanico/mcp/abanico-mcp`, an MCP server for the project, and prints the lines to add to the agent's
 MCP settings. Its tools are these steps: `guide`, `list_variants`, `manifest`, `render_variant` (a picture the agent can see),
-`check_variants` (with pictures of what changed), `new_component`, `promote_component` and `export_site`. It compiles the project before
+`check_variants` (with pictures of what changed), `new_component`, `promote_component`, `acceptance` (it only reads) and `export_site`. It compiles the project before
 each tool that reads it, and reads the classes again, so the agent sees its last edit. There is no tool to approve a picture or to accept a
 component: a person does.
 

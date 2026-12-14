@@ -168,6 +168,9 @@ Each variant must:
 3. **Be its approved picture.** The checks take a picture of it and compare it with the approved one, within a tolerance. A changed picture
    fails, with the approved, received and diff pictures named in the message. A variant that moves (an animation) has `.picture(false)`.
 
+The rules can run again in your themes and at larger text sizes (`abanico { themes.put("Dark", "/acme/dark.css"); textScales.add(2.0) }`,
+or `@AbanicoChecks(themes = ..., textScales = ...)`), where contrast fails in the dark and a label is cut short (`text-cut`, a warning).
+
 A variant with no approved picture yet is **skipped**, not failed: a person approves it. Open Abanico with the same folders:
 
 ```java
@@ -224,8 +227,11 @@ Abanico.create()
 ```
 
 **Show** (under the search) picks all components, those not yet accepted, a list's, or a list's not yet accepted; the foot says how far
-it is (`1.0: 12 of 27 accepted`), and each page has **Next to accept**. Accepting is not publishing: what it holds back (a release, a
-promote, nothing) is your repository's rule. No command or agent tool accepts a component. See [Accepting components](docs/accepting.md).
+it is (`1.0: 12 of 27 accepted`), and each page has **Next to accept**. An acceptance keeps a fingerprint of the component's look (the
+colours JavaFX resolved, the nodes' classes and states, the style sheets' content): when the look changes, the component is *changed
+since accepted* until a person accepts it again. `abanicoAccepted` reports it all, and `abanicoRequireAccepted` fails while a list is
+not accepted, so a release can depend on it. Accepting is not publishing: what it holds back (a release, a promote, nothing) is your
+repository's rule. No command or agent tool accepts a component. See [Accepting components](docs/accepting.md).
 
 ## From the command line and Gradle
 
@@ -246,6 +252,8 @@ abanico {
 | `abanicoRender`     | a variant as a picture: `-Pvariant="Status/Badge/Any text" -Pset="Text=Late,Tone=WARNING" [-Pout=file.png]`    |
 | `abanicoCheck`      | every variant checked, as the JUnit runner does; fails when one fails (`-Ponly=Status/Badge`). With `abanico { pictures.set(false) }`, no pictures: builds and accessibility only |
 | `abanicoApprove`    | keeps a variant's received picture as approved: `-Pvariant=... [-Papprover=name]`                              |
+| `abanicoAccepted`   | which components a person accepted, which changed since, which are not yet (below)                             |
+| `abanicoRequireAccepted` | fails unless the components of `abanico { requireAccepted }` are accepted and unchanged: for a release to depend on |
 | `abanicoNew`        | a new component's files (the component, its variants, their registration, a test): `-Pcomponent=Status/Badge -Ppackage=com.acme.badge` |
 | `abanicoPromote`    | moves a component that passes its checks and has its pictures approved, with its tests, from the workbench to its library; its variants stay: `-Ppackage=com.acme.badge -Pto=../acme-components [-PdryRun=true]` |
 | `abanicoExport`     | the catalog as a static web site (`build/abanico/site`): every variant's picture, checks, inputs and outputs: `[-Ptitle=name]` |
@@ -263,7 +271,8 @@ Without Gradle, `co.vimagox.abanico.cli.Main` takes the same commands (`help` li
 ```
 
 Its tools are the commands: `guide`, `list_variants`, `manifest`, `render_variant` (with input values; the agent sees the picture),
-`check_variants` (with a picture of each change, pink where it differs), `new_component`, `promote_component` and `export_site`. Before each
+`check_variants` (with a picture of each change, pink where it differs), `new_component`, `promote_component`, `acceptance` (it only
+reads) and `export_site`. Before each
 tool that reads the project it compiles it, and it reads the classes again when they changed, so the agent sees its last edit without a
 restart; a compile error is the tool's answer. There is no tool to approve a picture or accept a component, and promote cannot be forced
 from it: a person approves and accepts.

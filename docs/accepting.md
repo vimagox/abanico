@@ -43,10 +43,11 @@ accepted; another library's are there to look at.
 ## In the window
 
 - **On a component's page**, under its description: **Accept as** your name, or who accepted it and when, with **Withdraw** to take it
-  back. **Next to accept** opens the next component that is not yet accepted.
-- **In the tree**, an accepted component has a check after its name.
-- **Show**, under the search, picks what the tree shows: all components, those not yet accepted, a list's, or a list's not yet accepted.
-  The foot of the sidebar says how far they are: `1.0: 12 of 27 accepted`.
+  back. When its look changed since, the page says so, with **Accept again**. **Next to accept** opens the next component that is not
+  yet accepted, or changed since.
+- **In the tree**, an accepted component has a check after its name, and one whose look changed since says *changed*.
+- **Show**, under the search, picks what the tree shows: all components, those not yet accepted (or changed since), a list's, or a
+  list's not yet accepted. The foot of the sidebar says how far they are: `1.0: 12 of 27 accepted, 2 changed`.
 
 The name is your system's user name, or `-Dabanico.approver=...` when the workbench starts, the same as for approving pictures.
 
@@ -55,9 +56,11 @@ The name is your system's user name, or `-Dabanico.approver=...` when the workbe
 `abanico/accepted.txt`, written by Accept and Withdraw, one line a component, sorted, so a change is one line in a diff:
 
 ```
-Controls/Buttons/AcmeButton = Ada, 2026-12-13T10:02:11Z
-Controls/Fields/AcmeField = Ada, 2026-12-13T10:14:40Z
+Controls/Buttons/AcmeButton = Ada, 2026-12-13T10:02:11Z, fx8:4f1c0a9e7d2b8c31
+Controls/Fields/AcmeField = Ada, 2026-12-13T10:14:40Z, fx8:a07e55d21c9b0f42
 ```
+
+The last part is the component's look when it was accepted, below.
 
 A list, written by hand (or by an agent): the components' ids, one a line, `#` for comments.
 
@@ -79,9 +82,50 @@ record of who looked at what, and a pull request shows them.
 4. **Accept** it, or note what is wrong and leave it. **Next to accept** opens the next.
 5. When the foot says the list is done, commit `accepted.txt`.
 
-A component changed after it was accepted is to be looked at again: **Withdraw** it, or ask for that in the review of the change.
+## Changed since accepted
+
+An acceptance keeps a fingerprint of the component's look. Every variant is built as it starts, and the fingerprint reads, for each of
+its nodes, its class, style classes, id, inline style and states (pseudo-classes); the colours JavaFX resolved for its fills, borders,
+text and shapes; and the content of every style sheet that applies (the components' own, a control's). When any of that is different,
+the component **changed since accepted**: the workbench says so, and it is to be looked at again.
+
+Sizes, places, fonts as drawn and the text itself are not read: they differ from one system to another, and the same component on a Mac
+and on Linux has the same fingerprint. Colours can differ between JavaFX versions (Modena changes), so a fingerprint names its version
+(`fx8`) and is compared only with one taken on the same; one taken on another version is shown as accepted, *not compared here*.
+Variants without a picture (`.picture(false)`, those that move) are left out.
+
+A change that keeps the look (a fix in the behaviour, a refactoring) keeps the acceptance. A change of the look, even one rule in a style
+sheet, asks for a person again.
+
+## The report, and a gate for a release
+
+`abanicoAccepted` says where each component stands, for every list too:
+
+```text
+1.0: 25 of 27 accepted, 1 changed since
+  ✓ Controls/Fields/AcmeField        accepted by Ada on 2026-12-13
+  ~ Controls/Buttons/AcmeButton      changed since Ada accepted it on 2026-12-13: to look at again
+  · Feedback/AcmeNotice              not accepted yet
+```
+
+`abanicoRequireAccepted` fails unless every component of the lists you name is accepted and unchanged: a release can depend on it.
+
+```kotlin
+// workbench/build.gradle.kts: the same files as the workbench's main
+abanico {
+    accepted.set("abanico/accepted.txt")            // the default
+    toAccept.put("1.0", "abanico/1.0.txt")
+    requireAccepted.add("1.0")                      // or "all": every one of the workbench's own
+}
+
+// the library's build: no release until 1.0 is accepted
+tasks.named("publish") { dependsOn(":workbench:abanicoRequireAccepted") }
+```
+
+Without Gradle: `abanico accepted --accepted abanico/accepted.txt --list 1.0=abanico/1.0.txt [--require 1.0] [--json]`.
 
 ## With an AI agent
 
-An agent never accepts a component, and no command or MCP tool does. It can write a list, read `accepted.txt` to say what is left, and
-make the components on it ready for a person to try.
+An agent never accepts a component, and no command or MCP tool does. Its `acceptance` tool only reads: which components are accepted,
+changed since or not yet, and how far each list is. An agent can write a list, say what is left, and make the components on it ready
+for a person to try.
