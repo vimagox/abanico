@@ -23,7 +23,30 @@ running, with its description and its source. It runs on **Java 8 and on Java 11
 
 ## Status
 
-Early: `0.1.0-SNAPSHOT`, not on Maven Central yet (the build is ready for it: [RELEASING.md](RELEASING.md)). The API may change before 1.0. What is here is phases 1 to 6 of the [roadmap](#roadmap). The docs are in [docs/](docs), and on [the site](https://vimagox.co/abanico/docs/getting-started.html).
+`0.1.0`, on Maven Central. Early: the API may change before 1.0. What is here is phases 1 to 6 of the [roadmap](#roadmap). The docs are in [docs/](docs), and on [the site](https://vimagox.co/abanico/docs/getting-started.html).
+
+## Get it
+
+On Maven Central, group `co.vimagox.abanico`; the Gradle plugin is there too, not on the Gradle Plugin Portal:
+
+```kotlin
+// settings.gradle.kts
+pluginManagement {
+    repositories { mavenCentral(); gradlePluginPortal() }
+    plugins { id("co.vimagox.abanico") version "0.1.0" }
+}
+
+// build.gradle.kts
+plugins { id("co.vimagox.abanico") }
+repositories { mavenCentral() }
+dependencies {
+    implementation("co.vimagox.abanico:abanico-app:0.1.0")      // the window
+    testImplementation("co.vimagox.abanico:abanico-test:0.1.0") // the checks as JUnit tests, ResolvedLook
+}
+```
+
+JavaFX is not among its dependencies: your application brings its own. [Getting started](docs/getting-started.md) has the rest
+(headless checks, which JavaFX for which Java).
 
 ## Two ways to use it
 
@@ -374,13 +397,15 @@ A font that is not installed must be loaded first (`Font.loadFont`).
 
 ## Try it
 
+The samples, from a clone of this repository:
+
 ```sh
 ./gradlew :abanico-samples:run          # the samples, on Java 8
 ./gradlew :abanico-samples:run -Pabanico.java=21
 ./gradlew test                          # headless (Monocle)
 ```
 
-## Java versions
+## Building Abanico
 
 The bytecode is Java 8 whichever JDK builds it (`--release 8` on 9+). `-Pabanico.java` picks the JDK the build compiles, tests and runs with:
 
@@ -420,7 +445,7 @@ Abanico depends on JavaFX at compile time only: your application brings the Java
    and the samples' catalog. Done.
 
 7. **For libraries**: checks without pictures (`pictures.set(false)`, `ResolvedLook` for each state's look), an app's own brand,
-   another library's variants in a workbench, and a build ready for Maven Central. Done.
+   another library's variants in a workbench, and on Maven Central (0.1.0). Done.
 
 What may come next, as proposals: [PLAN.md](PLAN.md).
 

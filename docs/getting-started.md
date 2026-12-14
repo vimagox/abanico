@@ -10,14 +10,13 @@ There are two ways to use Abanico, and this page is the first:
 - **In a library's repository**: the components are written in place in the library, the workbench holds only their variants, nothing
   is promoted, and pictures can be off. Follow this page for steps 1, 2 and 5, then [A library repository](workflows.md#a-library-repository).
 
-Abanico is early (`0.1.0-SNAPSHOT`) and not on Maven Central yet, so for now you use it from its sources, as an included build.
-
 ## What you need
 
 - **Java 8** with JavaFX in it (Liberica *Full*, Zulu *FX*), or **Java 11 to 25** with OpenJFX. Abanico's bytecode is Java 8, and it
   depends on JavaFX at compile time only: your project brings the JavaFX it runs with.
-- **Gradle** 8 (the wrapper of your project). Gradle 8.14 runs on Java 8 to 24; to build with Java 25, let Gradle run on an older Java and
-  pick 25 with a [toolchain](https://docs.gradle.org/current/userguide/toolchains.html).
+- **Gradle** 8.14 or 9 (the wrapper of your project). Gradle runs on one Java and can build for another with a
+  [toolchain](https://docs.gradle.org/current/userguide/toolchains.html): Gradle 9 runs on Java 17 to 25 (9.1 or later for 25), and
+  8.14 on Java 8 to 24. So on Java 8 alone, use 8.14; on Java 25 alone, 9.1 or later.
 
 Which JavaFX goes with which Java:
 
@@ -36,19 +35,19 @@ An application that uses Java modules finds Abanico's jars by these names: `co.v
 
 ## 1. Get Abanico
 
-Clone it next to your project:
-
-```sh
-git clone https://github.com/vimagox/abanico.git
-```
-
-and include its build, and its Gradle plugin's, in your `settings.gradle.kts`:
+Abanico is on Maven Central, group `co.vimagox.abanico`, its Gradle plugin too. The plugin is not on the Gradle Plugin Portal, so
+your `settings.gradle.kts` asks Central for it, and names its version once for every module:
 
 ```kotlin
 pluginManagement {
-    includeBuild("../abanico/gradle-plugin")    // the co.vimagox.abanico plugin
+    repositories {
+        mavenCentral()          // the co.vimagox.abanico plugin
+        gradlePluginPortal()
+    }
+    plugins {
+        id("co.vimagox.abanico") version "0.1.0"
+    }
 }
-includeBuild("../abanico")                      // the libraries
 
 rootProject.name = "acme-workbench"
 ```
@@ -64,8 +63,8 @@ plugins {
 repositories { mavenCentral() }
 
 dependencies {
-    implementation("co.vimagox.abanico:abanico-app:0.1.0-SNAPSHOT")
-    testImplementation("co.vimagox.abanico:abanico-test:0.1.0-SNAPSHOT")
+    implementation("co.vimagox.abanico:abanico-app:0.1.0")
+    testImplementation("co.vimagox.abanico:abanico-test:0.1.0")
 
     // headless JavaFX for the checks: TestFX and Monocle (the table above: 8u76-b04 on Java 8, 21.0.2 on Java 21 and up)
     testRuntimeOnly("org.testfx:testfx-core:4.0.18")
