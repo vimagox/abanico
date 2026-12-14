@@ -232,10 +232,7 @@ public final class VariantCheck {
             Node node = spec.create(ctx);
             root = stage(node, options.stylesheets);
             new Scene(root, options.width, 1);
-            root.applyCss();
-            double h = Math.max(1, Math.ceil(root.prefHeight(options.width)));
-            root.resize(options.width, h);
-            root.layout();
+            settle(root, options.width);
         } catch (Throwable t) {
             r.failure = t;
             return r;
@@ -259,31 +256,37 @@ public final class VariantCheck {
         return r;
     }
 
-    /** The rules again in each theme and at each text size; what is found as the variant starts is not said again. */
+    /**
+     * The rules again in each theme and at each text size; what is found as the variant starts is not said again. The variant is made
+     * again for each, in its theme from the start, as an app starts in it: a theme put on a tree already styled may leave a cell's
+     * graphic in the old colours.
+     */
     private static void conditions(Result r, StackPane root, Options o) {
-        Node node = root.getChildren().get(0);
         java.util.Set<String> said = new java.util.HashSet<>();
         for (Accessibility.Finding f : r.findings) said.add(f.toString());
         for (Map.Entry<String, List<String>> theme : o.themes.entrySet()) {
-            root.getStylesheets().setAll(o.stylesheets);
-            root.getStylesheets().addAll(theme.getValue());
-            relayout(root, o.width);
+            List<String> sheets = new java.util.ArrayList<>(o.stylesheets);
+            sheets.addAll(theme.getValue());
+            Node node = again(r.spec, sheets, null, o.width);
             add(r, said, Accessibility.check(node, r.spec.allowed()), theme.getKey());
         }
-        root.getStylesheets().setAll(o.stylesheets);
         for (double scale : o.textScales) {
-            root.setStyle(String.format(java.util.Locale.ROOT, "-fx-font-size: %.1fpx", javafx.scene.text.Font.getDefault().getSize() * scale));
-            relayout(root, o.width);
+            String size = String.format(java.util.Locale.ROOT, "-fx-font-size: %.1fpx", javafx.scene.text.Font.getDefault().getSize() * scale);
+            Node node = again(r.spec, o.stylesheets, size, o.width);
             String at = String.format(java.util.Locale.ROOT, "%.0f%% text", scale * 100);
             add(r, said, Accessibility.check(node, r.spec.allowed()), at);
             add(r, said, Accessibility.textCut(node, r.spec.allowed()), at);
         }
-        if (!o.textScales.isEmpty()) {
-            root.setStyle(null);
-            relayout(root, o.width);
-        } else if (!o.themes.isEmpty()) {
-            relayout(root, o.width);
-        }
+    }
+
+    /** [spec] made again, on a stage of its own with [sheets] and the [style] given ({@code null}: none), laid out at [width]. */
+    private static Node again(VariantSpec spec, List<String> sheets, String style, double width) {
+        Node node = spec.create(new VariantContext(spec));
+        StackPane root = stage(node, sheets);
+        if (style != null) root.setStyle(style);
+        new Scene(root, width, 1);
+        settle(root, width);
+        return node;
     }
 
     private static void add(Result r, java.util.Set<String> said, List<Accessibility.Finding> found, String condition) {
@@ -293,11 +296,13 @@ public final class VariantCheck {
         }
     }
 
-    private static void relayout(StackPane root, double width) {
+    /** Styles [root], sizes it to [width] and its height there, lays it out, and styles what the layout made (a list's cells). */
+    static void settle(StackPane root, double width) {
         root.applyCss();
         double h = Math.max(1, Math.ceil(root.prefHeight(width)));
         root.resize(width, h);
         root.layout();
+        root.applyCss();
     }
 
     /** The stage a variant is checked on: a {@code root} with the components' style sheets, like Abanico's, and a little room around it. */

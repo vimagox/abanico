@@ -82,10 +82,7 @@ public final class LookPrint {
                 Node node = v.create(new VariantContext(v));
                 StackPane root = VariantCheck.stage(node, shown);
                 new Scene(root, 640, 1);
-                root.applyCss();
-                root.resize(640, Math.max(1, Math.ceil(root.prefHeight(640))));
-                root.layout();
-                root.applyCss();
+                VariantCheck.settle(root, 640);
                 read(node, 1, b, sheets);
             } catch (Throwable t) {
                 b.append("  failed ").append(t.getClass().getName()).append('\n');
