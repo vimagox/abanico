@@ -296,8 +296,9 @@ In the window:
 - **Fan or List**: the variants side by side, as many to a row as fit, or one under the other at the full width.
 - **Folding**: a card's title folds it. One icon folds every card to its title (and opens them again); the other keeps one variant open at
   a time, the others folded.
-- Under each variant, the tabs **Inputs**, **Outputs**, **Source** (scrolled to where the variant is described), **Checks** (see above)
-  and **Inspect** (what the pointer is over: its place in the variant, id, style classes, pseudo-classes, size). The Source button opens
+- Under each variant, the tabs **Inputs**, **Outputs**, **Source** (scrolled to where the variant is described), **Checks** (see above),
+  **Compare** (the variant side by side as it starts, in each theme, at twice the text and right to left, each made again in it with the
+  inputs' values) and **Inspect** (what the pointer is over: its place in the variant, id, style classes, pseudo-classes, size). The Source button opens
   every card's source.
 - **Tools** for every variant on the page: the components' **Theme**, the stage's **Width** (320 to 1024), **Text** size (to 200%),
   **RTL**, **Backdrop**, and **Outlines** around every region.
@@ -348,7 +349,7 @@ The Theme tool lists "Default" (your sheets alone) and each theme (its sheets ad
 
 ### Plugins
 
-Everything in the toolbar and the Inspect tab is a plugin, and yours can do the same: a tool for the toolbar, a change to every variant's
+Everything in the toolbar and the Compare and Inspect tabs is a plugin, and yours can do the same: a tool for the toolbar, a change to every variant's
 stage, a panel under every variant.
 
 ```java

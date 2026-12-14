@@ -84,6 +84,8 @@ record of who looked at what, and a pull request shows them.
 1. Write the list of the components it holds.
 2. Open the workbench, and **Show** the list, not yet accepted.
 3. Open the first. Try every variant, in light and dark, with the keyboard alone, with larger text, at narrow widths and right to left.
+   A variant's **Compare** tab shows it in each of those side by side (as it starts, each theme, twice the text, right to left), made
+   again in each: a first look before you try them one by one.
 4. **Accept** it, or note what is wrong and leave it. **Next to accept** opens the next.
 5. When the foot says the list is done, commit `accepted.txt`.
 
