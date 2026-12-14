@@ -40,6 +40,22 @@ public class ExportTest {
     }
 
     @Test
+    public void withPicturesOffShowsThePicturesButCountsNoApprovals() throws Exception {
+        Path site = tmp.getRoot().toPath().resolve("site");
+        int code = new Main(new PrintStream(new ByteArrayOutputStream(), true), System.err).run("export", "--out", site.toString(), "--variants",
+                FixtureVariants.class.getName(), "--only", "Fixture", "--pictures", "false", "--approved", tmp.getRoot() + "/approved",
+                "--received", tmp.getRoot() + "/received");
+        assertEquals(0, code);
+        String page = new String(Files.readAllBytes(site.resolve("index.html")), StandardCharsets.UTF_8);
+        assertTrue("the picture, still", page.contains("src=\"pictures/fixture/field/live.png\""));
+        assertTrue(page.contains("Passes its checks"));
+        assertFalse(page.contains("Waiting for approval"));
+        assertFalse(page.contains("approved"));
+        assertTrue(page.contains("2 variants of 2 components · 1 failing"));
+        assertFalse("nothing compared, so nothing received", Files.exists(tmp.getRoot().toPath().resolve("received")));
+    }
+
+    @Test
     public void escapes() {
         assertEquals("a &lt;b&gt; &amp; &quot;c&quot; &#39;d&#39; &#123;&#123;x}}", Export.h("a <b> & \"c\" 'd' {{x}}"));
         assertEquals("status-badge-a-long-label", Export.anchor("Status/Badge/A long label"));

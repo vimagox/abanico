@@ -12,7 +12,8 @@ abanico {
     stylesheets.add("/com/acme/acme.css")     // the components' style sheets
     except.add("Status/Broken")               // variants abanicoCheck and abanicoExport leave out
     title.set("Acme components")              // the exported catalog's title
-    pictures.set(false)                       // abanicoCheck (and check_variants) take no pictures: builds and accessibility only
+    pictures.set(false)                       // abanicoCheck (and check_variants) take no pictures: builds and accessibility only;
+                                              // abanicoExport shows pictures but approves none
     themes.put("Dark", "/com/acme/dark.css")  // the accessibility rules in this theme too
     textScales.add(2.0)                       // and at twice the text size
     toAccept.put("1.0", "abanico/1.0.txt")    // a list of components to accept

@@ -45,7 +45,9 @@ final class Export {
         Catalog catalog = main.catalog(args);
         // the workbench's own: another library's variants are that library's to check and to publish
         catalog.removeLibraries();
-        VariantCheck.Options options = main.options(args);
+        // --pictures false: a library that checks its looks otherwise; its pictures are shown, never compared or counted as approved
+        boolean pictures = Main.pictures(args);
+        VariantCheck.Options options = main.options(args).pictures(pictures);
         List<String> only = args.all("only"), except = args.all("except");
 
         Files.createDirectories(site);
@@ -79,7 +81,7 @@ final class Export {
                 VariantCheck.Result r = check(v, options);
                 if (!r.passed()) failed++;
                 if (r.status() == VariantCheck.Status.APPROVED) approved++;
-                body.append(variant(site, v, r, manifestOf(manifest, v.id())));
+                body.append(variant(site, v, r, manifestOf(manifest, v.id()), pictures));
             }
             body.append("</section>\n");
         }
@@ -88,12 +90,13 @@ final class Export {
         String page = template()
                 .replace("{{home}}", home == null ? HOME : "<a class=\"home\" href=\"" + h(home) + "\">← " + h(args.get("home-label", "Home")) + "</a>")
                 .replace("{{title}}", h(title))
-                .replace("{{summary}}", h(variants + " variants of " + countComponents(manifest) + " components · " + approved + " approved · "
-                        + failed + " failing · " + Approvals.platform()))
+                .replace("{{summary}}", h(variants + " variants of " + countComponents(manifest) + " components · "
+                        + (pictures ? approved + " approved · " : "") + failed + " failing · " + Approvals.platform()))
                 .replace("{{nav}}", nav.toString())
                 .replace("{{body}}", body.toString());
         Files.write(site.resolve("index.html"), page.getBytes(StandardCharsets.UTF_8));
-        main.out.println("Wrote " + site.resolve("index.html") + " (" + variants + " variants, " + approved + " approved, " + failed + " failing)");
+        main.out.println("Wrote " + site.resolve("index.html") + " (" + variants + " variants, " + (pictures ? approved + " approved, " : "")
+                + failed + " failing)");
         return 0;
     }
 
@@ -105,7 +108,7 @@ final class Export {
         }, 120);
     }
 
-    private String variant(Path site, VariantSpec v, VariantCheck.Result r, Map<?, ?> m) throws Exception {
+    private String variant(Path site, VariantSpec v, VariantCheck.Result r, Map<?, ?> m, boolean pictures) throws Exception {
         StringBuilder b = new StringBuilder("<article class=\"variant\" id=\"").append(anchor(v.id())).append("\">\n");
         Picture p = r.picture();
         if (p == null && r.failure() == null) {
@@ -126,7 +129,7 @@ final class Export {
         } else {
             b.append("<p class=\"failure\">").append(h(r.failure() == null ? "No picture" : "Does not build: " + r.failure())).append("</p>");
         }
-        b.append("</div>\n<div class=\"about\">\n<h3>").append(h(v.title())).append(" ").append(chip(v, r)).append("</h3>\n");
+        b.append("</div>\n<div class=\"about\">\n<h3>").append(h(v.title())).append(" ").append(chip(v, r, pictures)).append("</h3>\n");
         if (v.description() != null) b.append("<p>").append(h(v.description())).append("</p>\n");
 
         List<?> inputs = m == null ? null : (List<?>) m.get("inputs");
@@ -163,11 +166,14 @@ final class Export {
         return b.toString();
     }
 
-    private static String chip(VariantSpec v, VariantCheck.Result r) {
+    private static String chip(VariantSpec v, VariantCheck.Result r, boolean pictures) {
         String kind, text;
         if (r.failure() != null || !r.errors().isEmpty()) {
             kind = "bad";
             text = r.failure() != null ? "Does not build" : "Fails its checks";
+        } else if (!pictures) {
+            kind = "good";
+            text = "Passes its checks";
         } else if (!v.picture()) {
             kind = "quiet";
             text = "Not pictured";

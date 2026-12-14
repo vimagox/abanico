@@ -71,7 +71,8 @@ public final class Main {
             "  --theme Dark=/acme/dark.css        check also checks the accessibility rules in this theme (repeat for more)",
             "  --text-scale 2                     and at this text size, a scale of the system's; a text cut short there warns",
             "  --accepted file --list name=file   where acceptances are kept, and a list to accept (accepted reads them)",
-            "  --pictures false                   check takes no pictures (only builds and accessibility); others ignore it");
+            "  --pictures false                   check takes no pictures (only builds and accessibility); export shows them,\n"
+            + "                                     never compared or approved; others ignore it");
 
     final PrintStream out;
     final PrintStream err;
