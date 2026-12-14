@@ -338,6 +338,36 @@ public class AbanicoWindowTest extends FxTest {
     }
 
     @Test
+    public void inAFan_aCardHoldsAllItsBody_whenItsDescriptionWrapsToMoreLines() throws Exception {
+        window = fx(() -> {
+            AbanicoWindow w = Abanico.create().title("Test").stateKey(KEY).console(false).catalog(Catalog::new).add(catalog -> {
+                ComponentSpec c = catalog.component("Panes", "Wide");
+                c.variantWith("With inputs", ctx -> {
+                    ctx.bool("Open", true);
+                    ctx.bool("Motion", true);
+                    javafx.scene.layout.Region r = new javafx.scene.layout.Region();
+                    // wider than a card of the fan: the card gives it less
+                    r.setPrefSize(520, 300);
+                    return r;
+                }).description("Press the toggle (or Tab to it and press Space): the list slides away without rewrapping and the page "
+                        + "takes the room. Drag the panel's inner edge; Escape in the list shuts it.");
+            }).window();
+            stage.setScene(new Scene(w, 1100, 900));
+            stage.show();
+            return w;
+        });
+        fx(() -> window.open("Panes/Wide"));
+        fx(() -> window.fanLayoutProperty().set(true));
+        settle();
+        double[] h = fx(() -> {
+            Region body = (Region) window.cards().get(0).lookup(".abanico-card-description").getParent();
+            Region drawer = (Region) body.getParent();
+            return new double[]{body.prefHeight(drawer.getWidth()), drawer.getHeight()};
+        });
+        assertEquals("the card shows all its body, the Inputs' Reset included", h[0], h[1], 0.5);
+    }
+
+    @Test
     public void oneAtATime_holdsTheTitleClicked_whileTheOneAboveFolds() throws Exception {
         window = show();
         fx(() -> stage.setHeight(700));

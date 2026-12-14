@@ -55,8 +55,12 @@ final class Export {
         Map<String, Object> manifest = FxStarter.call(() -> Manifest.of(catalog, id -> Main.wanted(id, only, except)), 120);
         Files.write(site.resolve("manifest.json"), JsonOut.write(manifest).getBytes(StandardCharsets.UTF_8));
 
+        // a person's acceptances, when the workbench keeps them: each component says whether it is accepted, and changed since
+        java.nio.file.Path acceptedFile = Paths.get(args.get("accepted", "abanico/accepted.txt"));
+        co.vimagox.abanico.check.Acceptances acceptances = Files.isRegularFile(acceptedFile)
+                ? new co.vimagox.abanico.check.Acceptances(acceptedFile) : null;
         StringBuilder nav = new StringBuilder(), body = new StringBuilder();
-        int variants = 0, approved = 0, failed = 0;
+        int variants = 0, approved = 0, failed = 0, components = 0, accepted = 0;
         String section = null;
         for (ComponentSpec c : catalog.components()) {
             List<VariantSpec> shown = new ArrayList<>();
@@ -69,11 +73,16 @@ final class Export {
                 section = group;
             }
             String anchor = anchor(c.id());
+            components++;
+            String acceptance = acceptances == null ? null : acceptance(c, acceptances.of(c.id()), options.stylesheets());
+            boolean isAccepted = acceptance != null && acceptance.startsWith("<span class=\"chip good\"");
+            if (isAccepted) accepted++;
             nav.append("<li data-filter=\"").append(h(c.id().toLowerCase(Locale.ROOT))).append("\"><a href=\"#").append(anchor).append("\">")
-                    .append(h(c.name())).append("</a></li>\n");
+                    .append(h(c.name())).append(isAccepted ? " <span class=\"accepted\" title=\"Accepted\">\u2713</span>" : "").append("</a></li>\n");
 
             body.append("<section class=\"component\" id=\"").append(anchor).append("\" data-filter=\"").append(h(c.id().toLowerCase(Locale.ROOT)))
-                    .append("\">\n<header>\n<p class=\"path\">").append(h(group)).append("</p>\n<h2>").append(h(c.name())).append("</h2>\n");
+                    .append("\">\n<header>\n<p class=\"path\">").append(h(group)).append("</p>\n<h2>").append(h(c.name()))
+                    .append(acceptance == null ? "" : " " + acceptance).append("</h2>\n");
             if (c.description() != null) body.append("<p class=\"description\">").append(h(c.description())).append("</p>\n");
             body.append("</header>\n");
             for (VariantSpec v : shown) {
@@ -91,6 +100,7 @@ final class Export {
                 .replace("{{home}}", home == null ? HOME : "<a class=\"home\" href=\"" + h(home) + "\">← " + h(args.get("home-label", "Home")) + "</a>")
                 .replace("{{title}}", h(title))
                 .replace("{{summary}}", h(variants + " variants of " + countComponents(manifest) + " components · "
+                        + (acceptances == null ? "" : accepted + " of " + components + " accepted · ")
                         + (pictures ? approved + " approved · " : "") + failed + " failing · " + Approvals.platform()))
                 .replace("{{nav}}", nav.toString())
                 .replace("{{body}}", body.toString());
@@ -98,6 +108,23 @@ final class Export {
         main.out.println("Wrote " + site.resolve("index.html") + " (" + variants + " variants, " + (pictures ? approved + " approved, " : "")
                 + failed + " failing)");
         return 0;
+    }
+
+    /** [c]'s chip: accepted, by whom and when; changed since, and which variants; or not accepted yet. Only a person accepts. */
+    private String acceptance(ComponentSpec c, co.vimagox.abanico.check.Acceptances.Acceptance a, List<String> sheets) throws Exception {
+        if (a == null) return "<span class=\"chip quiet\">Not accepted yet</span>";
+        ClassLoader l = main.loader();
+        String look = a.look() == null ? null : FxStarter.call(() -> {
+            Thread.currentThread().setContextClassLoader(l);
+            return co.vimagox.abanico.check.LookPrint.of(c, sheets);
+        }, 120);
+        String when = a.day().isEmpty() ? "" : " on " + a.day();
+        if (co.vimagox.abanico.check.Acceptances.status(a, look) == co.vimagox.abanico.check.Acceptances.Status.CHANGED) {
+            List<String> changed = co.vimagox.abanico.check.LookPrint.changedVariants(c, a.look(), look);
+            return "<span class=\"chip wait\" title=\"" + h("Accepted by " + a.by() + when + (changed.isEmpty() ? "" : "; changed since: "
+                    + String.join(", ", changed))) + "\">Changed since accepted</span>";
+        }
+        return "<span class=\"chip good\" title=\"" + h("Accepted by " + a.by() + when) + "\">Accepted</span>";
     }
 
     private VariantCheck.Result check(VariantSpec v, VariantCheck.Options options) throws Exception {

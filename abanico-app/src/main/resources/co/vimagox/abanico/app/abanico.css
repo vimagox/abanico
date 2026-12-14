@@ -224,6 +224,12 @@
     -fx-font-weight: bold;
 }
 
+.abanico-card-changed {
+    -fx-text-fill: -abanico-ink;
+    -fx-font-size: 0.85em;
+    -fx-font-style: italic;
+}
+
 
 .abanico-link {
     -fx-background-color: transparent;

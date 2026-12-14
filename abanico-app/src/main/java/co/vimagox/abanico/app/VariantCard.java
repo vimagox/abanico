@@ -63,6 +63,12 @@ final class VariantCard extends VBox {
     private final javafx.beans.property.DoubleProperty unfolded = new javafx.beans.property.SimpleDoubleProperty(1);
     /** Holds the body at its own height and shows the part [unfolded] says, from the top, so the title above never moves. */
     private final Pane drawer = new Pane(body) {
+        // its height follows its width (a description wraps to more lines in a narrower card): the card measures it at its own width
+        @Override
+        public javafx.geometry.Orientation getContentBias() {
+            return javafx.geometry.Orientation.HORIZONTAL;
+        }
+
         @Override
         protected double computePrefHeight(double width) {
             return body.prefHeight(width) * unfolded.get();
@@ -84,6 +90,8 @@ final class VariantCard extends VBox {
         }
     };
     private final javafx.scene.shape.Rectangle clip = new javafx.scene.shape.Rectangle();
+    /** Beside the title when its variant's look changed since the component was accepted. */
+    private final Label changedMark = new Label("changed since accepted");
     private javafx.animation.Timeline folding;
 
     VariantCard(VariantSpec variant, int number, int of, List<String> stylesheets, Sources sources, LiveStyles styles, Plugins plugins,
@@ -110,7 +118,11 @@ final class VariantCard extends VBox {
         fold.setGraphic(Icons.chevron());
         fold.setAccessibleText(variant.title());
         fold.selectedProperty().bindBidirectional(expanded);
-        HBox head = new HBox(8, fold, title, gap, index);
+        changedMark.getStyleClass().add("abanico-card-changed");
+        Fonts.use(changedMark, Fonts.TEXT);
+        changedMark.setVisible(false);
+        changedMark.setManaged(false);
+        HBox head = new HBox(8, fold, title, changedMark, gap, index);
         head.setAlignment(Pos.CENTER_LEFT);
         head.getStyleClass().add("abanico-card-head");
         // the whole title row folds the card; the chevron does on its own
@@ -300,6 +312,17 @@ final class VariantCard extends VBox {
     /** The tab open, or {@code null}. */
     String selected() {
         return group.getSelectedToggle() == null ? null : (String) group.getSelectedToggle().getUserData();
+    }
+
+    /** Shows, or hides, that this variant's look changed since its component was accepted. */
+    void changedSinceAccepted(boolean changed) {
+        changedMark.setVisible(changed);
+        changedMark.setManaged(changed);
+    }
+
+    /** Whether it says its variant's look changed since its component was accepted. */
+    boolean changedSinceAccepted() {
+        return changedMark.isVisible();
     }
 
     /** The names of its tabs, in order. */

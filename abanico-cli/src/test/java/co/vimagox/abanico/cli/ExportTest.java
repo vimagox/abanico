@@ -56,6 +56,35 @@ public class ExportTest {
     }
 
     @Test
+    public void withAcceptances_eachComponentSaysWhetherAPersonAcceptedIt() throws Exception {
+        Path site = tmp.getRoot().toPath().resolve("site");
+        Path accepted = tmp.getRoot().toPath().resolve("accepted.txt");
+        Files.write(accepted, java.util.Arrays.asList("Fixture/Field = Ada, 2026-12-13T10:00:00Z"), StandardCharsets.UTF_8);
+        String[] argv = {"export", "--out", site.toString(), "--variants", FixtureVariants.class.getName(), "--only", "Fixture", "--pictures",
+                "false", "--accepted", accepted.toString()};
+        assertEquals(0, new Main(new PrintStream(new ByteArrayOutputStream(), true), System.err).run(argv));
+        String page = new String(Files.readAllBytes(site.resolve("index.html")), StandardCharsets.UTF_8);
+        assertTrue(page, page.contains("<span class=\"chip good\" title=\"Accepted by Ada on 2026-12-13\">Accepted</span>"));
+        assertTrue(page.contains("Not accepted yet"));
+        assertTrue(page.contains("1 of 2 accepted"));
+
+        // a look kept that is not the one now: changed since
+        Files.write(accepted, java.util.Arrays.asList("Fixture/Field = Ada, 2026-12-13T10:00:00Z, "
+                + co.vimagox.abanico.check.LookPrint.version() + ":0000000000000000"), StandardCharsets.UTF_8);
+        assertEquals(0, new Main(new PrintStream(new ByteArrayOutputStream(), true), System.err).run(argv));
+        page = new String(Files.readAllBytes(site.resolve("index.html")), StandardCharsets.UTF_8);
+        assertTrue(page.contains("Changed since accepted"));
+        assertTrue(page.contains("0 of 2 accepted"));
+
+        // no file of acceptances: nothing is said of them
+        Files.delete(accepted);
+        assertEquals(0, new Main(new PrintStream(new ByteArrayOutputStream(), true), System.err).run(argv));
+        page = new String(Files.readAllBytes(site.resolve("index.html")), StandardCharsets.UTF_8);
+        assertFalse(page.contains("Not accepted yet"));
+        assertFalse(page.contains("of 2 accepted"));
+    }
+
+    @Test
     public void escapes() {
         assertEquals("a &lt;b&gt; &amp; &quot;c&quot; &#39;d&#39; &#123;&#123;x}}", Export.h("a <b> & \"c\" 'd' {{x}}"));
         assertEquals("status-badge-a-long-label", Export.anchor("Status/Badge/A long label"));

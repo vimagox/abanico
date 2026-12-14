@@ -126,6 +126,11 @@ public class AcceptingTest extends FxTest {
         Button next = fx(() -> find("Next to accept: Label ›"));
         fx(next::fire);
         assertEquals("Controls/Text/Label", window.current());
+        // Previous goes back to where Next was pressed, once
+        fx(() -> find("\u2039 Previous").fire());
+        assertEquals("Controls/Buttons/Button", window.current());
+        assertNull(fx(() -> find("\u2039 Previous")));
+        fx(() -> find("Next to accept: Label ›").fire());
 
         fx(() -> buttons().get(0).fire());
         assertTrue(fx(this::shown).isEmpty());
@@ -149,20 +154,31 @@ public class AcceptingTest extends FxTest {
     }
 
     @Test
-    public void aComponentWhoseLookChanged_isChangedSinceAccepted_untilAcceptedAgain() throws Exception {
+    public void aComponentWhoseLookChanged_saysWhichVariants_untilAcceptedAgain() throws Exception {
         window = show(true);
         fx(() -> window.open("Controls/Buttons/Button"));
         fx(() -> buttons().get(0).fire());
-        // the look is kept with the acceptance
+        // the look is kept with the acceptance: the whole, the sheets, and each variant
         String line = Files.readAllLines(accepted, StandardCharsets.UTF_8).get(2);
-        assertTrue(line, line.matches("Controls/Buttons/Button = Tester, \\S+, fx\\d+:[0-9a-f]{16}"));
+        assertTrue(line, line.matches("Controls/Buttons/Button = Tester, \\S+, fx\\d+:[0-9a-f]{16}/sheets=[0-9a-f]{8}(/[0-9a-f]{6}=[0-9a-f]{8}){3}"));
 
-        Files.write(css, Arrays.asList(".button { -fx-background-color: #884422; }"), StandardCharsets.UTF_8);
+        // a rule only the default button takes
+        Files.write(css, Arrays.asList(".button { -fx-background-color: #224466; }", ".button:default { -fx-background-color: #884422; }"),
+                StandardCharsets.UTF_8);
         fx(() -> window.accepting().relook());
         settle();
+        fx(() -> window.open("Controls/Text/Label"));
+        fx(() -> window.open("Controls/Buttons/Button"));
         assertEquals("changed", mark("Controls/Buttons/Button"));
         assertEquals("0 of 3 accepted, 1 changed", progress());
-        assertTrue(fx(() -> ((Label) window.lookup(".abanico-changed")).getText()).startsWith("Changed since Tester accepted it on 20"));
+        String said = fx(() -> ((Label) window.lookup(".abanico-changed")).getText());
+        assertTrue(said, said.startsWith("Changed since Tester accepted it on 20"));
+        assertTrue(said, said.endsWith(": the variant Default button; look at it again"));
+        assertEquals(Arrays.asList(false, false, true), fx(() -> {
+            List<Boolean> marks = new ArrayList<>();
+            for (VariantCard c : window.cards()) marks.add(c.changedSinceAccepted());
+            return marks;
+        }));
         fx(() -> window.accepting().view(Accepting.NOT_YET));
         assertTrue(fx(this::shown).contains("Controls/Buttons/Button"));
 
@@ -171,6 +187,30 @@ public class AcceptingTest extends FxTest {
         fx(() -> window.accepting().view(Accepting.ALL));
         assertEquals("\u2713", mark("Controls/Buttons/Button"));
         assertEquals("1 of 3 accepted", progress());
+        assertFalse(fx(() -> window.cards().get(2).changedSinceAccepted()));
+
+        // a sheet edit that no variant shows (a size): the sheets changed, no variant did
+        Files.write(css, Arrays.asList(".button { -fx-background-color: #224466; -fx-padding: 9; }",
+                ".button:default { -fx-background-color: #884422; }"), StandardCharsets.UTF_8);
+        fx(() -> window.accepting().relook());
+        settle();
+        fx(() -> window.open("Controls/Text/Label"));
+        fx(() -> window.open("Controls/Buttons/Button"));
+        said = fx(() -> ((Label) window.lookup(".abanico-changed")).getText());
+        assertTrue(said, said.endsWith(": its style sheets changed; look at it again"));
+    }
+
+    @Test
+    public void next_goesToAChangedComponentFirst() throws Exception {
+        Files.createDirectories(accepted.getParent());
+        // Label accepted with a look that is not its own now: changed; Gauge and Button not yet accepted
+        Files.write(accepted, Arrays.asList("Controls/Text/Label = Ada, 2026-12-13T10:00:00Z, "
+                + co.vimagox.abanico.check.LookPrint.version() + ":0000000000000000"), StandardCharsets.UTF_8);
+        window = show(true);
+        fx(() -> window.open("Charts/Gauge"));
+        fx(() -> window.accepting().statusNow(window.catalog().find("Controls/Text/Label")));
+        fx(() -> window.open("Charts/Gauge"));
+        assertNotNull(fx(() -> find("Next to accept: Label ›")));
     }
 
     private static void settle() throws Exception {

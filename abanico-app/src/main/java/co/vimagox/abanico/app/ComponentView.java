@@ -180,6 +180,7 @@ final class ComponentView extends ScrollPane {
         for (VariantSpec v : component.variants()) {
             cards.add(new VariantCard(v, ++i, n, stylesheets, sources, styles, plugins, showSource));
         }
+        markChanged();
         fold();
         fan.getStyleClass().add("abanico-fan");
         list.getStyleClass().add("abanico-list");
@@ -356,7 +357,7 @@ final class ComponentView extends ScrollPane {
             String when = a.day().isEmpty() ? "" : " on " + a.day();
             Label by;
             if (status == co.vimagox.abanico.check.Acceptances.Status.CHANGED) {
-                by = new Label("Changed since " + a.by() + " accepted it" + when + ": look at it again");
+                by = new Label("Changed since " + a.by() + " accepted it" + when + ": " + whatChanged());
                 by.getStyleClass().add("abanico-changed");
                 Button again = new Button("Accept again as " + me);
                 again.getStyleClass().add("abanico-toggle");
@@ -377,15 +378,53 @@ final class ComponentView extends ScrollPane {
             acceptance.getChildren().addAll(by, withdraw);
         }
         ComponentSpec next = accepting.next(component);
-        if (next != null) {
+        String previous = accepting.previous();
+        if (next != null || previous != null) {
             Region gap = new Region();
             HBox.setHgrow(gap, Priority.ALWAYS);
+            acceptance.getChildren().add(gap);
+        }
+        if (previous != null) {
+            ComponentSpec p = accepting.find(previous);
+            Button back = new Button("\u2039 Previous");
+            back.getStyleClass().add("abanico-link");
+            back.setAccessibleText("Previous: " + (p == null ? previous : p.name()));
+            back.setTooltip(new Tooltip("Back to " + (p == null ? previous : p.name())));
+            back.setOnAction(e -> {
+                String id = accepting.back();
+                if (id != null) open.accept(id);
+            });
+            acceptance.getChildren().add(back);
+        }
+        if (next != null) {
             Button go = new Button("Next to accept: " + next.name() + " \u203A");
             go.getStyleClass().add("abanico-link");
             go.setAccessibleText("Next to accept: " + next.name());
-            go.setOnAction(e -> open.accept(next.id()));
-            acceptance.getChildren().addAll(gap, go);
+            go.setOnAction(e -> {
+                accepting.leaving(component);
+                open.accept(next.id());
+            });
+            acceptance.getChildren().add(go);
         }
+        markChanged();
+    }
+
+    /** Has each card say whether its variant's look changed since the component was accepted. */
+    private void markChanged() {
+        List<String> changed = accepting.acceptable(component) && accepting.status(component) == co.vimagox.abanico.check.Acceptances.Status.CHANGED
+                ? accepting.changedVariants(component) : java.util.Collections.<String>emptyList();
+        for (VariantCard c : cards) c.changedSinceAccepted(changed.contains(c.variant().title()));
+    }
+
+    /** What changed since the component was accepted, as the page says it: its variants', or its style sheets. */
+    private String whatChanged() {
+        List<String> variants = accepting.changedVariants(component);
+        if (!variants.isEmpty()) {
+            return (variants.size() == 1 ? "the variant " : "the variants ") + String.join(", ", variants) + "; look at "
+                    + (variants.size() == 1 ? "it" : "them") + " again";
+        }
+        if (accepting.sheetsChanged(component)) return "its style sheets changed; look at it again";
+        return "look at it again";
     }
 
     /** Four dots in fan order: the brand's mark for "variants". */

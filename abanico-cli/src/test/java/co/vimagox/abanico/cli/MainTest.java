@@ -256,11 +256,25 @@ public class MainTest {
                 StandardCharsets.UTF_8);
         assertEquals(1, run(folders(concat(new String[] {"accepted", "--require", "1.0"}, files))));
         assertTrue(out, out.matches("(?s).*~ Fixture/Field +changed since Ada accepted it on 2026-12-13.*"));
+        // a look kept with a part per variant: it says which variant changed
+        String live = sha256("Live").substring(0, 6);
+        java.nio.file.Files.write(accepted, java.util.Arrays.asList("Fixture/Field = Ada, 2026-12-13T10:00:00Z, " + fx
+                + ":0000000000000000/sheets=00000000/" + live + "=00000000"), StandardCharsets.UTF_8);
+        assertEquals(1, run(folders(concat(new String[] {"accepted", "--require", "1.0"}, files))));
+        assertTrue(out, out.matches("(?s).*~ Fixture/Field +changed since Ada accepted it on 2026-12-13 \\(the variant Live\\): to look at again.*"));
+        assertEquals(1, run(folders(concat(new String[] {"accepted", "--require", "1.0", "--json"}, files))));
+        assertTrue(out, out.matches("(?s).*\"changedVariants\": \\[\\s*\"Live\"\\s*\\],\\s*\"sheetsChanged\": true.*"));
         // taken on another JavaFX: not compared, not a failure
         java.nio.file.Files.write(accepted, java.util.Arrays.asList("Fixture/Field = Ada, 2026-12-13T10:00:00Z, fx99:0000000000000000"),
                 StandardCharsets.UTF_8);
         assertEquals(0, run(folders(concat(new String[] {"accepted", "--require", "1.0", "--json"}, files))));
         assertTrue(out, out.contains("\"status\": \"accepted-elsewhere\""));
+    }
+
+    private static String sha256(String text) throws Exception {
+        StringBuilder b = new StringBuilder();
+        for (byte x : java.security.MessageDigest.getInstance("SHA-256").digest(text.getBytes(StandardCharsets.UTF_8))) b.append(String.format("%02x", x));
+        return b.toString();
     }
 
     private static String[] concat(String[] a, String[] b) {

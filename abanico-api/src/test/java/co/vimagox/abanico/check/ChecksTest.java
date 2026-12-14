@@ -248,10 +248,58 @@ public class ChecksTest {
             }
         }
         assertTrue(r.report(), cut);
-        // and its stage is left as it started: no text size of its own, the components' sheets only
+        // each found on the variant made again for its condition, on a stage of its own: in the theme from the start, at the size
+        Region themed = fx(() -> (Region) contrast.node().getParent());
+        assertEquals(Collections.singletonList(dark.toUri().toString()), themed.getStylesheets());
         Region stage = fx(() -> (Region) cut(r).node().getParent());
-        assertTrue(stage.getStyle(), stage.getStyle() == null || stage.getStyle().isEmpty());
-        assertTrue(stage.getStylesheets().isEmpty());
+        assertTrue(stage.getStyle(), stage.getStyle().contains("-fx-font-size"));
+    }
+
+    /** A cell's graphic in a theme: Modena's colours for it come from the theme's, as in an app started in that theme. */
+    @Test
+    public void inATheme_aCellsGraphic_takesTheThemesColours() throws Exception {
+        Path dark = tmp.getRoot().toPath().resolve("dark-cells.css");
+        // Modena's colours, darker, as an app's dark theme sets them
+        Files.write(dark, ".root { -fx-base: #2b2b2b; -fx-background: #1e1e1e; -fx-control-inner-background: #252525; }"
+                .getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        Catalog c = fx(() -> {
+            Catalog cat = new Catalog();
+            cat.component("Conditions", "Pantry").variant("Counts", () -> {
+                javafx.scene.control.ListView<String> list = new javafx.scene.control.ListView<>(
+                        javafx.collections.FXCollections.observableArrayList("Bread", "Fruit", "Drinks"));
+                list.setAccessibleText("Pantry");
+                list.setPrefHeight(100);
+                // each cell shows its item and a count, a label made for each item
+                list.setCellFactory(l -> new javafx.scene.control.ListCell<String>() {
+                    private final Label name = new Label();
+                    private final javafx.scene.layout.StackPane extra = new javafx.scene.layout.StackPane();
+                    private final javafx.scene.layout.HBox box = new javafx.scene.layout.HBox(6, name, extra);
+
+                    @Override
+                    protected void updateItem(String item, boolean empty) {
+                        super.updateItem(item, empty);
+                        setText(null);
+                        if (empty || item == null) {
+                            setGraphic(null);
+                            return;
+                        }
+                        name.setText(item);
+                        extra.getChildren().setAll(new Label(String.valueOf(item.length())));
+                        setGraphic(box);
+                    }
+                });
+                // in a scroll pane, as a column browser's columns are
+                javafx.scene.control.ScrollPane scroll = new javafx.scene.control.ScrollPane(new javafx.scene.layout.HBox(list));
+                scroll.setPrefSize(300, 120);
+                return scroll;
+            });
+            return cat;
+        });
+        VariantSpec v = c.findVariant("Conditions/Pantry/Counts");
+        Map<String, List<String>> themes = new LinkedHashMap<>();
+        themes.put("Dark", Collections.singletonList(dark.toUri().toString()));
+        VariantCheck.Result r = fx(() -> VariantCheck.run(v, new VariantCheck.Options().pictures(false).themes(themes)));
+        for (Accessibility.Finding f : r.findings()) assertNotEquals(r.report(), Accessibility.CONTRAST, f.rule());
     }
 
     private static Accessibility.Finding cut(VariantCheck.Result r) {
