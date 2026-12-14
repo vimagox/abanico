@@ -1,0 +1,17 @@
+# The samples' look fingerprints (LookPrint), taken on macOS with the samples' style sheet, for each JavaFX version.
+# LookPrintsTest takes them again on every system CI runs on: the same JavaFX must give the same fingerprints.
+Samples/Input/Button = fx8:a56a94e70dc79983
+Samples/Input/Slider = fx8:cb771845f10dedee
+Samples/Input/TextField = fx8:83a9f86e3248d048
+Samples/Status/Badge = fx8:617ef30c8ddef146
+Samples/Status/ProgressBar = fx8:970fb85966ac362f
+Samples/Input/Button = fx21:50e554eec78fcaf4
+Samples/Input/Slider = fx21:4f066986309d4b45
+Samples/Input/TextField = fx21:1277a241e1e43d2c
+Samples/Status/Badge = fx21:99231d0d64a79f0d
+Samples/Status/ProgressBar = fx21:970fb85966ac362f
+Samples/Input/Button = fx25:44a4995c4241e834
+Samples/Input/Slider = fx25:17b1fcda6a7f1311
+Samples/Input/TextField = fx25:d5b98b3cd92e9d28
+Samples/Status/Badge = fx25:1e101eca0291ca05
+Samples/Status/ProgressBar = fx25:bb9303c3266ab07b
