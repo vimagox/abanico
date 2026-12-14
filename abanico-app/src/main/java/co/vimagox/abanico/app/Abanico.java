@@ -4,6 +4,7 @@ import co.vimagox.abanico.Catalog;
 import co.vimagox.abanico.VariantSet;
 import co.vimagox.abanico.app.plugins.Backdrop;
 import co.vimagox.abanico.app.plugins.Checks;
+import co.vimagox.abanico.app.plugins.Compare;
 import co.vimagox.abanico.check.Acceptances;
 import co.vimagox.abanico.check.Approvals;
 import co.vimagox.abanico.app.plugins.Direction;
@@ -299,6 +300,7 @@ public final class Abanico {
             all.add(new Backdrop());
             all.add(new Outlines());
             all.add(new Checks(approvals));
+            all.add(new Compare(themes));
             all.add(new Inspect());
         }
         all.addAll(plugins);
