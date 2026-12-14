@@ -147,6 +147,16 @@ public class SamplesTest {
         acceptedFile = acceptances.resolve("accepted.txt").toString();
         shot(dir, "badge-accepted", "Samples/Status/Badge", w -> { });
         shot(dir, "progress-changed-since-accepted", "Samples/Status/ProgressBar", w -> { });
+        // Compare: the first badge in each condition, side by side
+        // (the page's content is in the scene from the next pulse on)
+        shot(dir, "badge-compare", "Samples/Status/Badge", w -> javafx.application.Platform.runLater(() -> {
+            for (javafx.scene.Node n : w.lookupAll(".abanico-tabs .toggle-button")) {
+                if (((javafx.scene.control.ToggleButton) n).getText().startsWith("Compare")) {
+                    ((javafx.scene.control.ToggleButton) n).fire();
+                    break;
+                }
+            }
+        }));
         shot(dir, "slider-not-yet-accepted", "Samples/Input/Slider", w -> {
             javafx.scene.control.MenuButton view = (javafx.scene.control.MenuButton) w.lookup(".abanico-accept-view");
             view.getItems().get(1).fire();

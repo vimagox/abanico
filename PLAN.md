@@ -150,3 +150,19 @@ its own repository only if people outside these projects want it.
 
 **Open.** Whether the restart is needed at all once screens live in the workbench. The tool's name. Handing `getParameters()` and
 `getHostServices()` to the new instance.
+
+## 7. Which components no look test covers
+
+**The problem.** A library that checks its looks without pictures (`ResolvedLook` in its workbench's tests) has no way to see which
+components no such test reads: a component added without one passes every check.
+
+**A shape.**
+
+- `ResolvedLook` notes each node it reads (its class, and the component it belongs to when the node was made by a variant) in
+  `build/abanico/looks-read.txt` while the tests run.
+- `abanicoAccepted`, or a report of its own, lists the workbench's own components that the file does not name, after the tests: the gap.
+- A component is matched by the classes its variants make (the node a variant returns, and its children's classes from the same
+  package), so a test that builds a component without its variants still counts.
+
+**Open.** How to match a test's node to a component when a variant wraps it in a pane of the app's. Whether the gap should fail a build
+(proposed: a warning, with a setting to fail).

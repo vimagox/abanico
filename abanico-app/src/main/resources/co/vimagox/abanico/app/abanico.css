@@ -746,3 +746,17 @@
 .abanico-console-tag:hover {
     -fx-underline: true;
 }
+
+/* Compare: the variant in each condition, side by side */
+.abanico-compare-tile {
+    -fx-padding: 0;
+}
+
+.abanico-compare-name {
+    -fx-text-fill: -abanico-ink-muted;
+    -fx-font-size: 0.85em;
+}
+
+.abanico-compare-stage {
+    -fx-padding: 8;
+}
