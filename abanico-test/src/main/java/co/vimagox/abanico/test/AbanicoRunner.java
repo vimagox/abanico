@@ -64,6 +64,17 @@ public final class AbanicoRunner extends ParentRunner<VariantSpec> {
         options = new VariantCheck.Options().stylesheets(sheets).width(settings.width()).pictures(settings.pictures())
                 .accessibility(settings.accessibility()).tolerance(settings.tolerance(), settings.maxRatio())
                 .approvals(new Approvals(Paths.get(settings.approved()), Paths.get(settings.received())));
+        java.util.Map<String, List<String>> themes = new java.util.LinkedHashMap<>();
+        for (String t : settings.themes()) {
+            int eq = t.indexOf('=');
+            if (eq <= 0) throw new IllegalArgumentException("A theme is Name=/sheet.css[,/more.css], not " + t);
+            List<String> urls = new ArrayList<>();
+            for (String s : t.substring(eq + 1).split(",")) if (!s.trim().isEmpty()) urls.add(resolve(s.trim()));
+            themes.put(t.substring(0, eq).trim(), urls);
+        }
+        List<Double> scales = new ArrayList<>();
+        for (double s : settings.textScales()) scales.add(s);
+        options.themes(themes).textScales(scales);
     }
 
     private static Catalog catalog(Class<?> test) throws Exception {

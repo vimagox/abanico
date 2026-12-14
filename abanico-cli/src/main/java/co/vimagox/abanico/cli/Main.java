@@ -48,6 +48,9 @@ public final class Main {
             "                                (with --pictures false, no picture is taken or compared)",
             "  approve <variant id> [--by name]",
             "                                keeps a variant's received picture as approved (a person looked at it)",
+            "  accepted [--accepted abanico/accepted.txt] [--list name=file]... [--require all|name,...] [--json]",
+            "                                which components a person accepted, which changed since, which are not yet; with",
+            "                                --require, fails unless all of them (or a list's) are accepted and unchanged",
             "  new <Section/Name> --package com.acme.name [--src dir] [--resources dir] [--test dir]",
             "                                the files of a new component: the component, its variants, a test",
             "  promote --package com.acme.name --to <library module> [--from <workbench module>] [--dry-run] [--force]",
@@ -55,7 +58,8 @@ public final class Main {
             "  export [--out build/abanico/site] [--title name] [--home url --home-label text]",
             "                                the catalog as a static web site: every variant's picture, checks, inputs and outputs",
             "  mcp [--classpath dirs] [--compile command]",
-            "                                an MCP server on stdin and stdout: these commands as tools, for AI agents (not approve).",
+            "                                an MCP server on stdin and stdout: these commands as tools, for AI agents (not approve;",
+            "                                accepted only reads).",
             "                                Reads the classes of --classpath again when they change; runs --compile first.",
             "  guide                         how to build a component with Abanico (for people and agents)",
             "",
@@ -64,6 +68,9 @@ public final class Main {
             "  --stylesheet /acme/acme.css        the components' style sheet (repeat for more)",
             "  --approved dir --received dir      the checks' folders (src/test/abanico, build/abanico)",
             "  --width 640                        the width variants are laid out and pictured at",
+            "  --theme Dark=/acme/dark.css        check also checks the accessibility rules in this theme (repeat for more)",
+            "  --text-scale 2                     and at this text size, a scale of the system's; a text cut short there warns",
+            "  --accepted file --list name=file   where acceptances are kept, and a list to accept (accepted reads them)",
             "  --pictures false                   check takes no pictures (only builds and accessibility); others ignore it");
 
     final PrintStream out;
@@ -127,6 +134,8 @@ public final class Main {
                     return check(args);
                 case "approve":
                     return approve(args);
+                case "accepted":
+                    return new Accepted(args, this).run();
                 case "new":
                     return Scaffold.run(args, out);
                 case "promote":
@@ -168,7 +177,24 @@ public final class Main {
     VariantCheck.Options options(Args args) {
         List<String> sheets = new ArrayList<>();
         for (String s : args.all("stylesheet")) sheets.add(resolve(s));
-        return new VariantCheck.Options().stylesheets(sheets).width(Double.parseDouble(args.get("width", "640"))).approvals(approvals(args));
+        Map<String, List<String>> themes = new LinkedHashMap<>();
+        for (String t : args.all("theme")) {
+            int eq = t.indexOf('=');
+            if (eq <= 0) throw new Args.UsageException("--theme takes Name=/sheet.css[,/more.css], not " + t);
+            List<String> urls = new ArrayList<>();
+            for (String s : t.substring(eq + 1).split(",")) if (!s.trim().isEmpty()) urls.add(resolve(s.trim()));
+            themes.put(t.substring(0, eq).trim(), urls);
+        }
+        List<Double> scales = new ArrayList<>();
+        for (String s : args.all("text-scale")) {
+            try {
+                scales.add(Double.parseDouble(s));
+            } catch (NumberFormatException e) {
+                throw new Args.UsageException("--text-scale takes a number, such as 2, not " + s);
+            }
+        }
+        return new VariantCheck.Options().stylesheets(sheets).width(Double.parseDouble(args.get("width", "640"))).approvals(approvals(args))
+                .themes(themes).textScales(scales);
     }
 
     static Approvals approvals(Args args) {
@@ -385,6 +411,7 @@ public final class Main {
         m.put("level", f.level().name().toLowerCase(java.util.Locale.ROOT));
         m.put("node", f.where());
         m.put("message", f.message());
+        if (f.condition() != null) m.put("condition", f.condition());
         return m;
     }
 }

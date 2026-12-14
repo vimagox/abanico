@@ -9,6 +9,9 @@ abanico {
     // fails on purpose: it shows how Abanico reports a variant that throws
     except.add("Samples/Status/ProgressBar/Broken")
     title.set("Abanico samples")
+    // the accessibility rules in the dark theme too, and at twice the text size
+    themes.put("Dark", "/co/vimagox/abanico/samples/samples-dark.css")
+    textScales.add(2.0)
 }
 
 description = "A small component library shown with Abanico: the samples the README points to."

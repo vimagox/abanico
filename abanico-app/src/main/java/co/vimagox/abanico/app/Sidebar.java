@@ -81,7 +81,11 @@ final class Sidebar extends VBox {
         VBox.setVgrow(tree, Priority.ALWAYS);
 
         counts.getStyleClass().addAll("abanico-muted", "abanico-counts");
+        // the buttons keep their size; a long count goes on two lines
         counts.setMinWidth(0);
+        counts.setWrapText(true);
+        console.setMinWidth(Region.USE_PREF_SIZE);
+        theme.setMinWidth(Region.USE_PREF_SIZE);
         Region gap = new Region();
         HBox.setHgrow(gap, Priority.ALWAYS);
         HBox foot = new HBox(8, counts, gap, console, theme);
@@ -214,8 +218,8 @@ final class Sidebar extends VBox {
     }
 
     /**
-     * A group shows its name; a component its name, how many variants it has and, when accepted, a check; another library's group says it
-     * is one.
+     * A group shows its name; a component its name, how many variants it has and, when accepted, a check (or "changed" when its look
+     * changed since); another library's group says it is one.
      */
     private static final class Cell extends TreeCell<Object> {
         private final Accepting accepting;
@@ -247,11 +251,17 @@ final class Sidebar extends VBox {
                 name.setText(c.name());
                 count.setText(String.valueOf(c.variants().size()));
                 count.setVisible(true);
-                boolean accepted = accepting.accepted(c);
+                co.vimagox.abanico.check.Acceptances.Status status = accepting.status(c);
+                boolean changed = status == co.vimagox.abanico.check.Acceptances.Status.CHANGED;
+                boolean accepted = status != null && status != co.vimagox.abanico.check.Acceptances.Status.NOT_YET;
+                check.setText(changed ? "changed" : "\u2713");
+                check.getStyleClass().removeAll("abanico-tree-accepted", "abanico-tree-changed");
+                check.getStyleClass().add(changed ? "abanico-tree-changed" : "abanico-tree-accepted");
                 check.setVisible(accepted);
                 check.setManaged(accepted);
                 int n = c.variants().size();
-                setAccessibleText(c.name() + ", " + n + (n == 1 ? " variant" : " variants") + (accepted ? ", accepted" : ""));
+                setAccessibleText(c.name() + ", " + n + (n == 1 ? " variant" : " variants")
+                        + (changed ? ", changed since accepted" : accepted ? ", accepted" : ""));
                 getStyleClass().add("abanico-tree-component");
             } else {
                 check.setVisible(false);

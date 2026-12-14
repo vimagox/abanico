@@ -209,4 +209,53 @@ public class ChecksTest {
         assertTrue(r3.findings().isEmpty());
         assertEquals(VariantCheck.Status.NOT_TAKEN, r3.status());
     }
+
+    @Test
+    public void aDarkTheme_andLargerText_areCheckedToo_eachFindingSayingWhere() throws Exception {
+        Path dark = tmp.getRoot().toPath().resolve("dark.css");
+        // a dark background, and text left dark: fine as it starts, unreadable in the theme
+        Files.write(dark, ".root { -fx-background-color: #202020; }".getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        Catalog c = fx(() -> {
+            Catalog cat = new Catalog();
+            cat.component("Conditions", "Tag").variant("Narrow", () -> {
+                Label l = new Label("Saved to the cloud");
+                l.setTextFill(Color.web("#333333"));
+                l.setPrefWidth(160);
+                l.setMaxWidth(160);
+                return l;
+            });
+            return cat;
+        });
+        VariantSpec v = c.findVariant("Conditions/Tag/Narrow");
+        VariantCheck.Result plain = fx(() -> VariantCheck.run(v, new VariantCheck.Options().pictures(false)));
+        assertTrue(plain.report(), plain.findings().isEmpty());
+
+        Map<String, List<String>> themes = new LinkedHashMap<>();
+        themes.put("Dark", Collections.singletonList(dark.toUri().toString()));
+        VariantCheck.Result r = fx(() -> VariantCheck.run(v, new VariantCheck.Options().pictures(false).themes(themes)
+                .textScales(Collections.singletonList(2.0))));
+        assertFalse(r.report(), r.passed());
+        Accessibility.Finding contrast = r.errors().get(0);
+        assertEquals(Accessibility.CONTRAST, contrast.rule());
+        assertEquals("Dark", contrast.condition());
+        assertTrue(r.report(), r.report().contains("[Dark] contrast"));
+        boolean cut = false;
+        for (Accessibility.Finding f : r.findings()) {
+            if (f.rule().equals(Accessibility.TEXT_CUT)) {
+                cut = true;
+                assertEquals("200% text", f.condition());
+                assertEquals(Accessibility.Finding.Level.WARNING, f.level());
+            }
+        }
+        assertTrue(r.report(), cut);
+        // and its stage is left as it started: no text size of its own, the components' sheets only
+        Region stage = fx(() -> (Region) cut(r).node().getParent());
+        assertTrue(stage.getStyle(), stage.getStyle() == null || stage.getStyle().isEmpty());
+        assertTrue(stage.getStylesheets().isEmpty());
+    }
+
+    private static Accessibility.Finding cut(VariantCheck.Result r) {
+        for (Accessibility.Finding f : r.findings()) if (f.rule().equals(Accessibility.TEXT_CUT)) return f;
+        throw new AssertionError("no text-cut in " + r.report());
+    }
 }

@@ -42,6 +42,8 @@ import java.util.Locale;
  *     controls are left out, as WCAG leaves them.</li>
  *     <li>{@code target-size} (warning): a control one can reach with Tab is at least 24×24 (2.5.8; spacing can make a smaller one pass,
  *     which a check cannot see).</li>
+ *     <li>{@code text-cut} (warning, checked with larger text, {@link #textCut}): a label, button or other labeled shows only part of its
+ *     text, ended by an ellipsis (1.4.4: text can grow to 200% without losing content).</li>
  * </ul>
  */
 public final class Accessibility {
@@ -49,6 +51,7 @@ public final class Accessibility {
     public static final String LABEL = "label";
     public static final String CONTRAST = "contrast";
     public static final String TARGET_SIZE = "target-size";
+    public static final String TEXT_CUT = "text-cut";
 
     private Accessibility() {}
 
@@ -63,6 +66,34 @@ public final class Accessibility {
 
     public static List<Finding> check(Node root) {
         return check(root, null);
+    }
+
+    /**
+     * The labeled nodes under [root] that show only part of their text (their skin's text ends with the ellipsis), as {@code text-cut}
+     * warnings, unless [allowed] has the rule. Call on the JavaFX thread, after CSS and layout.
+     */
+    public static List<Finding> textCut(Node root, Collection<String> allowed) {
+        List<Finding> out = new ArrayList<>();
+        if (allowed == null || !allowed.contains(TEXT_CUT)) cut(root, out);
+        return out;
+    }
+
+    private static void cut(Node n, List<Finding> out) {
+        if (!n.isVisible()) return;
+        if (n instanceof Labeled) {
+            Labeled l = (Labeled) n;
+            String full = l.getText();
+            if (!blank(full) && !l.isWrapText()) {
+                for (Node c : l.getChildrenUnmodifiable()) {
+                    if (!(c instanceof Text)) continue;
+                    String shown = ((Text) c).getText();
+                    if (shown != null && !shown.equals(full) && !blank(l.getEllipsisString()) && shown.endsWith(l.getEllipsisString())) {
+                        out.add(new Finding(TEXT_CUT, Finding.Level.WARNING, n, "shows only \"" + shown + "\": its text is cut, give it room to grow"));
+                    }
+                }
+            }
+        }
+        if (n instanceof Parent) for (Node c : ((Parent) n).getChildrenUnmodifiable()) cut(c, out);
     }
 
     private static void collectLabels(Node n, List<Label> labels) {
@@ -203,12 +234,28 @@ public final class Accessibility {
         private final Level level;
         private final Node node;
         private final String message;
+        private final String condition;
 
         Finding(String rule, Level level, Node node, String message) {
+            this(rule, level, node, message, null);
+        }
+
+        private Finding(String rule, Level level, Node node, String message, String condition) {
             this.rule = rule;
             this.level = level;
             this.node = node;
             this.message = message;
+            this.condition = condition;
+        }
+
+        /** The same finding, found under [condition]: a theme's name, or a text size ({@code 200% text}). */
+        public Finding in(String condition) {
+            return new Finding(rule, level, node, message, condition);
+        }
+
+        /** What it was found under (a theme, a text size), or {@code null} as the variant starts. */
+        public String condition() {
+            return condition;
         }
 
         public String rule() {
@@ -240,7 +287,8 @@ public final class Accessibility {
 
         @Override
         public String toString() {
-            return (level == Level.ERROR ? "" : "(warning) ") + rule + ": " + where() + " " + message;
+            return (level == Level.ERROR ? "" : "(warning) ") + (condition == null ? "" : "[" + condition + "] ") + rule + ": " + where() + " "
+                    + message;
         }
     }
 }

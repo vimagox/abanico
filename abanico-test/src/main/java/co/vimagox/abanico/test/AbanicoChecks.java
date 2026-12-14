@@ -36,6 +36,15 @@ public @interface AbanicoChecks {
     /** Whether the accessibility rules are checked. */
     boolean accessibility() default true;
 
+    /**
+     * Themes the accessibility rules are checked in too: {@code "Dark=/acme/dark.css"}, a theme's name and its style sheets (comma between
+     * them), added after the components' own. Contrast fails most in a dark theme.
+     */
+    String[] themes() default {};
+
+    /** Text sizes the rules are checked at too, as scales of the system's ({@code 1.5, 2}); there, a text cut short is a warning. */
+    double[] textScales() default {};
+
     /** How far a colour channel may be off, 0 to 255. */
     int tolerance() default 8;
 

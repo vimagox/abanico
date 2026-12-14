@@ -139,10 +139,14 @@ public class SamplesTest {
         shot(dir, "badge-checks", "Samples/Status/Badge", w -> w.openTab("Checks"), approved.toString(), received.toString());
         // accepting, in a temporary file: the badge accepted, then the view of what is left
         java.nio.file.Path acceptances = java.nio.file.Files.createTempDirectory("abanico-accepted");
-        java.nio.file.Files.write(acceptances.resolve("accepted.txt"), java.util.Collections.singletonList(
-                "Samples/Status/Badge = Ada, 2026-12-13T10:00:00Z"), java.nio.charset.StandardCharsets.UTF_8);
+        // the progress bar with a look that is not its own now: changed since accepted
+        java.nio.file.Files.write(acceptances.resolve("accepted.txt"), java.util.Arrays.asList(
+                "Samples/Status/Badge = Ada, 2026-12-13T10:00:00Z",
+                "Samples/Status/ProgressBar = Ada, 2026-12-13T10:00:00Z, " + co.vimagox.abanico.check.LookPrint.version() + ":0000000000000000"),
+                java.nio.charset.StandardCharsets.UTF_8);
         acceptedFile = acceptances.resolve("accepted.txt").toString();
         shot(dir, "badge-accepted", "Samples/Status/Badge", w -> { });
+        shot(dir, "progress-changed-since-accepted", "Samples/Status/ProgressBar", w -> { });
         shot(dir, "slider-not-yet-accepted", "Samples/Input/Slider", w -> {
             javafx.scene.control.MenuButton view = (javafx.scene.control.MenuButton) w.lookup(".abanico-accept-view");
             view.getItems().get(1).fire();

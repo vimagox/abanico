@@ -36,6 +36,7 @@ public class AcceptingTest extends FxTest {
 
     private Path accepted;
     private Path list;
+    private Path css;
     private AbanicoWindow window;
 
     @Before
@@ -46,6 +47,8 @@ public class AcceptingTest extends FxTest {
         list = tmp.getRoot().toPath().resolve("abanico/0.1.txt");
         Files.createDirectories(list.getParent());
         Files.write(list, Arrays.asList("# the first release", "Controls/Buttons/Button", "Controls/Text/Label"), StandardCharsets.UTF_8);
+        css = tmp.getRoot().toPath().resolve("components.css");
+        Files.write(css, Arrays.asList(".button { -fx-background-color: #224466; }"), StandardCharsets.UTF_8);
     }
 
     @After
@@ -57,7 +60,8 @@ public class AcceptingTest extends FxTest {
 
     private AbanicoWindow show(boolean accepting) throws Exception {
         return fx(() -> {
-            Abanico a = Abanico.create().title("Test").stateKey(KEY).console(false).catalog(Catalog::new).add(new AbanicoWindowTest.Set());
+            Abanico a = Abanico.create().title("Test").stateKey(KEY).console(false).catalog(Catalog::new).add(new AbanicoWindowTest.Set())
+                    .stylesheet(css.toUri().toString());
             if (accepting) a.accepted(accepted.toString()).toAccept("0.1", list.toString());
             AbanicoWindow w = a.window();
             stage.setScene(new Scene(w, 1100, 700));
@@ -86,8 +90,8 @@ public class AcceptingTest extends FxTest {
         assertTrue(lines.toString(), lines.get(lines.size() - 1).startsWith("Controls/Buttons/Button = Tester, 20"));
         assertEquals("1 of 3 accepted", progress());
         assertTrue(fx(() -> ((Label) window.lookup(".abanico-accepted")).getText()).startsWith("✓ Accepted by Tester on 20"));
-        assertTrue(fx(() -> checked("Controls/Buttons/Button")));
-        assertFalse(fx(() -> checked("Controls/Text/Label")));
+        assertTrue(checked("Controls/Buttons/Button"));
+        assertFalse(checked("Controls/Text/Label"));
 
         // the page now offers to take it back
         assertEquals("Withdraw", fx(() -> buttons().get(0).getText()));
@@ -145,6 +149,35 @@ public class AcceptingTest extends FxTest {
     }
 
     @Test
+    public void aComponentWhoseLookChanged_isChangedSinceAccepted_untilAcceptedAgain() throws Exception {
+        window = show(true);
+        fx(() -> window.open("Controls/Buttons/Button"));
+        fx(() -> buttons().get(0).fire());
+        // the look is kept with the acceptance
+        String line = Files.readAllLines(accepted, StandardCharsets.UTF_8).get(2);
+        assertTrue(line, line.matches("Controls/Buttons/Button = Tester, \\S+, fx\\d+:[0-9a-f]{16}"));
+
+        Files.write(css, Arrays.asList(".button { -fx-background-color: #884422; }"), StandardCharsets.UTF_8);
+        fx(() -> window.accepting().relook());
+        settle();
+        assertEquals("changed", mark("Controls/Buttons/Button"));
+        assertEquals("0 of 3 accepted, 1 changed", progress());
+        assertTrue(fx(() -> ((Label) window.lookup(".abanico-changed")).getText()).startsWith("Changed since Tester accepted it on 20"));
+        fx(() -> window.accepting().view(Accepting.NOT_YET));
+        assertTrue(fx(this::shown).contains("Controls/Buttons/Button"));
+
+        fx(() -> find("Accept again as Tester").fire());
+        assertFalse(fx(this::shown).contains("Controls/Buttons/Button"));
+        fx(() -> window.accepting().view(Accepting.ALL));
+        assertEquals("\u2713", mark("Controls/Buttons/Button"));
+        assertEquals("1 of 3 accepted", progress());
+    }
+
+    private static void settle() throws Exception {
+        for (int i = 0; i < 20; i++) org.testfx.util.WaitForAsyncUtils.waitForFxEvents();
+    }
+
+    @Test
     public void aList_needsTheFileOfAcceptances() throws Exception {
         try {
             fx(() -> Abanico.create().stateKey(KEY).console(false).catalog(Catalog::new).toAccept("0.1", list.toString()).window());
@@ -189,16 +222,27 @@ public class AcceptingTest extends FxTest {
     }
 
     /** Whether the tree's row of [id] shows the check. */
-    private boolean checked(String id) {
-        window.sidebar().select(id);
-        window.sidebar().tree().layout();
-        for (Node n : window.sidebar().tree().lookupAll(".abanico-tree-component")) {
-            javafx.scene.control.TreeCell<?> cell = (javafx.scene.control.TreeCell<?>) n;
-            if (cell.getItem() instanceof ComponentSpec && ((ComponentSpec) cell.getItem()).id().equals(id)) {
-                Node check = cell.lookup(".abanico-tree-accepted");
-                return check != null && check.isVisible();
+    private boolean checked(String id) throws Exception {
+        return "\u2713".equals(mark(id));
+    }
+
+    /** What the tree's row of [id] shows after its name and count: the check, "changed", or {@code null}. */
+    private String mark(String id) throws Exception {
+        // the tree makes its rows on the next pulse
+        fx(() -> window.sidebar().select(id));
+        settle();
+        return fx(() -> {
+            for (Node n : window.sidebar().tree().lookupAll(".abanico-tree-component")) {
+                javafx.scene.control.TreeCell<?> cell = (javafx.scene.control.TreeCell<?>) n;
+                if (cell.getItem() instanceof ComponentSpec && ((ComponentSpec) cell.getItem()).id().equals(id)) {
+                    for (String mark : new String[] {".abanico-tree-accepted", ".abanico-tree-changed"}) {
+                        Node m = cell.lookup(mark);
+                        if (m != null && m.isVisible()) return ((Label) m).getText();
+                    }
+                    return null;
+                }
             }
-        }
-        throw new AssertionError("no row for " + id);
+            throw new AssertionError("no row for " + id + " in " + shown());
+        });
     }
 }

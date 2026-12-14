@@ -31,6 +31,9 @@ import java.util.Properties;
  *     <li>{@code abanicoRender -Pvariant=Status/Badge/Tones [-Pset=Text=Late,Tone=BAD] [-Pout=file.png]}: a variant as a picture.</li>
  *     <li>{@code abanicoCheck [-Ponly=Status/Badge]}: every variant checked; fails when one fails.</li>
  *     <li>{@code abanicoApprove -Pvariant=... [-Papprover=name]}: keeps a variant's received picture as approved.</li>
+ *     <li>{@code abanicoAccepted}: which components a person accepted, which changed since, which are not yet, and the lists'.</li>
+ *     <li>{@code abanicoRequireAccepted}: fails unless {@code abanico.requireAccepted} (all, by default) is accepted and unchanged: for a
+ *     release to depend on.</li>
  *     <li>{@code abanicoNew -Pcomponent=Status/Badge -Ppackage=com.acme.badge}: a component's first files.</li>
  *     <li>{@code abanicoPromote -Ppackage=com.acme.badge -Pto=../library [-PdryRun=true] [-Pforce=true]}: a done component to its library.</li>
  *     <li>{@code abanicoExport [-Pout=dir] [-Ptitle=name]}: the catalog as a static web site, in {@code build/abanico/site}.</li>
@@ -53,6 +56,7 @@ public class AbanicoPlugin implements Plugin<Project> {
         ext.getHeadless().convention(true);
         ext.getPictures().convention(true);
         ext.getTitle().convention(project.getName());
+        ext.getAccepted().convention("abanico/accepted.txt");
         JavaPluginExtension java = project.getExtensions().getByType(JavaPluginExtension.class);
         ext.getJavaVersion().convention(project.provider(() -> java.getToolchain().getLanguageVersion().isPresent()
                 ? java.getToolchain().getLanguageVersion().get().asInt() : Integer.parseInt(JavaVersion.current().getMajorVersion())));
@@ -97,6 +101,13 @@ public class AbanicoPlugin implements Plugin<Project> {
             if (by != null) a.addAll(list("--by", by));
             return a;
         });
+        task(project, ext, tools, "abanicoAccepted",
+                "Which components a person accepted, which changed since, which are not yet; the lists' too.", p -> list("accepted"));
+        task(project, ext, tools, "abanicoRequireAccepted",
+                "Fails unless abanico.requireAccepted (every list named, or all) is accepted and unchanged: for a release to depend on.", p -> {
+                    List<String> require = ext.getRequireAccepted().get();
+                    return list("accepted", "--require", require.isEmpty() ? "all" : String.join(",", require));
+                });
         task(project, ext, tools, "abanicoNew", "A new component's files: -Pcomponent=Section/Name -Ppackage=com.acme.name.",
                 p -> list("new", required(p, "component"), "--package", required(p, "package")));
         task(project, ext, tools, "abanicoPromote",
@@ -139,6 +150,10 @@ public class AbanicoPlugin implements Plugin<Project> {
         a.addAll(list("--approved", ext.getApproved().get(), "--received", ext.getReceived().get(), "--width", String.valueOf(ext.getWidth().get())));
         // only check reads it (abanicoCheck, and the MCP server's check_variants); promote always wants approved pictures
         if (!ext.getPictures().get()) a.addAll(list("--pictures", "false"));
+        for (java.util.Map.Entry<String, String> t : ext.getThemes().get().entrySet()) a.addAll(list("--theme", t.getKey() + "=" + t.getValue()));
+        for (Double s : ext.getTextScales().get()) a.addAll(list("--text-scale", String.valueOf(s)));
+        a.addAll(list("--accepted", ext.getAccepted().get()));
+        for (java.util.Map.Entry<String, String> l : ext.getToAccept().get().entrySet()) a.addAll(list("--list", l.getKey() + "=" + l.getValue()));
         return a;
     }
 

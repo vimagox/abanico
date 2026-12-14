@@ -169,6 +169,12 @@
     -fx-text-fill: -abanico-ink-muted;
 }
 
+.abanico-tree .tree-cell .abanico-tree-changed {
+    -fx-text-fill: -abanico-ink;
+    -fx-font-size: 0.85em;
+    -fx-font-style: italic;
+}
+
 .abanico-accept-row {
     -fx-padding: 0 12 2 12;
 }
@@ -211,6 +217,11 @@
 
 .abanico-accepted {
     -fx-text-fill: -abanico-ink;
+}
+
+.abanico-changed {
+    -fx-text-fill: -abanico-ink;
+    -fx-font-weight: bold;
 }
 
 

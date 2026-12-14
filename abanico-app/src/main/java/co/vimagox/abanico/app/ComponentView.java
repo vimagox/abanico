@@ -334,13 +334,18 @@ final class ComponentView extends ScrollPane {
         page.getChildren().set(page.getChildren().size() - 1, asFan ? fan : list);
     }
 
-    /** Whether this component is accepted, by whom and when, with Accept or Withdraw, and the next one to accept. */
+    /**
+     * Whether this component is accepted, by whom and when, or changed since (its look is not the one accepted), with Accept, Accept again or
+     * Withdraw, and the next one to accept.
+     */
     void showAcceptance() {
         if (!accepting.acceptable(component)) return;
         acceptance.getChildren().clear();
+        co.vimagox.abanico.check.Acceptances.Status status = accepting.statusNow(component);
         co.vimagox.abanico.check.Acceptances.Acceptance a = accepting.of(component);
+        String me = co.vimagox.abanico.check.Approvals.approver();
         if (a == null) {
-            Button accept = new Button("Accept as " + co.vimagox.abanico.check.Approvals.approver());
+            Button accept = new Button("Accept as " + me);
             accept.getStyleClass().add("abanico-toggle");
             accept.setTooltip(new Tooltip("You tried this component, every variant, and accept it as it is"));
             accept.setOnAction(e -> accepting.accept(component));
@@ -348,9 +353,23 @@ final class ComponentView extends ScrollPane {
             not.getStyleClass().add("abanico-muted");
             acceptance.getChildren().addAll(accept, not);
         } else {
-            Label by = new Label("\u2713 Accepted by " + a.by() + (a.day().isEmpty() ? "" : " on " + a.day()));
-            by.getStyleClass().add("abanico-accepted");
-            by.setAccessibleText(by.getText().substring(2));
+            String when = a.day().isEmpty() ? "" : " on " + a.day();
+            Label by;
+            if (status == co.vimagox.abanico.check.Acceptances.Status.CHANGED) {
+                by = new Label("Changed since " + a.by() + " accepted it" + when + ": look at it again");
+                by.getStyleClass().add("abanico-changed");
+                Button again = new Button("Accept again as " + me);
+                again.getStyleClass().add("abanico-toggle");
+                again.setTooltip(new Tooltip("Its look changed since it was accepted: you tried it again, and accept it as it is now"));
+                again.setOnAction(e -> accepting.accept(component));
+                acceptance.getChildren().add(again);
+            } else {
+                String elsewhere = status == co.vimagox.abanico.check.Acceptances.Status.ACCEPTED_ELSEWHERE
+                        ? " (on " + co.vimagox.abanico.check.LookPrint.versionOf(a.look()).replace("fx", "JavaFX ") + ": not compared here)" : "";
+                by = new Label("\u2713 Accepted by " + a.by() + when + elsewhere);
+                by.setAccessibleText(by.getText().substring(2));
+                by.getStyleClass().add("abanico-accepted");
+            }
             Button withdraw = new Button("Withdraw");
             withdraw.getStyleClass().add("abanico-link");
             withdraw.setTooltip(new Tooltip("Take the acceptance back: the component is to be looked at again"));
