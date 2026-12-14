@@ -102,6 +102,20 @@ final class Accepting {
         return status(c);
     }
 
+    /** The titles of [c]'s variants whose look changed since it was accepted, in order; empty when none, or when that is not known. */
+    List<String> changedVariants(ComponentSpec c) {
+        Acceptances.Acceptance a = of(c);
+        String now = looks.get(c.id());
+        return a == null || now == null ? Collections.<String>emptyList() : LookPrint.changedVariants(c, a.look(), now);
+    }
+
+    /** Whether [c]'s style sheets changed since it was accepted. */
+    boolean sheetsChanged(ComponentSpec c) {
+        Acceptances.Acceptance a = of(c);
+        String now = looks.get(c.id());
+        return a != null && now != null && LookPrint.sheetsChanged(a.look(), now);
+    }
+
     /** Whether [c] is still to be looked at: not accepted, or changed since. */
     private boolean toLookAt(ComponentSpec c) {
         Acceptances.Status s = status(c);
@@ -247,18 +261,46 @@ final class Accepting {
         return new ArrayList<>(lists.keySet());
     }
 
-    /** The next component to accept after [current], in the tree's order and wrapping, in the view's scope; {@code null} when none is left. */
+    /**
+     * The next component to look at after [current], in the view's scope: one changed since it was accepted first, then one not accepted
+     * yet, each in the tree's order from [current] on and wrapping; {@code null} when none is left.
+     */
     ComponentSpec next(ComponentSpec current) {
         if (store == null) return null;
         String v = view();
         List<ComponentSpec> order = inTreeOrder(catalog.get().components(), 0);
         int at = current == null ? -1 : indexOf(order, current.id());
-        for (int i = 1; i <= order.size(); i++) {
-            ComponentSpec c = order.get(Math.floorMod(at + i, order.size()));
-            if (c.id().equals(current == null ? null : current.id())) continue;
-            if (inScope(c, v) && toLookAt(c) && !c.variants().isEmpty()) return c;
+        for (Acceptances.Status wanted : new Acceptances.Status[] {Acceptances.Status.CHANGED, Acceptances.Status.NOT_YET}) {
+            for (int i = 1; i <= order.size(); i++) {
+                ComponentSpec c = order.get(Math.floorMod(at + i, order.size()));
+                if (c.id().equals(current == null ? null : current.id())) continue;
+                if (inScope(c, v) && status(c) == wanted && !c.variants().isEmpty()) return c;
+            }
         }
         return null;
+    }
+
+    /** The components left by Next to accept, the last on top: Previous goes back to them. */
+    private final java.util.Deque<String> came = new java.util.ArrayDeque<>();
+
+    /** Keeps that the person goes on from [from] to the next one, so Previous can bring them back. */
+    void leaving(ComponentSpec from) {
+        if (from != null) came.push(from.id());
+    }
+
+    /** The component Next to accept was last pressed on, and forgets it; {@code null} when none. */
+    String back() {
+        return came.isEmpty() ? null : came.pop();
+    }
+
+    /** The component of id [id] in the catalog, or {@code null}. */
+    ComponentSpec find(String id) {
+        return catalog.get().find(id);
+    }
+
+    /** The component Previous goes back to, without going; {@code null} when none. */
+    String previous() {
+        return came.peek();
     }
 
     private static int indexOf(List<ComponentSpec> order, String id) {

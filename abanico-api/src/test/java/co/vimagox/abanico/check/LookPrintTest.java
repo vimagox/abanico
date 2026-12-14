@@ -60,7 +60,8 @@ public class LookPrintTest {
         Path css = sheet(".plain { -fx-background-color: #224466; }");
         String a = print(button("Save", "plain", "x"), css);
         assertEquals(a, print(button("Save", "plain", "x"), css));
-        assertTrue(a, a.matches("fx\\d+:[0-9a-f]{16}"));
+        // the whole, the sheets, and the one variant with a picture
+        assertTrue(a, a.matches("fx\\d+:[0-9a-f]{16}/sheets=[0-9a-f]{8}/[0-9a-f]{6}=[0-9a-f]{8}"));
         assertTrue(LookPrint.comparable(a, LookPrint.version() + ":0"));
     }
 
@@ -70,6 +71,23 @@ public class LookPrintTest {
         // a rule that applies to nothing here still counts: the sheet changed
         assertNotEquals(before, print(button("Save", "plain", "x"), sheet(".plain { -fx-background-color: #224466; }\n.other { }")));
         assertNotEquals(before, print(button("Save", "bold", "x"), sheet(".plain { -fx-background-color: #224466; }")));
+    }
+
+    @Test
+    public void aChange_saysWhichVariantsItShowsIn_orThatOnlyASheetChanged() throws Exception {
+        ComponentSpec plain = button("Save", "plain", "x");
+        String before = print(plain, sheet(".plain { -fx-background-color: #224466; }"));
+        String recoloured = print(plain, sheet(".plain { -fx-background-color: #884422; }"));
+        assertEquals(java.util.Arrays.asList("Plain"), LookPrint.changedVariants(plain, before, recoloured));
+        assertTrue(LookPrint.sheetsChanged(before, recoloured));
+        assertTrue(LookPrint.same(before, before + "/more=0"));
+        // a size is not read: the sheet changed, no variant did
+        String padded = print(plain, sheet(".plain { -fx-background-color: #224466; -fx-padding: 9; }"));
+        assertNotEquals(before, padded);
+        assertTrue(LookPrint.changedVariants(plain, before, padded).isEmpty());
+        assertTrue(LookPrint.sheetsChanged(before, padded));
+        // a fingerprint with no parts: changed or not, which variants is not known
+        assertTrue(LookPrint.changedVariants(plain, LookPrint.whole(before), recoloured).isEmpty());
     }
 
     @Test

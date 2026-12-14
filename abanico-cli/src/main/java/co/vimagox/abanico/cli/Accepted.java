@@ -50,13 +50,25 @@ final class Accepted {
         ClassLoader loader = main.loader();
         // each own component's place: its look taken only where there is one to compare with
         Map<String, Acceptances.Status> status = new LinkedHashMap<>();
+        // for one changed since: what changed, its variants' titles or that its style sheets did
+        Map<String, String> what = new LinkedHashMap<>();
+        Map<String, List<String>> variants = new LinkedHashMap<>();
+        Map<String, Boolean> sheetsChanged = new LinkedHashMap<>();
         for (ComponentSpec c : catalog.ownComponents()) {
             Acceptances.Acceptance a = store.of(c.id());
             String look = a == null || a.look() == null ? null : FxStarter.call(() -> {
                 Thread.currentThread().setContextClassLoader(loader);
                 return LookPrint.of(c, sheets);
             }, 120);
-            status.put(c.id(), Acceptances.status(a, look));
+            Acceptances.Status st = Acceptances.status(a, look);
+            status.put(c.id(), st);
+            if (st == Acceptances.Status.CHANGED) {
+                List<String> titles = LookPrint.changedVariants(c, a.look(), look);
+                variants.put(c.id(), titles);
+                sheetsChanged.put(c.id(), LookPrint.sheetsChanged(a.look(), look));
+                if (!titles.isEmpty()) what.put(c.id(), (titles.size() == 1 ? "the variant " : "the variants ") + String.join(", ", titles));
+                else if (LookPrint.sheetsChanged(a.look(), look)) what.put(c.id(), "its style sheets");
+            }
         }
 
         int width = 0;
@@ -71,7 +83,14 @@ final class Accepted {
         Map<String, Object> json = new LinkedHashMap<>();
         json.put("javafx", LookPrint.version());
         List<Object> components = new ArrayList<>();
-        for (Map.Entry<String, Acceptances.Status> e : status.entrySet()) components.add(entry(e.getKey(), e.getValue(), store.of(e.getKey())));
+        for (Map.Entry<String, Acceptances.Status> e : status.entrySet()) {
+            Map<String, Object> m = entry(e.getKey(), e.getValue(), store.of(e.getKey()));
+            if (variants.containsKey(e.getKey())) {
+                m.put("changedVariants", variants.get(e.getKey()));
+                m.put("sheetsChanged", sheetsChanged.get(e.getKey()));
+            }
+            components.add(m);
+        }
         json.put("components", components);
         Map<String, Object> listsJson = new LinkedHashMap<>();
         for (Map.Entry<String, List<String>> scope : scopes.entrySet()) {
@@ -88,7 +107,7 @@ final class Accepted {
                 }
                 if (s == Acceptances.Status.CHANGED) changed++;
                 else if (s != Acceptances.Status.NOT_YET) done++;
-                lines.add("  " + mark(s) + " " + pad(id, width) + "  " + say(s, store.of(id)));
+                lines.add("  " + mark(s) + " " + pad(id, width) + "  " + say(s, store.of(id), what.get(id)));
             }
             int left = scope.getValue().size() - done;
             String head = (name.equals("all") ? "The workbench's own" : name) + ": " + done + " of " + scope.getValue().size() + " accepted"
@@ -139,7 +158,7 @@ final class Accepted {
         }
     }
 
-    private static String say(Acceptances.Status s, Acceptances.Acceptance a) {
+    private static String say(Acceptances.Status s, Acceptances.Acceptance a, String what) {
         switch (s) {
             case ACCEPTED:
                 return "accepted by " + a.by() + on(a);
@@ -147,7 +166,7 @@ final class Accepted {
                 return "accepted by " + a.by() + on(a) + " (its look taken on " + LookPrint.versionOf(a.look()).replace("fx", "JavaFX ")
                         + ": not compared here)";
             case CHANGED:
-                return "changed since " + a.by() + " accepted it" + on(a) + ": to look at again";
+                return "changed since " + a.by() + " accepted it" + on(a) + (what == null ? "" : " (" + what + ")") + ": to look at again";
             default:
                 return "not accepted yet";
         }

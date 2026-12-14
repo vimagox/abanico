@@ -146,7 +146,7 @@ public final class Acceptances {
         if (a == null) return Status.NOT_YET;
         if (a.look() == null || look == null) return Status.ACCEPTED;
         if (!LookPrint.comparable(a.look(), look)) return Status.ACCEPTED_ELSEWHERE;
-        return a.look().equals(look) ? Status.ACCEPTED : Status.CHANGED;
+        return LookPrint.same(a.look(), look) ? Status.ACCEPTED : Status.CHANGED;
     }
 
     /** A person's acceptance of a component: who and when. */

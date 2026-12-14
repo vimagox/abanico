@@ -24,11 +24,12 @@ import java.util.Map;
 import java.util.concurrent.TimeUnit;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 
 /**
  * A component's look fingerprint is the same on every system for one JavaFX version: the samples' fingerprints, taken on another system
  * and kept in {@code look-prints.txt}, are the ones taken here. Each run writes what it took to {@code build/look-prints/}; a JavaFX version
- * with none kept yet is skipped.
+ * with none kept yet is skipped, and fails in CI.
  */
 public class LookPrintsTest {
     private static final String KEPT = "/co/vimagox/abanico/samples/look-prints.txt";
@@ -60,7 +61,10 @@ public class LookPrintsTest {
         Files.write(out, lines, StandardCharsets.UTF_8);
 
         Map<String, String> kept = kept(LookPrint.version());
-        Assume.assumeFalse("no fingerprints kept for " + LookPrint.version() + " yet: see " + out.toAbsolutePath(), kept.isEmpty());
+        String none = "no fingerprints kept for " + LookPrint.version() + " yet: add those taken here, " + out.toAbsolutePath();
+        // in CI every JavaFX version it runs on is compared; a new one is added by a person, from a run on their own system
+        if (System.getenv("CI") != null) assertFalse(none, kept.isEmpty());
+        Assume.assumeFalse(none, kept.isEmpty());
         assertEquals("the samples' fingerprints on " + LookPrint.version() + " (taken here: " + out.toAbsolutePath() + ")", kept, now);
     }
 
