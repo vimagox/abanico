@@ -148,7 +148,8 @@ public class AbanicoPlugin implements Plugin<Project> {
         for (String s : ext.getStylesheets().get()) a.addAll(list("--stylesheet", s));
         for (String s : ext.getVariantSets().get()) a.addAll(list("--variants", s));
         a.addAll(list("--approved", ext.getApproved().get(), "--received", ext.getReceived().get(), "--width", String.valueOf(ext.getWidth().get())));
-        // only check reads it (abanicoCheck, and the MCP server's check_variants); promote always wants approved pictures
+        // check reads it (abanicoCheck, and the MCP server's check_variants), and export, which then compares no picture; promote
+        // always wants approved pictures
         if (!ext.getPictures().get()) a.addAll(list("--pictures", "false"));
         for (java.util.Map.Entry<String, String> t : ext.getThemes().get().entrySet()) a.addAll(list("--theme", t.getKey() + "=" + t.getValue()));
         for (Double s : ext.getTextScales().get()) a.addAll(list("--text-scale", String.valueOf(s)));
