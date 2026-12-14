@@ -19,9 +19,10 @@ Take what fits.
 | **Variants** | The states a component has, each with the inputs it reads and the outputs it gives. Written by the author. |
 | **Checks** | Run by machines: each variant builds, keeps the accessibility rules, and looks like its approved picture. |
 | **Approval** | A person's decision that a picture is right. Kept in version control with who, when and with what inputs. |
+| **Acceptance** | A person's decision that a whole component is right, after trying it in the workbench. A line in a file, in version control. |
 
 An **author** writes the component, its variants and its tests: a person or an agent. A **reviewer** looks at the pictures and approves
-them: always a person. The checks hold the line in between.
+them, and accepts the component: always a person. The checks hold the line in between.
 
 Two rules make this work:
 
@@ -121,7 +122,7 @@ Only the workbench depends on Abanico, so the library ships, and is tested, with
 | Behaviour: properties, events, keys                         | the library's tests                           | the tests                   |
 | Every variant builds and keeps the accessibility rules      | the workbench, `@AbanicoChecks(pictures = false)` | the checks, from the variants |
 | Each state looks as it should, and no two look the same     | the workbench's tests, with `ResolvedLook`    | the tests, the same on every machine |
-| It looks right                                              | the workbench open, on each JavaFX it supports, before a release | a person   |
+| It looks right                                              | the workbench open, on each JavaFX it supports, before a release | a person, who [accepts](accepting.md) it |
 | Pictures                                                    | only a component that is drawn rather than styled (a chart) | a person approves |
 
 Pictures are optional here. An approved picture proves a look is unchanged, not that it is right, and pictures differ from one machine to
@@ -166,8 +167,8 @@ says what `ResolvedLook` reads. Then turn pictures off:
 plugins { id("co.vimagox.abanico") }
 dependencies {
     implementation(project(":library"))
-    implementation("co.vimagox.abanico:abanico-app:0.1.0")
-    testImplementation("co.vimagox.abanico:abanico-test:0.1.0")  // and ResolvedLook
+    implementation("co.vimagox.abanico:abanico-app:0.2.0")
+    testImplementation("co.vimagox.abanico:abanico-test:0.2.0")  // and ResolvedLook
 }
 abanico { pictures.set(false) }
 ```

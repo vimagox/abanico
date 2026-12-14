@@ -19,6 +19,29 @@ Pictures can be turned off, for a library that checks its looks another way (see
 false)`, `abanico { pictures.set(false) }` for `abanicoCheck` and the MCP server, `--pictures false` on the command line. The checks are then
 1 and 2, and `abanicoCheck` says `pictures: off`.
 
+## In a dark theme, and with larger text
+
+The accessibility rules can run again in each of your themes and at larger text sizes, where most of what breaks only shows: text that
+reads in the light theme and not in the dark, a label that is cut short at twice the size.
+
+```kotlin
+abanico {
+    themes.put("Dark", "/com/acme/acme-dark.css")   // its style sheets, after the components' own (comma between several)
+    textScales.add(2.0)                              // the system's text size, times two
+}
+```
+
+```java
+@AbanicoChecks(stylesheets = "/com/acme/acme.css", themes = "Dark=/com/acme/acme-dark.css", textScales = 2)
+```
+
+On the command line, `--theme Dark=/com/acme/acme-dark.css` and `--text-scale 2`. A finding says where it was found
+(`[Dark] contrast: ...`, `[200% text] text-cut: ...`) and is not said again when the variant already has it as it starts. With larger
+text, one more rule warns: **`text-cut`**, a label, button or other labeled that shows only part of its text, ended by an ellipsis
+(WCAG 1.4.4: text can grow to 200% without losing content). A variant that cuts its text on purpose says so, and allows it:
+`.allow(Accessibility.TEXT_CUT)`. The variant is made again for each theme and size, in it from the start, as an app starts in its
+theme. The picture is taken as the variant starts, never in a theme or at another size.
+
 ## Looks without pictures
 
 With pictures off, check each state's look from the styles JavaFX resolved, with `ResolvedLook` (in `abanico-test`). In a library's
@@ -56,7 +79,8 @@ public class AcmeChecksTest {}
 ```
 
 `@AbanicoChecks` takes the style sheets, the `width`, the folders (`approved`: `src/test/abanico`, `received`: `build/abanico`), whether
-to check `pictures` and `accessibility`, the picture `tolerance`, and `only` and `except` (the starts of variant ids). Headless on Java 8
+to check `pictures` and `accessibility`, the `themes` and `textScales` to check them in too, the picture `tolerance`, and `only` and
+`except` (the starts of variant ids). Headless on Java 8
 needs TestFX and Monocle on the test classpath; see [Getting started](getting-started.md).
 
 ## Approving
@@ -69,7 +93,8 @@ Abanico.create().checks("src/test/abanico", "build/abanico")...
 
 Each variant's **Checks** tab says where it stands (approved, changed, new), shows the approved, received and diff pictures at full size,
 and the rules it breaks as it is shown now. **Approve** keeps the received picture in `src/test/abanico`, with a record beside it: who,
-when, the picture's hash and the input values. Commit both.
+when, the picture's hash and the input values. Commit both. The *who* is `-Dabanico.approver`, else your system's user name, and it is
+public with the repository: set it as for [accepting](accepting.md).
 
 `./gradlew abanicoApprove -Pvariant=... -Papprover=name` does the same from the command line, for a person who looked at the picture. To
 start a library that already has many variants, `-Dabanico.approve=new` on the tests approves every picture that has none yet; a changed

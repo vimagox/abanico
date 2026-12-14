@@ -12,6 +12,8 @@ public final class Workbench {
         Abanico.create()
                 .title("Example components")
                 .sourceRoot("src/main/java")
+                // a person accepts each component here, once tried; the file is committed (an agent never writes it)
+                .accepted("abanico/accepted.txt")
                 .launch(args);
     }
 }

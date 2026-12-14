@@ -55,8 +55,8 @@ plugins { `java-library`; `maven-publish`; id("co.vimagox.abanico") }
 
 dependencies {
     api(project(":library"))
-    api("co.vimagox.abanico:abanico-api:0.1.0")      // VariantSet, Catalog: what the variants are written with
-    implementation("co.vimagox.abanico:abanico-app:0.1.0")   // the workbench's own main; leave it out of a variants-only module
+    api("co.vimagox.abanico:abanico-api:0.2.0")      // VariantSet, Catalog: what the variants are written with
+    implementation("co.vimagox.abanico:abanico-app:0.2.0")   // the workbench's own main; leave it out of a variants-only module
 }
 
 java { withSourcesJar() }                              // the Source tab reads it

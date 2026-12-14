@@ -39,10 +39,12 @@ compile error is the tool's answer.
 | `check_variants` | the checks, as JSON, with a picture of each variant that changed or failed (the difference in pink) |
 | `new_component` | a new component's files |
 | `promote_component` | moves a done component to its library; refuses, and says why, until it is done |
+| `acceptance` | which components a person [accepted](accepting.md), which changed since (and which of their variants), which are not yet; it only reads |
 | `export_site` | the catalog as a static web site |
 
-**There is no tool to approve a picture**, and promote cannot be forced through the server. Approval is a person's: the agent says which
-pictures wait, and why it thinks they are right. See [Workflows](workflows.md) for how a person and an agent work together.
+**There is no tool to approve a picture or to accept a component**, and promote cannot be forced through the server. Approval and
+acceptance are a person's: the agent says which pictures wait, and why it thinks they are right, and which components are not yet
+[accepted](accepting.md) (it may write a list of those to accept, never a line of `accepted.txt`). See [Workflows](workflows.md) for how a person and an agent work together.
 
 ## Without MCP
 

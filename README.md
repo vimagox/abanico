@@ -23,7 +23,7 @@ running, with its description and its source. It runs on **Java 8 and on Java 11
 
 ## Status
 
-`0.1.0`, on Maven Central. Early: the API may change before 1.0. What is here is phases 1 to 6 of the [roadmap](#roadmap). The docs are in [docs/](docs), and on [the site](https://vimagox.co/abanico/docs/getting-started.html).
+`0.2.0`, on Maven Central. Early: the API may change before 1.0. What is here is phases 1 to 8 of the [roadmap](#roadmap). The docs are in [docs/](docs), and on [the site](https://vimagox.co/abanico/docs/getting-started.html).
 
 ## Get it
 
@@ -33,15 +33,15 @@ On Maven Central, group `co.vimagox.abanico`; the Gradle plugin is there too, no
 // settings.gradle.kts
 pluginManagement {
     repositories { mavenCentral(); gradlePluginPortal() }
-    plugins { id("co.vimagox.abanico") version "0.1.0" }
+    plugins { id("co.vimagox.abanico") version "0.2.0" }
 }
 
 // build.gradle.kts
 plugins { id("co.vimagox.abanico") }
 repositories { mavenCentral() }
 dependencies {
-    implementation("co.vimagox.abanico:abanico-app:0.1.0")      // the window
-    testImplementation("co.vimagox.abanico:abanico-test:0.1.0") // the checks as JUnit tests, ResolvedLook
+    implementation("co.vimagox.abanico:abanico-app:0.2.0")      // the window
+    testImplementation("co.vimagox.abanico:abanico-test:0.2.0") // the checks as JUnit tests, ResolvedLook
 }
 ```
 
@@ -168,6 +168,9 @@ Each variant must:
 3. **Be its approved picture.** The checks take a picture of it and compare it with the approved one, within a tolerance. A changed picture
    fails, with the approved, received and diff pictures named in the message. A variant that moves (an animation) has `.picture(false)`.
 
+The rules can run again in your themes and at larger text sizes (`abanico { themes.put("Dark", "/acme/dark.css"); textScales.add(2.0) }`,
+or `@AbanicoChecks(themes = ..., textScales = ...)`), where contrast fails in the dark and a label is cut short (`text-cut`, a warning).
+
 A variant with no approved picture yet is **skipped**, not failed: a person approves it. Open Abanico with the same folders:
 
 ```java
@@ -209,6 +212,27 @@ Colours are `#RRGGBB` (`#RRGGBBAA` when not opaque). Modena draws most borders a
 stroke, or else the first fill drawn at its edge (`borderFrom()` says which); a gradient's colour is its last stop, and `fills()` names
 every stop. It works the same on JavaFX 8 and on OpenJFX 17, 21 and 25.
 
+## Accepting components
+
+Checks say a variant builds, keeps the accessibility rules and looks as it did; a person says a component is *right*. Give the workbench a
+file to keep acceptances in, and each component's page has **Accept**: you try every variant (light and dark, the keyboard alone, larger
+text) and accept the whole component. The tree marks what is accepted, and a list (a release, a milestone) can be gone through one
+component after the other:
+
+```java
+Abanico.create()
+        .accepted("abanico/accepted.txt")      // one line a component: who accepted it (-Dabanico.approver, else your user name), and when; commit it
+        .toAccept("1.0", "abanico/1.0.txt")    // the ids of the components to accept for 1.0, one a line
+        ...
+```
+
+**Show** (under the search) picks all components, those not yet accepted, a list's, or a list's not yet accepted; the foot says how far
+it is (`1.0: 12 of 27 accepted`), and each page has **Next to accept**. An acceptance keeps a fingerprint of the component's look (the
+colours JavaFX resolved, the nodes' classes and states, the style sheets' content): when the look changes, the component is *changed
+since accepted*, with the variants that changed, until a person accepts it again. `abanicoAccepted` reports it all, and `abanicoRequireAccepted` fails while a list is
+not accepted, so a release can depend on it. Accepting is not publishing: what it holds back (a release, a promote, nothing) is your
+repository's rule. No command or agent tool accepts a component. See [Accepting components](docs/accepting.md).
+
 ## From the command line and Gradle
 
 The `co.vimagox.abanico` Gradle plugin runs Abanico's command line (`abanico-cli`) with your project's classes, headless:
@@ -228,9 +252,11 @@ abanico {
 | `abanicoRender`     | a variant as a picture: `-Pvariant="Status/Badge/Any text" -Pset="Text=Late,Tone=WARNING" [-Pout=file.png]`    |
 | `abanicoCheck`      | every variant checked, as the JUnit runner does; fails when one fails (`-Ponly=Status/Badge`). With `abanico { pictures.set(false) }`, no pictures: builds and accessibility only |
 | `abanicoApprove`    | keeps a variant's received picture as approved: `-Pvariant=... [-Papprover=name]`                              |
+| `abanicoAccepted`   | which components a person accepted, which changed since, which are not yet (below)                             |
+| `abanicoRequireAccepted` | fails unless the components of `abanico { requireAccepted }` are accepted and unchanged: for a release to depend on |
 | `abanicoNew`        | a new component's files (the component, its variants, their registration, a test): `-Pcomponent=Status/Badge -Ppackage=com.acme.badge` |
 | `abanicoPromote`    | moves a component that passes its checks and has its pictures approved, with its tests, from the workbench to its library; its variants stay: `-Ppackage=com.acme.badge -Pto=../acme-components [-PdryRun=true]` |
-| `abanicoExport`     | the catalog as a static web site (`build/abanico/site`): every variant's picture, checks, inputs and outputs: `[-Ptitle=name]` |
+| `abanicoExport`     | the catalog as a static web site (`build/abanico/site`): every variant's picture, checks, inputs and outputs, and which components a person accepted: `[-Ptitle=name]` |
 | `abanicoMcp`        | writes `build/abanico/mcp/abanico-mcp`, an MCP server for AI agents (below)                                    |
 | `abanicoGuide`      | [how to build a component with Abanico](docs/guide.md), step by step                                           |
 
@@ -245,10 +271,11 @@ Without Gradle, `co.vimagox.abanico.cli.Main` takes the same commands (`help` li
 ```
 
 Its tools are the commands: `guide`, `list_variants`, `manifest`, `render_variant` (with input values; the agent sees the picture),
-`check_variants` (with a picture of each change, pink where it differs), `new_component`, `promote_component` and `export_site`. Before each
+`check_variants` (with a picture of each change, pink where it differs), `new_component`, `promote_component`, `acceptance` (it only
+reads) and `export_site`. Before each
 tool that reads the project it compiles it, and it reads the classes again when they changed, so the agent sees its last edit without a
-restart; a compile error is the tool's answer. There is no tool to approve a picture, and promote cannot be forced from it: a person
-approves.
+restart; a compile error is the tool's answer. There is no tool to approve a picture or accept a component, and promote cannot be forced
+from it: a person approves and accepts.
 
 ## Show them
 
@@ -269,8 +296,9 @@ In the window:
 - **Fan or List**: the variants side by side, as many to a row as fit, or one under the other at the full width.
 - **Folding**: a card's title folds it. One icon folds every card to its title (and opens them again); the other keeps one variant open at
   a time, the others folded.
-- Under each variant, the tabs **Inputs**, **Outputs**, **Source** (scrolled to where the variant is described), **Checks** (see above)
-  and **Inspect** (what the pointer is over: its place in the variant, id, style classes, pseudo-classes, size). The Source button opens
+- Under each variant, the tabs **Inputs**, **Outputs**, **Source** (scrolled to where the variant is described), **Checks** (see above),
+  **Compare** (the variant side by side as it starts, in each theme, at twice the text and right to left, each made again in it with the
+  inputs' values) and **Inspect** (what the pointer is over: its place in the variant, id, style classes, pseudo-classes, size). The Source button opens
   every card's source.
 - **Tools** for every variant on the page: the components' **Theme**, the stage's **Width** (320 to 1024), **Text** size (to 200%),
   **RTL**, **Backdrop**, and **Outlines** around every region.
@@ -321,7 +349,7 @@ The Theme tool lists "Default" (your sheets alone) and each theme (its sheets ad
 
 ### Plugins
 
-Everything in the toolbar and the Inspect tab is a plugin, and yours can do the same: a tool for the toolbar, a change to every variant's
+Everything in the toolbar and the Compare and Inspect tabs is a plugin, and yours can do the same: a tool for the toolbar, a change to every variant's
 stage, a panel under every variant.
 
 ```java
@@ -446,6 +474,8 @@ Abanico depends on JavaFX at compile time only: your application brings the Java
 
 7. **For libraries**: checks without pictures (`pictures.set(false)`, `ResolvedLook` for each state's look), an app's own brand,
    another library's variants in a workbench, and on Maven Central (0.1.0). Done.
+8. **Accepting components**: a person accepts a whole component in the workbench, the tree shows what is accepted, and lists (a release, a
+   milestone) are gone through one component after the other (0.2.0). Done.
 
 What may come next, as proposals: [PLAN.md](PLAN.md).
 
