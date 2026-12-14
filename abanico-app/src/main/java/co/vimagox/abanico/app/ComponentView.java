@@ -29,7 +29,8 @@ import java.util.Set;
 /**
  * A component's page: where it sits, its name and description, then every variant. As a fan the variants stand side by side, in as many
  * columns as fit, each column stacking its own; as a list, one under the other at the full width. A card can be folded to its title, all at once, or kept to one open at a
- * time; which are folded and how far the page is scrolled are remembered for each component.
+ * time; which are folded and how far the page is scrolled are remembered for each component. When components are accepted, the page says
+ * whether this one is, with Accept or Withdraw, and goes on to the next one to accept.
  */
 final class ComponentView extends ScrollPane {
     static final double FAN_CARD_WIDTH = 440;
@@ -45,6 +46,9 @@ final class ComponentView extends ScrollPane {
     private final BooleanProperty oneAtATime;
     private final Runnable changed;
     private final Button foldAll = new Button();
+    private final Accepting accepting;
+    private final java.util.function.Consumer<String> open;
+    private final HBox acceptance = new HBox(10);
     private final javafx.beans.value.ChangeListener<Boolean> keepOne;
     /** The offset to scroll to once the page is laid out, or a negative number when there is none, or the person scrolled since. */
     private double scrollTo = -1;
@@ -54,8 +58,11 @@ final class ComponentView extends ScrollPane {
     private boolean cascading;
 
     ComponentView(ComponentSpec component, List<String> stylesheets, Sources sources, LiveStyles styles, Plugins plugins, BooleanProperty fanLayout,
-                  BooleanProperty showSource, BooleanProperty oneAtATime, State state, Runnable changed) {
+                  BooleanProperty showSource, BooleanProperty oneAtATime, State state, Runnable changed, Accepting accepting,
+                  java.util.function.Consumer<String> open) {
         this.component = component;
+        this.accepting = accepting;
+        this.open = open;
         this.state = state;
         this.oneAtATime = oneAtATime;
         this.changed = changed;
@@ -89,6 +96,14 @@ final class ComponentView extends ScrollPane {
             Fonts.use(description, Fonts.TEXT);
             description.setWrapText(true);
             page.getChildren().add(description);
+        }
+
+        if (accepting.acceptable(component)) {
+            acceptance.getStyleClass().add("abanico-acceptance");
+            acceptance.setAlignment(Pos.CENTER_LEFT);
+            Fonts.use(acceptance, Fonts.TEXT);
+            page.getChildren().add(acceptance);
+            showAcceptance();
         }
 
         ToggleButton asFan = new ToggleButton("Fan");
@@ -317,6 +332,41 @@ final class ComponentView extends ScrollPane {
         }
         if (asFan) fan.getChildren().addAll(cards); else list.getChildren().addAll(cards);
         page.getChildren().set(page.getChildren().size() - 1, asFan ? fan : list);
+    }
+
+    /** Whether this component is accepted, by whom and when, with Accept or Withdraw, and the next one to accept. */
+    void showAcceptance() {
+        if (!accepting.acceptable(component)) return;
+        acceptance.getChildren().clear();
+        co.vimagox.abanico.check.Acceptances.Acceptance a = accepting.of(component);
+        if (a == null) {
+            Button accept = new Button("Accept as " + co.vimagox.abanico.check.Approvals.approver());
+            accept.getStyleClass().add("abanico-toggle");
+            accept.setTooltip(new Tooltip("You tried this component, every variant, and accept it as it is"));
+            accept.setOnAction(e -> accepting.accept(component));
+            Label not = new Label("Not accepted yet");
+            not.getStyleClass().add("abanico-muted");
+            acceptance.getChildren().addAll(accept, not);
+        } else {
+            Label by = new Label("\u2713 Accepted by " + a.by() + (a.day().isEmpty() ? "" : " on " + a.day()));
+            by.getStyleClass().add("abanico-accepted");
+            by.setAccessibleText(by.getText().substring(2));
+            Button withdraw = new Button("Withdraw");
+            withdraw.getStyleClass().add("abanico-link");
+            withdraw.setTooltip(new Tooltip("Take the acceptance back: the component is to be looked at again"));
+            withdraw.setOnAction(e -> accepting.withdraw(component));
+            acceptance.getChildren().addAll(by, withdraw);
+        }
+        ComponentSpec next = accepting.next(component);
+        if (next != null) {
+            Region gap = new Region();
+            HBox.setHgrow(gap, Priority.ALWAYS);
+            Button go = new Button("Next to accept: " + next.name() + " \u203A");
+            go.getStyleClass().add("abanico-link");
+            go.setAccessibleText("Next to accept: " + next.name());
+            go.setOnAction(e -> open.accept(next.id()));
+            acceptance.getChildren().addAll(gap, go);
+        }
     }
 
     /** Four dots in fan order: the brand's mark for "variants". */

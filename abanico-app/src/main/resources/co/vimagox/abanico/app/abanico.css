@@ -164,6 +164,15 @@
     -fx-font-size: 0.85em;
 }
 
+/* accepted: a check in the text's own colour (the fan's colours never mean success) */
+.abanico-tree .tree-cell .abanico-tree-accepted {
+    -fx-text-fill: -abanico-ink-muted;
+}
+
+.abanico-accept-row {
+    -fx-padding: 0 12 2 12;
+}
+
 .abanico-tree .tree-disclosure-node > .arrow {
     -fx-background-color: -abanico-ink-muted;
 }
@@ -199,6 +208,11 @@
 }
 
 /* ---------------------------------------------------------------- shared */
+
+.abanico-accepted {
+    -fx-text-fill: -abanico-ink;
+}
+
 
 .abanico-link {
     -fx-background-color: transparent;

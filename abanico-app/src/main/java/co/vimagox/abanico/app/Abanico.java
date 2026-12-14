@@ -4,6 +4,7 @@ import co.vimagox.abanico.Catalog;
 import co.vimagox.abanico.VariantSet;
 import co.vimagox.abanico.app.plugins.Backdrop;
 import co.vimagox.abanico.app.plugins.Checks;
+import co.vimagox.abanico.check.Acceptances;
 import co.vimagox.abanico.check.Approvals;
 import co.vimagox.abanico.app.plugins.Direction;
 import co.vimagox.abanico.app.plugins.Inspect;
@@ -59,6 +60,8 @@ public final class Abanico {
     private boolean builtInPlugins = true;
     private boolean discoverPlugins = true;
     private Approvals approvals;
+    private Path accepted;
+    private final Map<String, Path> toAccept = new LinkedHashMap<>();
     private AppBrand brand;
     private boolean showLibraries = true;
     private boolean liveReload = true;
@@ -161,6 +164,26 @@ public final class Abanico {
         return this;
     }
 
+    /**
+     * Where a person's acceptances are kept, as a file in the repository (say {@code abanico/accepted.txt}): each component's page then
+     * has Accept, and the tree marks the components accepted. A whole component is accepted, by a person who tried it in the workbench; the
+     * button writes the file ({@link Acceptances}), and nothing else does. Only the workbench's own components are accepted.
+     */
+    public Abanico accepted(String file) {
+        this.accepted = Paths.get(file).toAbsolutePath().normalize();
+        return this;
+    }
+
+    /**
+     * A list of components to accept together, named [name] (a release, a milestone): [file] has their ids, one a line, {@code #} for
+     * comments. The sidebar can show only its components, or those of them not yet accepted, and each page goes on to the next. Needs
+     * {@link #accepted}.
+     */
+    public Abanico toAccept(String name, String file) {
+        toAccept.put(name, Paths.get(file).toAbsolutePath().normalize());
+        return this;
+    }
+
     /** Adds [plugin], after Abanico's own and before those found. */
     public Abanico plugin(Plugin plugin) {
         plugins.add(plugin);
@@ -228,9 +251,18 @@ public final class Abanico {
 
     /** The window's content, for a stage or a tab of your own. Call on the JavaFX thread. */
     public AbanicoWindow window() {
+        if (!toAccept.isEmpty() && accepted == null) {
+            throw new IllegalStateException("toAccept(...) needs accepted(file): where the acceptances are kept");
+        }
         if (console) Console.install();
+        Acceptances acceptances;
+        try {
+            acceptances = accepted == null ? null : new Acceptances(accepted);
+        } catch (java.io.IOException e) {
+            throw new java.io.UncheckedIOException("Could not read " + accepted, e);
+        }
         return new AbanicoWindow(new Settings(title, stateKey == null ? title : stateKey, makeCatalog(null), stylesheets, chromeStylesheets,
-                sourceRoots, console, allPlugins(), brand, liveReload ? this::makeCatalog : null));
+                sourceRoots, console, allPlugins(), brand, liveReload ? this::makeCatalog : null, acceptances, toAccept));
     }
 
     /** The catalog, its classes loaded by [loader] when one is given (a reload), else as the app has them. */
@@ -318,9 +350,13 @@ public final class Abanico {
         final AppBrand brand;
         /** Makes the catalog again from a class loader's classes; {@code null} when the window does not follow the build. */
         final java.util.function.Function<ClassLoader, Catalog> remake;
+        /** Where the acceptances are kept, or {@code null} when acceptance is off; and the lists to accept, by name. */
+        final Acceptances acceptances;
+        final Map<String, Path> toAccept;
 
         Settings(String title, String stateKey, Catalog catalog, List<String> stylesheets, List<String> chromeStylesheets, List<Path> sourceRoots,
-                 boolean console, List<Plugin> plugins, AppBrand brand, java.util.function.Function<ClassLoader, Catalog> remake) {
+                 boolean console, List<Plugin> plugins, AppBrand brand, java.util.function.Function<ClassLoader, Catalog> remake,
+                 Acceptances acceptances, Map<String, Path> toAccept) {
             this.title = title;
             this.stateKey = stateKey;
             this.catalog = catalog;
@@ -331,6 +367,8 @@ public final class Abanico {
             this.plugins = Collections.unmodifiableList(new ArrayList<>(plugins));
             this.brand = brand;
             this.remake = remake;
+            this.acceptances = acceptances;
+            this.toAccept = Collections.unmodifiableMap(new LinkedHashMap<>(toAccept));
         }
     }
 

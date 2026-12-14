@@ -41,6 +41,7 @@ public final class AbanicoWindow extends BorderPane {
     private Button consoleButton;
     private Button themeButton;
     private final Plugins plugins;
+    private final Accepting accepting;
     private final StackPane content = new StackPane();
     private final SplitPane split;
     private final SplitPane withConsole;
@@ -67,6 +68,15 @@ public final class AbanicoWindow extends BorderPane {
                 : new LiveCode(LiveCode.roots(System.getProperty("java.class.path"), Catalog.class, AbanicoWindow.class),
                 app != null ? app : AbanicoWindow.class.getClassLoader(), loader -> javafx.application.Platform.runLater(() -> reload(loader)));
         this.plugins = new Plugins(this, settings.plugins);
+        this.accepting = new Accepting(settings.acceptances, settings.toAccept, () -> catalog, state);
+        for (String list : accepting.listNames()) {
+            for (String id : accepting.unknown(list)) System.err.println("Abanico: the list " + list + " names " + id + ", which the catalog does not have");
+        }
+        accepting.onChange(() -> {
+            sidebar.refresh();
+            if (page() != null) page().showAcceptance();
+            saveSoon();
+        });
         // The text face goes on the app's own parts (sidebar, home, console, headings), never on this root: the variants would inherit it.
         getStyleClass().add("abanico");
         getStylesheets().add(AbanicoWindow.class.getResource("abanico.css").toExternalForm());
@@ -111,7 +121,7 @@ public final class AbanicoWindow extends BorderPane {
 
         this.consoleButton = consoleButton;
         this.themeButton = theme;
-        sidebar = new Sidebar(catalog, this::open, this::home, consoleButton, theme, settings.brand);
+        sidebar = new Sidebar(catalog, this::open, this::home, consoleButton, theme, settings.brand, accepting);
         content.getStyleClass().add("abanico-content");
         split = new SplitPane(sidebar, content);
         split.getStyleClass().add("abanico-split");
@@ -154,9 +164,10 @@ public final class AbanicoWindow extends BorderPane {
         // what the variants look up later (resources, services) comes from the new classes too
         Thread.currentThread().setContextClassLoader(loader);
         catalog = fresh;
+        accepting.reread();
         String query = sidebar.search().getText();
         double[] dividers = split.getDividerPositions();
-        sidebar = new Sidebar(catalog, this::open, this::home, consoleButton, themeButton, settings.brand);
+        sidebar = new Sidebar(catalog, this::open, this::home, consoleButton, themeButton, settings.brand, accepting);
         SplitPane.setResizableWithParent(sidebar, false);
         split.getItems().set(0, sidebar);
         split.setDividerPositions(dividers);
@@ -214,7 +225,7 @@ public final class AbanicoWindow extends BorderPane {
         state.opened(id);
         saveSoon();
         content.getChildren().setAll(new ComponentView(c, settings.stylesheets, sources, styles, plugins, fanLayout, showSource,
-                oneAtATime, state, this::saveSoon));
+                oneAtATime, state, this::saveSoon, accepting, this::open));
         sidebar.select(id);
     }
 
@@ -226,10 +237,15 @@ public final class AbanicoWindow extends BorderPane {
         sidebar.select(null);
     }
 
+    /** The page of the component open, or {@code null} on the home page. */
+    ComponentView page() {
+        if (content.getChildren().isEmpty() || !(content.getChildren().get(0) instanceof ComponentView)) return null;
+        return (ComponentView) content.getChildren().get(0);
+    }
+
     /** The variant cards of the component open (none on the home page). */
     List<VariantCard> cards() {
-        if (content.getChildren().isEmpty() || !(content.getChildren().get(0) instanceof ComponentView)) return new ArrayList<>();
-        return ((ComponentView) content.getChildren().get(0)).cards();
+        return page() == null ? new ArrayList<>() : page().cards();
     }
 
     /** Its plugins, in order: Abanico's own first, unless left out, then those given and found. */
@@ -261,6 +277,10 @@ public final class AbanicoWindow extends BorderPane {
         List<VariantStage> stages = new ArrayList<>();
         for (VariantCard card : cards()) stages.add(card.view());
         return stages;
+    }
+
+    Accepting accepting() {
+        return accepting;
     }
 
     Sidebar sidebar() {

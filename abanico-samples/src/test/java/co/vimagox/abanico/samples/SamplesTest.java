@@ -137,6 +137,20 @@ public class SamplesTest {
         java.nio.file.Files.copy(approvals.receivedPicture(badge.variant("Tones")), approvals.approvedPicture(badge.variant("On a button")),
                 java.nio.file.StandardCopyOption.REPLACE_EXISTING);
         shot(dir, "badge-checks", "Samples/Status/Badge", w -> w.openTab("Checks"), approved.toString(), received.toString());
+        // accepting, in a temporary file: the badge accepted, then the view of what is left
+        java.nio.file.Path acceptances = java.nio.file.Files.createTempDirectory("abanico-accepted");
+        java.nio.file.Files.write(acceptances.resolve("accepted.txt"), java.util.Collections.singletonList(
+                "Samples/Status/Badge = Ada, 2026-12-13T10:00:00Z"), java.nio.charset.StandardCharsets.UTF_8);
+        acceptedFile = acceptances.resolve("accepted.txt").toString();
+        shot(dir, "badge-accepted", "Samples/Status/Badge", w -> { });
+        shot(dir, "slider-not-yet-accepted", "Samples/Input/Slider", w -> {
+            javafx.scene.control.MenuButton view = (javafx.scene.control.MenuButton) w.lookup(".abanico-accept-view");
+            view.getItems().get(1).fire();
+        });
+        acceptedFile = null;
+        try (java.util.stream.Stream<java.nio.file.Path> files = java.nio.file.Files.walk(acceptances)) {
+            files.sorted(java.util.Comparator.reverseOrder()).map(java.nio.file.Path::toFile).forEach(File::delete);
+        }
         java.nio.file.Files.copy(approvals.diffPicture(badge.variant("On a button")), new File(dir, "badge-checks-diff.png").toPath(),
                 java.nio.file.StandardCopyOption.REPLACE_EXISTING);
         forget();
@@ -155,6 +169,9 @@ public class SamplesTest {
         java.util.prefs.Preferences.userRoot().flush();
     }
 
+    /** Where the window keeps acceptances, or {@code null} for none. */
+    private static String acceptedFile;
+
     private static void shot(File dir, String name, String component, Consumer<AbanicoWindow> setUp) throws Exception {
         shot(dir, name, component, setUp, "build/no-approvals", "build/no-received");
     }
@@ -164,11 +181,13 @@ public class SamplesTest {
         // each picture starts from nothing remembered: no folds, no scroll
         java.util.prefs.Preferences.userRoot().node("co/vimagox/abanico/abanico-samples-test").clear();
         WaitForAsyncUtils.asyncFx(() -> {
-            AbanicoWindow w = Abanico.create().title("Abanico samples").stateKey("abanico-samples-test")
+            Abanico a = Abanico.create().title("Abanico samples").stateKey("abanico-samples-test")
                     .stylesheet("/co/vimagox/abanico/samples/samples.css")
                     .theme("Dark", "/co/vimagox/abanico/samples/samples-dark.css")
                     .checks(approved, received)
-                    .sourceRoot("src/main/java").window();
+                    .sourceRoot("src/main/java");
+            if (acceptedFile != null) a.accepted(acceptedFile);
+            AbanicoWindow w = a.window();
             stage.setScene(new Scene(w, 1280, 820));
             stage.show();
             w.fanLayoutProperty().set(false);

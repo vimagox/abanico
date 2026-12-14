@@ -22,8 +22,8 @@ import java.util.function.Consumer;
 
 /**
  * The left of the window: the logo, Abanico's or the app's own (back to the home page), a search that narrows the tree as it is typed
- * (Enter opens the first component found, Escape clears it), the tree of components by path, and at the foot the Console and the light
- * or dark app.
+ * (Enter opens the first component found, Escape clears it), when components are accepted which ones it shows (all, those not yet
+ * accepted, a list's) and how many are, the tree of components by path, and at the foot the Console and the light or dark app.
  */
 final class Sidebar extends VBox {
     private final Catalog catalog;
@@ -31,12 +31,16 @@ final class Sidebar extends VBox {
     private final TextField search = new TextField();
     private final TreeView<Object> tree = new TreeView<>();
     private final Map<String, TreeItem<Object>> items = new LinkedHashMap<>();
+    private final Accepting accepting;
+    /** At the foot: how many components there are or, when they are accepted, how many of those shown are. */
+    private final Label counts = new Label();
     private boolean selecting;
 
     /** [brand]: the app's own name and logo, shown instead of Abanico's; {@code null} for Abanico's. */
-    Sidebar(Catalog catalog, Consumer<String> open, Runnable home, Button console, Button theme, AppBrand brand) {
+    Sidebar(Catalog catalog, Consumer<String> open, Runnable home, Button console, Button theme, AppBrand brand, Accepting accepting) {
         this.catalog = catalog;
         this.open = open;
+        this.accepting = accepting;
         getStyleClass().add("abanico-sidebar");
         Fonts.use(this, Fonts.TEXT);
         setSpacing(4);
@@ -56,8 +60,11 @@ final class Sidebar extends VBox {
         search.getStyleClass().add("abanico-search");
         search.textProperty().addListener((o, was, now) -> fill(now));
         search.setOnAction(e -> {
-            List<ComponentSpec> found = catalog.search(search.getText());
-            if (!found.isEmpty()) open.accept(found.get(0).id());
+            for (ComponentSpec c : catalog.search(search.getText())) {
+                if (!accepting.shown(c)) continue;
+                open.accept(c.id());
+                return;
+            }
         });
         search.setOnKeyPressed(e -> {
             if (e.getCode() == KeyCode.ESCAPE) search.clear();
@@ -65,7 +72,7 @@ final class Sidebar extends VBox {
 
         tree.setShowRoot(false);
         tree.getStyleClass().add("abanico-tree");
-        tree.setCellFactory(t -> new Cell());
+        tree.setCellFactory(t -> new Cell(accepting));
         tree.getSelectionModel().selectedItemProperty().addListener((o, was, now) -> {
             if (selecting || now == null) return;
             if (now.getValue() instanceof ComponentSpec) open.accept(((ComponentSpec) now.getValue()).id());
@@ -73,9 +80,8 @@ final class Sidebar extends VBox {
         });
         VBox.setVgrow(tree, Priority.ALWAYS);
 
-        int c = catalog.components().size();
-        Label counts = new Label(c + (c == 1 ? " component" : " components"));
-        counts.getStyleClass().add("abanico-muted");
+        counts.getStyleClass().addAll("abanico-muted", "abanico-counts");
+        counts.setMinWidth(0);
         Region gap = new Region();
         HBox.setHgrow(gap, Priority.ALWAYS);
         HBox foot = new HBox(8, counts, gap, console, theme);
@@ -83,11 +89,29 @@ final class Sidebar extends VBox {
         foot.getStyleClass().add("abanico-sidebar-foot");
 
         VBox.setMargin(search, new javafx.geometry.Insets(0, 12, 6, 12));
-        getChildren().addAll(header, search, tree);
+        getChildren().addAll(header, search);
+        if (accepting.on()) getChildren().add(accepted());
+        getChildren().add(tree);
         // an app that shows its own brand keeps a quiet line for Abanico, under the tree on every page
         if (brand != null) getChildren().add(builtWith());
         getChildren().add(foot);
         fill("");
+    }
+
+    /** Which components the tree shows. */
+    private HBox accepted() {
+        javafx.scene.control.MenuButton show = Tool.choice("Show", accepting.views(), accepting.view(), accepting::view);
+        show.getStyleClass().add("abanico-accept-view");
+        show.setMinWidth(0);
+        HBox row = new HBox(show);
+        row.setAlignment(Pos.CENTER_LEFT);
+        row.getStyleClass().add("abanico-accept-row");
+        return row;
+    }
+
+    /** Shows the tree again as the acceptances and the view now are. */
+    void refresh() {
+        fill(search.getText());
     }
 
     /** "Built with Abanico", small and muted, with the fan after it, at the right; no background, so it suits the light app and the dark. */
@@ -137,7 +161,12 @@ final class Sidebar extends VBox {
         TreeItem<Object> root = new TreeItem<>("");
         items.clear();
         Map<String, TreeItem<Object>> groups = new LinkedHashMap<>();
+        int all = catalog.components().size();
+        counts.setText(accepting.on() ? accepting.progress() : all + (all == 1 ? " component" : " components"));
+        // a view other than all opens every group: what is left to look at is all there is
+        boolean expand = searching || accepting.on() && !Accepting.ALL.equals(accepting.view());
         for (ComponentSpec c : catalog.search(query)) {
+            if (!accepting.shown(c)) continue;
             TreeItem<Object> parent = root;
             StringBuilder path = new StringBuilder();
             List<String> parts = c.path();
@@ -147,7 +176,7 @@ final class Sidebar extends VBox {
                 if (g == null) {
                     // another library's group is marked as such: its components are to look at, not the workbench's own
                     g = new TreeItem<>(i == 0 && c.library() != null ? new Library(c.library()) : parts.get(i));
-                    g.setExpanded(searching);
+                    g.setExpanded(expand);
                     parent.getChildren().add(g);
                     groups.put(path.toString(), g);
                 }
@@ -184,14 +213,21 @@ final class Sidebar extends VBox {
         }
     }
 
-    /** A group shows its name; a component its name and how many variants it has; another library's group says it is one. */
+    /**
+     * A group shows its name; a component its name, how many variants it has and, when accepted, a check; another library's group says it
+     * is one.
+     */
     private static final class Cell extends TreeCell<Object> {
+        private final Accepting accepting;
         private final Label name = new Label();
         private final Label count = new Label();
-        private final HBox box = new HBox(6, name, count);
+        private final Label check = new Label("\u2713");
+        private final HBox box = new HBox(6, name, count, check);
 
-        Cell() {
+        Cell(Accepting accepting) {
+            this.accepting = accepting;
             count.getStyleClass().add("abanico-tree-count");
+            check.getStyleClass().add("abanico-tree-accepted");
             box.setAlignment(Pos.CENTER_LEFT);
         }
 
@@ -200,6 +236,7 @@ final class Sidebar extends VBox {
             super.updateItem(item, empty);
             getStyleClass().removeAll("abanico-tree-group", "abanico-tree-component", "abanico-tree-library");
             if (empty || item == null) {
+                setAccessibleText(null);
                 setGraphic(null);
                 setText(null);
                 return;
@@ -210,8 +247,16 @@ final class Sidebar extends VBox {
                 name.setText(c.name());
                 count.setText(String.valueOf(c.variants().size()));
                 count.setVisible(true);
+                boolean accepted = accepting.accepted(c);
+                check.setVisible(accepted);
+                check.setManaged(accepted);
+                int n = c.variants().size();
+                setAccessibleText(c.name() + ", " + n + (n == 1 ? " variant" : " variants") + (accepted ? ", accepted" : ""));
                 getStyleClass().add("abanico-tree-component");
             } else {
+                check.setVisible(false);
+                check.setManaged(false);
+                setAccessibleText(null);
                 name.setText(String.valueOf(item));
                 boolean library = item instanceof Library;
                 count.setText(library ? "library" : "");

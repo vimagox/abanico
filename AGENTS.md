@@ -22,6 +22,10 @@ and panels; Abanico's own are in `co.vimagox.abanico.app.plugins`); `abanico-tes
 
 Abanico serves both: a change for one must not break the other (above all, the picture flow of (a): approve, compare, promote).
 
+In both, a person can **accept** a whole component once they have tried it in the workbench (`Abanico.create().accepted(file)`, lists
+to go through with `.toAccept(name, file)`; `Acceptances` in `abanico-api`). Accepting says the component is right as it is; what it
+holds back (a release, a promote, nothing) is each repository's rule, and it has nothing to do with publishing.
+
 Building a component *with* Abanico (not working on Abanico): follow [docs/guide.md](docs/guide.md) (`./gradlew abanicoGuide`). The guide
 is the CLI's resource `guide.md`; keep the two the same.
 
@@ -54,13 +58,15 @@ Look at the PNGs after a change to the app's look: they are the quickest way to 
 - **Approval is a person's.** Never approve a picture for someone (no `-Dabanico.approve`, no Approve click in a test) except in a
   temporary folder; a new picture is left for a person to look at in the Checks tab. A changed picture is a failure to look into, not to
   approve away.
+- **Accepting is a person's** too: only the workbench's Accept button writes the file of acceptances. No command, tool or test accepts a
+  component for someone, except in a temporary folder; an agent may add ids to a list to accept, never a line to the acceptances.
 - **Accessibility findings are fixed in the component or the variant** (a label, an accessible text, a colour), and only allowed
   (`.allow(rule)`) when the variant shows the broken state on purpose, said in its description.
 - A test that runs JavaFX in a JVM of its own needs Gradle's `setForkEvery(1)`; hanging JavaFX tests: take a thread dump (`jstack`) of
   the test JVM before guessing.
 - **Words**: Abanico (capital A in prose; the logo is lowercase), variant (not story), fan (the variants side by side), catalog, component,
   input and output (not arg, prop or action), plugin, tool (in the toolbar), panel (a plugin's tab under a variant), checks, approved and
-  received pictures, approval.
+  received pictures, approval, an accepted component (a person's, of the whole component; not "approved").
 - **Brand**: colours, logo and rules in `brand/`. The fan has four blades, in this order: Sun, Orange, Pink, Plum.
 - **Tests** run headless with Monocle; each test class of the app gets its own JVM. A test that uses Preferences uses its own state key and
   clears it.
@@ -96,7 +102,7 @@ Look at the PNGs after a change to the app's look: they are the quickest way to 
 
 - A tool runs the command of the same name (`McpServer.call` builds its command line): add a command first, then its tool.
 - Nothing but protocol on stdout: `Main.main` sends `System.out` to stderr while the server runs.
-- No tool approves a picture or forces a promote. Keep it so.
+- No tool approves a picture, accepts a component or forces a promote. Keep it so.
 
 ## The site and the docs
 
