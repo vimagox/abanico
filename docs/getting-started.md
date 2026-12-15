@@ -136,7 +136,8 @@ public final class Workbench {
 ```
 
 Run it, open the Pill, and in each variant's **Checks** tab look at its picture and **Approve** it. The approved pictures go in
-`src/test/abanico`: commit them.
+`src/test/abanico`: commit them. Give the workbench `.accepted("abanico/accepted.txt")` and, once you have tried the whole
+component, you **Accept** it on its page: see [Accepting components](accepting.md).
 
 The window follows the build while it runs. A style sheet saved under `src/main/resources` shows at once. New classes show once
 compiled (`./gradlew -t classes` in another terminal, or the IDE's build): the components and variants are loaded again and the
@@ -173,6 +174,7 @@ when Abanico can tell.
 ## Next
 
 - [Workflows](workflows.md): how people and agents build components with Abanico, alone or together, and a library's repository.
+- [Accepting components](accepting.md): a person tries a whole component in the workbench and accepts it.
 - [Another library's variants](libraries.md), in your workbench, and publishing your own.
 - [Building a component](guide.md), step by step.
 - [With AI agents](agents.md): `./gradlew abanicoMcp`.

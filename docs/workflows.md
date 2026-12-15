@@ -42,9 +42,11 @@ Two rules make this work:
 5. **Check it**: `./gradlew test` (or `abanicoCheck`). Fix what fails in the component: a label for a field, a name for a button, a
    colour with enough contrast.
 6. **Approve it**: in the window, each variant's Checks tab shows its picture. Look at it at full size; approve what is right.
-7. **Promote it**: `./gradlew abanicoPromote -Ppackage=com.acme.pill -Pto=../acme-components -PdryRun=true` says what will move; without
+7. **Accept it**: try the whole component in the window, in light and dark, with the keyboard alone, with larger text, and accept it on
+   its page. A line goes into `abanico/accepted.txt`. See [Accepting components](accepting.md).
+8. **Promote it**: `./gradlew abanicoPromote -Ppackage=com.acme.pill -Pto=../acme-components -PdryRun=true` says what will move; without
    `dryRun`, it moves the component and its tests. The variants stay in the workbench, which now depends on the library to show it.
-8. **Commit** the component, its tests and its approved pictures (`src/test/abanico`) together.
+9. **Commit** the component, its tests, its approved pictures (`src/test/abanico`) and `abanico/accepted.txt` together.
 
 ## An agent, with a person reviewing
 
@@ -68,8 +70,9 @@ component it is like. For example:
 4. `check_variants` after each change, until every variant builds and keeps the rules. New pictures are not failures: they wait for you.
 5. It tells you which pictures wait for approval, and why it thinks they are right.
 
-**You review**: open the workbench, look at each variant and its Checks tab, try the inputs, and either approve or ask for changes. The
-agent never approves, and the server has no tool for it.
+**You review**: open the workbench, look at each variant and its Checks tab, try the inputs, and either approve or ask for changes. Once
+the whole component is right, you [accept](accepting.md) it on its page. The agent never approves or accepts, and the server has no tool
+for either.
 
 **Then promote**: you, or the agent with `promote_component` (which refuses until every picture is approved). Review the move as you would
 any change, and commit.

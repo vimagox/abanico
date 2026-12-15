@@ -22,7 +22,8 @@
   <div class="wrap">
     <h2>From the workbench to your library</h2>
     <p class="intro">In an app's repository, a component is built on its own, in a workbench, by a person or an AI agent. It moves to your
-      library once every variant passes its checks and a person has approved how it looks.</p>
+      library once every variant passes its checks and a person has approved how it looks and, where your repository asks for it,
+      accepted the whole component.</p>
     <ol class="steps">
       <li>
         <h3>Describe</h3>
@@ -110,8 +111,9 @@
       <div>
         <h3>A window for your components</h3>
         <p>A tree of components, a search, and each variant running in a card: side by side or one under the other, with its inputs,
-          outputs, source, checks and an inspector. A Console shows what they print, each line under its variant's name, and JavaFX's
-          warnings about your style sheets.</p>
+          outputs, source, checks and an inspector. A Compare tab shows a variant side by side as it starts, in each theme, at twice the
+          text and right to left. A Console shows what they print, each line under its variant's name, and JavaFX's warnings about your
+          style sheets.</p>
       </div>
       <div>
         <h3>Tools for every variant</h3>
@@ -121,7 +123,7 @@
       <div>
         <h3>Checks as tests</h3>
         <p>Every variant as a JUnit test, headless: it builds, keeps the WCAG rules JavaFX can tell, and matches its approved picture,
-          kept per platform in version control.</p>
+          kept per platform in version control. The accessibility rules also run in each of your themes and at twice the text size.</p>
       </div>
       <div>
         <h3>A command line and Gradle</h3>
@@ -135,8 +137,14 @@
       </div>
       <div>
         <h3>A catalog to share</h3>
-        <p><code>abanicoExport</code> writes your components as a static web site: every variant's picture, its inputs and outputs, and
-          what its checks say. <a href="{{root}}catalog/">Like this one</a>.</p>
+        <p><code>abanicoExport</code> writes your components as a static web site: every variant's picture, its inputs and outputs,
+          what its checks say, and which components a person accepted. <a href="{{root}}catalog/">Like this one</a>.</p>
+      </div>
+      <div>
+        <h3>Accepting whole components</h3>
+        <p>A person tries a component in the workbench and accepts it: a line in a file you commit. When its look changes, it is
+          <em>changed since accepted</em>. <code>abanicoAccepted</code> reports it, and <code>abanicoRequireAccepted</code> fails until
+          every component of a list is accepted and unchanged. See <a href="{{root}}docs/accepting.html">Accepting components</a>.</p>
       </div>
       <div>
         <h3>Looks without pictures</h3>
@@ -162,7 +170,8 @@
     <div>
       <h3>Checks a person signs off</h3>
       <p>A changed picture is a failure, shown with the approved and received pictures and the difference in pink. A new one waits for a
-        person. Approving keeps the picture with a record of who, when, and with which input values.</p>
+        person. Approving keeps the picture with a record of who, when, and with which input values. A person also accepts a
+        whole component, once they have tried it.</p>
       <p><a href="{{root}}docs/checks.html">Checks and approvals →</a></p>
     </div>
     <figure class="shot flush">

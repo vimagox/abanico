@@ -453,10 +453,14 @@ Abanico depends on JavaFX at compile time only: your application brings the Java
 | `abanico-api`     | `Catalog`, `ComponentSpec`, `VariantSpec`, `Variant`, `VariantSet`, `VariantContext` (inputs and outputs); `check`: pictures, approvals, accessibility rules. JavaFX only. |
 | `abanico-app`     | The window: `Abanico` to start it, `AbanicoWindow` to drive it, `Plugin` to add to it, and the plugins it has. |
 | `abanico-test`    | The checks as JUnit 4 tests: `AbanicoRunner` and `@AbanicoChecks`; `ResolvedLook`, a node's look as JavaFX resolved it. |
-| `abanico-cli`     | The command line (list, manifest, render, check, approve, new, promote, export, guide) and the MCP server. |
+| `abanico-cli`     | The command line (list, manifest, render, check, approve, accepted, new, promote, export, guide) and the MCP server. |
 | `gradle-plugin`   | The `co.vimagox.abanico` Gradle plugin: the command line as tasks.                 |
 | `abanico-samples` | A small component library shown with Abanico.                                      |
 | `abanico-site`    | Abanico's web site, from `site/` and `docs/`: `./gradlew :abanico-site:site`. Not published. |
+
+Sibling libraries, also on Maven Central: [Ladrillo](https://vimagox.co/ladrillo/), JavaFX components built and checked with Abanico;
+[Huella](https://vimagox.co/huella/), which records what a person does in a JavaFX app as readable steps and plays them back; and
+[Cimiento](https://vimagox.co/cimiento/), a command line that makes a JavaFX app with Ladrillo, Huella and Abanico wired together.
 
 ## Roadmap
 

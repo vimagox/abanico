@@ -46,16 +46,30 @@ Without Gradle, run `co.vimagox.abanico.cli.Main` with `abanico-cli`, JavaFX and
 abanico <command> [options]
 
   list [--only prefix]... [--json]
+                                the components and their variants
   manifest [--only prefix]... [--out file]
+                                the catalog as JSON: components, variants, inputs, outputs, sources
   render <variant id> --out f.png [--width 640] [--set Name=value]...
-  check [--only prefix]... [--except prefix]... [--json]
+                                a variant as a picture, with input values of your own
+  check [--only prefix]... [--except prefix]... [--pictures false] [--json]
+                                every variant: builds, keeps the accessibility rules, is its approved picture
+                                (with --pictures false, no picture is taken or compared)
   approve <variant id> [--by name]
+                                keeps a variant's received picture as approved (a person looked at it)
   accepted [--accepted abanico/accepted.txt] [--list name=file]... [--require all|name,...] [--json]
+                                which components a person accepted, which changed since, which are not yet; with
+                                --require, fails unless all of them (or a list's) are accepted and unchanged
   new <Section/Name> --package com.acme.name [--src dir] [--resources dir] [--test dir]
+                                the files of a new component: the component, its variants, a test
   promote --package com.acme.name --to <library module> [--from <workbench module>] [--dry-run] [--force]
-  export [--out build/abanico/site] [--title name]
+                                moves a checked and approved component, and its tests, to its library
+  export [--out build/abanico/site] [--title name] [--home url --home-label text]
+                                the catalog as a static web site: every variant's picture, checks, inputs and outputs
   mcp [--classpath dirs] [--compile command]
-  guide
+                                an MCP server on stdin and stdout: these commands as tools, for AI agents (not approve;
+                                accepted only reads).
+                                Reads the classes of --classpath again when they change; runs --compile first.
+  guide                         how to build a component with Abanico (for people and agents)
 
 Options of every command that reads the catalog:
   --variants com.acme.AcmeVariants   a VariantSet to add (besides those registered)
@@ -65,6 +79,8 @@ Options of every command that reads the catalog:
   --theme Dark=/acme/dark.css        check also checks the accessibility rules in this theme (repeat for more)
   --text-scale 2                     and at this text size, a scale of the system's; a text cut short there warns
   --accepted file --list name=file   where acceptances are kept, and a list to accept (accepted reads them)
+  --pictures false                   check takes no pictures (only builds and accessibility); export shows them,
+                                     never compared or approved; others ignore it
 ```
 
 It exits with 0 when done, 1 when checks fail or a command cannot do its work, and 2 for a mistake in the command line. `--json` on
