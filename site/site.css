@@ -68,6 +68,35 @@ h1, h2, h3 { font-family: var(--heading); font-weight: 700; letter-spacing: -0.0
 .shot.flush { margin: 0; }
 .shot figcaption { margin-top: 10px; color: var(--muted); font-size: 14px; }
 
+/* the hero's text beside the quick start; one under the other on narrow screens */
+.hero-top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 500px); gap: 48px; align-items: end; }
+.quick-need { margin: 0 0 10px; font-weight: 600; }
+.quick-next { margin: 12px 0 0; color: var(--muted); font-size: 14px; }
+.quick-next a { font-weight: 600; }
+
+/* the quick start as a terminal: dark in both themes; the prompts are drawn, so copying gives the commands alone */
+.terminal { margin: 0; border: 1px solid #3E3356; border-radius: 12px; background: #171026; color: #F8F4F4; overflow: hidden; }
+.terminal-bar { display: flex; align-items: center; gap: 8px; min-height: 36px; padding: 4px 8px 4px 14px; background: #2A2140;
+  border-bottom: 1px solid #3E3356; font: 500 13px/1 var(--body); color: #B9AFC6; }
+.terminal-bar i { width: 10px; height: 10px; border-radius: 50%; background: #5A5068; flex: none; }
+.terminal-bar > span { margin-left: 6px; }
+.terminal-tabs { display: flex; gap: 4px; margin-left: 6px; }
+.terminal-tabs button, .terminal-copy { min-height: 28px; padding: 4px 8px; border: 0; background: none; color: #B9AFC6;
+  font: 500 13px/1 var(--body); cursor: pointer; }
+.terminal-tabs button[aria-selected="true"] { color: #F8F4F4; box-shadow: inset 0 -2px 0 #FF8A3D; }
+.terminal-tabs button:hover, .terminal-copy:hover { color: #F8F4F4; }
+.terminal-copy { margin-left: auto; border: 1px solid #3E3356; border-radius: 6px; }
+.terminal button:focus-visible { outline: 2px solid #FF8A3D; outline-offset: 2px; border-radius: 4px; }
+.terminal pre { margin: 0; padding: 14px 16px; min-height: 196px; overflow-x: auto; white-space: pre; background: none; border: 0;
+  border-radius: 0; color: #F8F4F4; font-size: 13px; line-height: 1.65; }
+.terminal [hidden] { display: none; }
+.terminal pre + pre { border-top: 1px solid #3E3356; }
+.terminal pre code { padding: 0; background: none; font-size: inherit; }
+.terminal .p::before { content: "$ "; color: #B9AFC6; user-select: none; }
+.terminal .a::before { content: "> "; color: #B9AFC6; user-select: none; }
+.terminal .c { color: #B9AFC6; }
+.terminal pre.terminal-agent { white-space: pre-wrap; overflow-wrap: anywhere; }
+
 .section { padding: 72px 0 0; }
 .section > .wrap > h2 { margin: 0 0 8px; font-size: 32px; }
 .section .intro { max-width: 64ch; margin: 0 0 32px; color: var(--muted); font-size: 18px; }
@@ -139,6 +168,10 @@ pre { margin: 0 0 20px; padding: 16px 18px; overflow: auto; background: var(--co
 @media (max-width: 1100px) {
   .docs { grid-template-columns: 200px minmax(0, 1fr); }
   .toc { display: none; }
+}
+@media (max-width: 1000px) {
+  .hero-top { grid-template-columns: minmax(0, 1fr); gap: 40px; }
+  .quick { max-width: 640px; }
 }
 @media (max-width: 900px) {
   .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }

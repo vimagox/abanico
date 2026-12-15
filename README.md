@@ -21,6 +21,32 @@ running, with its description and its source. It runs on **Java 8 and on Java 11
 
 ![The Badge sample in Abanico](docs/badge.png)
 
+## Quick start
+
+You need git and a JDK 17 or 21: Gradle 8.14, which builds Abanico, does not run on Java 25. The samples run on Java 21, and Gradle
+downloads a JDK 21 if you have none.
+
+```sh
+git clone https://github.com/vimagox/abanico.git
+cd abanico
+export JAVA_HOME=$(/usr/libexec/java_home -v 21)    # macOS; elsewhere, point JAVA_HOME at a JDK 17 or 21
+./gradlew :abanico-samples:run -Pabanico.java=21
+```
+
+The first run takes a few minutes; then the samples open in a window. Pick **Badge** in the tree and, under its "Any text" variant,
+change the text and the tone in the **Inputs** tab.
+
+With an agent: in that folder, say this to your coding agent.
+
+```text
+Read AGENTS.md and docs/guide.md, then add a variant "Count" to the samples' Badge (abanico-samples, SampleVariants.java)
+with a number from 0 to 99 as an input, and run ./gradlew :abanico-samples:abanicoCheck -Pabanico.java=21.
+Tell me what the checks say, and do not approve any picture: I will look at the new variant in the workbench.
+```
+
+Next, to use Abanico in a project of your own: [Getting started](docs/getting-started.md). No terminal at hand: the samples'
+[catalog](https://vimagox.co/abanico/catalog/), online.
+
 ## Status
 
 `0.2.0`, on Maven Central. Early: the API may change before 1.0. What is here is phases 1 to 8 of the [roadmap](#roadmap). The docs are in [docs/](docs), and on [the site](https://vimagox.co/abanico/docs/getting-started.html).
@@ -422,16 +448,6 @@ Abanico.create().appStylesheet("/acme/abanico-acme.css")
 ```
 
 A font that is not installed must be loaded first (`Font.loadFont`).
-
-## Try it
-
-The samples, from a clone of this repository:
-
-```sh
-./gradlew :abanico-samples:run          # the samples, on Java 8
-./gradlew :abanico-samples:run -Pabanico.java=21
-./gradlew test                          # headless (Monocle)
-```
 
 ## Building Abanico
 

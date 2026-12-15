@@ -1,16 +1,44 @@
 <section class="hero">
   <div class="wrap">
-    <h1>The workbench for your JavaFX components.</h1>
-    <p class="tagline">Every variant, side by side.</p>
-    <p class="lead">Abanico is a JavaFX library to develop, showcase, document and test UI components. Describe each state a component has,
-      with its inputs and outputs, and Abanico shows them in a window and checks every one of them: in a workbench where components are
-      built and then moved to your library, or beside a library you already have.</p>
-    <div class="actions">
-      <a class="button primary" href="{{root}}docs/getting-started.html">Get started</a>
-      <a class="button secondary" href="{{root}}catalog/">See a catalog</a>
-      <a class="button secondary" href="https://github.com/vimagox/abanico">GitHub</a>
+    <div class="hero-top">
+      <div>
+        <h1>The workbench for your JavaFX components.</h1>
+        <p class="tagline">Every variant, side by side.</p>
+        <p class="lead">Abanico is a JavaFX library to develop, showcase, document and test UI components. Describe each state a component has,
+          with its inputs and outputs, and Abanico shows them in a window and checks every one of them: in a workbench where components are
+          built and then moved to your library, or beside a library you already have.</p>
+        <div class="actions">
+          <a class="button primary" href="{{root}}docs/getting-started.html">Get started</a>
+          <a class="button secondary" href="{{root}}catalog/">See a catalog</a>
+          <a class="button secondary" href="https://github.com/vimagox/abanico">GitHub</a>
+        </div>
+        <p class="versions">Java 8, and Java 11 to 25 with OpenJFX. MIT licensed. 0.2.0 on Maven Central: <code>co.vimagox.abanico</code>.</p>
+      </div>
+      <div class="quick">
+        <p class="quick-need">Try it: you need git and a JDK 17 or 21.</p>
+        <figure class="terminal">
+          <div class="terminal-bar">
+            <i aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i>
+            <span>Terminal</span>
+            <div class="terminal-tabs" role="tablist" aria-label="Quick start" hidden>
+              <button type="button" role="tab" id="qs-shell-tab" aria-controls="qs-shell" aria-selected="true">Terminal</button>
+              <button type="button" role="tab" id="qs-agent-tab" aria-controls="qs-agent" aria-selected="false" tabindex="-1">Agent</button>
+            </div>
+            <button class="terminal-copy" type="button" hidden>Copy</button>
+          </div>
+          <pre id="qs-shell" role="tabpanel" aria-labelledby="qs-shell-tab"><code><span class="p">git clone https://github.com/vimagox/abanico.git</span>
+<span class="p">cd abanico</span>
+<span class="c"># macOS; elsewhere set JAVA_HOME to a JDK 17 or 21</span>
+<span class="p">export JAVA_HOME=$(/usr/libexec/java_home -v 21)</span>
+<span class="p">./gradlew :abanico-samples:run -Pabanico.java=21</span>
+<span class="c"># the samples open; pick Badge, try its Inputs tab</span></code></pre>
+          <pre id="qs-agent" role="tabpanel" aria-labelledby="qs-agent-tab" class="terminal-agent"><code><span class="c"># or, in that folder, say this to your coding agent</span>
+<span class="a">Read AGENTS.md and docs/guide.md, then add a variant "Count" to the samples' Badge (abanico-samples, SampleVariants.java) with a number from 0 to 99 as an input, and run ./gradlew :abanico-samples:abanicoCheck -Pabanico.java=21. Tell me what the checks say, and do not approve any picture: I will look at the new variant in the workbench.</span></code></pre>
+        </figure>
+        <p class="quick-next"><a href="{{root}}docs/getting-started.html">Next: Abanico in your own project →</a><br>
+          No terminal at hand? <a href="{{root}}catalog/">The samples' catalog</a>, online.</p>
+      </div>
     </div>
-    <p class="versions">Java 8, and Java 11 to 25 with OpenJFX. MIT licensed. 0.2.0 on Maven Central: <code>co.vimagox.abanico</code>.</p>
     <figure class="shot">
       <img src="{{root}}docs/badge.png" alt="Abanico's window: a tree of components on the left, and a Badge in four variants, each in its card with a description" width="1280" height="820">
       <figcaption>A Badge in its variants: each one running, with its description, inputs, outputs, source and checks.</figcaption>
@@ -179,3 +207,40 @@
     </figure>
   </div>
 </section>
+
+<script>
+document.querySelectorAll('.terminal').forEach(function (t) {
+  var list = t.querySelector('[role=tablist]');
+  var tabs = t.querySelectorAll('[role=tab]');
+  var panels = t.querySelectorAll('[role=tabpanel]');
+  function show(i) {
+    tabs.forEach(function (b, j) { b.setAttribute('aria-selected', j === i ? 'true' : 'false'); b.tabIndex = j === i ? 0 : -1; });
+    panels.forEach(function (p, j) { p.hidden = j !== i; });
+  }
+  if (list && tabs.length) {
+    var title = t.querySelector('.terminal-bar > span');
+    if (title) title.hidden = true;
+    list.hidden = false;
+    tabs.forEach(function (b, i) {
+      b.addEventListener('click', function () { show(i); });
+      b.addEventListener('keydown', function (e) {
+        if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+        var n = (i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length;
+        show(n); tabs[n].focus();
+      });
+    });
+    show(0);
+  }
+  var copy = t.querySelector('.terminal-copy');
+  if (!copy || !navigator.clipboard) return;
+  copy.hidden = false;
+  copy.addEventListener('click', function () {
+    var panel = t.querySelector('[role=tabpanel]:not([hidden])') || t;
+    var text = Array.prototype.map.call(panel.querySelectorAll('.p, .a'), function (l) { return l.textContent; }).join('\n');
+    navigator.clipboard.writeText(text).then(function () {
+      copy.textContent = 'Copied';
+      setTimeout(function () { copy.textContent = 'Copy'; }, 1500);
+    });
+  });
+});
+</script>
