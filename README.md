@@ -23,29 +23,33 @@ running, with its description and its source. It runs on **Java 8 and on Java 11
 
 ## Quick start
 
-You need git and a JDK 17 or 21: Gradle 8.14, which builds Abanico, does not run on Java 25. The samples run on Java 21, and Gradle
-downloads a JDK 21 if you have none.
+Start a component library of your own, with a workbench beside it. You need git and Java 17 to 25; the workbench runs on Java 21, and
+Gradle downloads one if you have none.
 
 ```sh
-git clone https://github.com/vimagox/abanico.git
-cd abanico
-export JAVA_HOME=$(/usr/libexec/java_home -v 21)    # macOS; elsewhere, point JAVA_HOME at a JDK 17 or 21
-./gradlew :abanico-samples:run -Pabanico.java=21
+git clone https://github.com/vimagox/abanico-template.git acme-ui
+cd acme-ui
+./gradlew :workbench:run
 ```
 
-The first run takes a few minutes; then the samples open in a window. Pick **Badge** in the tree and, under its "Any text" variant,
-change the text and the tone in the **Inputs** tab.
+The first run downloads what it needs; then the workbench opens with an example component, `Tag`. Under its "Any text" variant, change
+the text and the tone in the **Inputs** tab. Abanico comes from Maven Central: there is nothing of it to clone or build. The project's
+README says what to rename to make it yours. To start with a history of your own, choose **Use this template** on
+[GitHub](https://github.com/vimagox/abanico-template) and clone the repository it makes.
 
 With an agent: in that folder, say this to your coding agent.
 
 ```text
-Read AGENTS.md and docs/guide.md, then add a variant "Count" to the samples' Badge (abanico-samples, SampleVariants.java)
-with a number from 0 to 99 as an input, and run ./gradlew :abanico-samples:abanicoCheck -Pabanico.java=21.
-Tell me what the checks say, and do not approve any picture: I will look at the new variant in the workbench.
+Read AGENTS.md, then give Tag a SUCCESS tone: the component, its style, its variants, its test and its look test.
+Run ./gradlew build :workbench:abanicoCheck and tell me what the checks say.
+Do not accept the component: I will look at it in the workbench.
 ```
 
-Next, to use Abanico in a project of your own: [Getting started](docs/getting-started.md). No terminal at hand: the samples'
-[catalog](https://vimagox.co/abanico/catalog/), online.
+Other ways to start:
+
+- **You have a project already**: [Getting started](docs/getting-started.md) adds a workbench to it.
+- **You are starting a whole app**: [Cimiento](https://vimagox.co/cimiento/) makes one with a workbench already in it.
+- **You only want to look**: the samples' [catalog](https://vimagox.co/abanico/catalog/), online.
 
 ## Status
 
