@@ -91,6 +91,9 @@ jobs:
           - java: 8
             distribution: liberica
             package: jdk+fx
+          - java: 21
+            distribution: temurin
+            package: jdk
           - java: 25
             distribution: temurin
             package: jdk

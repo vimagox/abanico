@@ -79,13 +79,13 @@ depends on released versions, not on a clone beside it.
 **First: a template, in Abanico, at `templates/library/`.** One template, not one per JavaFX version: the version follows the Java
 one, so separate templates would only go stale. Its source lives here so Abanico's build checks it: `templates/try.sh` makes a project
 from it, publishes Abanico as it is now to Maven local under the template's version, and builds the copy with
-`gradle/try-local.init.gradle.kts`; CI runs it on Java 8 and 25. It names a released Abanico from Central alone, so nothing in it
+`gradle/try-local.init.gradle.kts`; CI runs it on Java 8, 21 and 25. It names a released Abanico from Central alone, so nothing in it
 changes when it is copied but `AGENTS.template.md` and `CLAUDE.template.md`, which become `AGENTS.md` and `CLAUDE.md` (stored so
 they do not tell an agent working on Abanico to treat it as third-party).
 
 ```
 settings.gradle.kts            library and workbench; Central for the plugin (it is not on the Plugin Portal); the toolchain resolver
-gradle.properties              jdk=8 (the Java it builds and tests with; 8 must bundle JavaFX); -Popenjfx=... to choose another
+gradle.properties              jdk=21 (the Java it builds and tests with; 8 must bundle JavaFX); -Popenjfx=... to choose another
 gradle/libs.versions.toml      Abanico's version (the plugin's too), JUnit, TestFX: what Dependabot keeps current
 gradle/wrapper/                Gradle 9 (runs on Java 17 to 25)
 buildSrc/                      java8-javafx: Java 8 bytecode, JavaFX compileOnly, OpenJFX and Monocle by JDK, headless tests

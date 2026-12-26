@@ -4,7 +4,7 @@ plugins {
     `java-library`
 }
 
-val jdk = (findProperty("jdk") as String? ?: "8").toInt()
+val jdk = (findProperty("jdk") as String? ?: "21").toInt()
 // OpenJFX N needs about JDK N-4: 17 runs on 11+, 21 on 17+, 25 on 23+
 val openjfx = findProperty("openjfx") as String? ?: when {
     jdk >= 23 -> "25.0.5"

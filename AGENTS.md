@@ -98,7 +98,9 @@ Look at the PNGs after a change to the app's look: they are the quickest way to 
   alone, a workbench with its variants, the checks without pictures and a look test, Gradle 9, CI, `.mcp.json`. It is a build of its
   own, never part of Abanico's, and it names a released Abanico from Maven Central (`gradle/libs.versions.toml`).
 - `templates/try.sh` builds it as a project made from it would be, against Abanico as it is now (published to Maven local under the
-  template's version); CI runs it on Java 8 and 25. A change to the API or the plugin that breaks it is fixed in the template too.
+  template's version); CI runs it on Java 8, 21 and 25. A change to the API or the plugin that breaks it is fixed in the template too.
+- `vimagox/abanico-template` is a copy of it, for people to start from. `.github/workflows/template.yml` writes it at each release's
+  tag, or by hand from main, after building it with Abanico from Maven Central. Never edit it there: change `templates/library/`.
 - Its `AGENTS.template.md` and `CLAUDE.template.md` are for that new repository, not for work here: they become `AGENTS.md` and
   `CLAUDE.md` when it is copied. Keep its words and rules the same as Abanico's.
 

@@ -1,0 +1,65 @@
+name: template
+
+# Copies templates/library to vimagox/abanico-template, which people start a library from. That repository is only ever written
+# from here. A release's tag starts it (pushed once Maven Central has the version, see RELEASING.md); a run by hand on main
+# publishes a fix to the template between releases.
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-template
+  cancel-in-progress: false
+
+jobs:
+  # The template with Abanico from Maven Central alone, on its default Java: what a person gets.
+  check:
+    name: The template, from Maven Central
+    if: github.repository == 'vimagox/abanico' && (github.ref_type == 'tag' || github.ref == 'refs/heads/main')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: It names the version released
+        if: github.ref_type == 'tag'
+        run: grep -qxF "abanico = \"${GITHUB_REF_NAME#v}\"" templates/library/gradle/libs.versions.toml
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v5
+      - name: Build it as a new project
+        run: |
+          templates/copy.sh library "$RUNNER_TEMP/template"
+          cd "$RUNNER_TEMP/template"
+          ./gradlew build :workbench:abanicoCheck :workbench:abanicoMcp
+
+  # A job of its own, so the key (ABANICO_TEMPLATE_DEPLOY_KEY, which can write only to abanico-template) is never where a build runs.
+  publish:
+    name: Publish vimagox/abanico-template
+    needs: check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          path: abanico
+      - uses: actions/checkout@v5
+        with:
+          repository: vimagox/abanico-template
+          ref: main
+          ssh-key: ${{ secrets.ABANICO_TEMPLATE_DEPLOY_KEY }}
+          path: abanico-template
+      - name: Copy, commit and push (only when the template changed)
+        run: |
+          abanico/templates/copy.sh library "$RUNNER_TEMP/template"
+          rsync -a --delete --exclude=/.git "$RUNNER_TEMP/template/" abanico-template/
+          cd abanico-template
+          git add -A
+          if git diff --cached --quiet; then echo "The template has not changed."; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -q -m "The template, from vimagox/abanico@${GITHUB_SHA::7}"
+          git push origin HEAD:main

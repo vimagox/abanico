@@ -56,9 +56,28 @@ These need an account, a key or the domain, so an agent does not do them.
 
    Keep a copy of the key (and a revocation certificate: `gpg --gen-revoke <key id>`) somewhere safe. Never commit it.
 
+## Once: the template's repository
+
+People start a library from `vimagox/abanico-template`, which only `.github/workflows/template.yml` writes.
+
+1. Create it, public, with a first commit on `main` (the workflow checks that branch out), and mark it a template:
+
+   ```sh
+   gh repo create vimagox/abanico-template --public --add-readme --disable-issues \
+     --description "Start a JavaFX component library with Abanico. A copy: changes go to vimagox/abanico, templates/library."
+   gh repo edit vimagox/abanico-template --template
+   ```
+
+2. Make a key pair for it alone. The public half is a deploy key of `abanico-template`, with write access; the private half is the
+   secret `ABANICO_TEMPLATE_DEPLOY_KEY` of `vimagox/abanico`. Then delete both files.
+3. Run the workflow by hand from `main`: `gh workflow run template.yml`.
+
+Dependabot opens pull requests there, as it does in the projects made from it. Make the change in `templates/library` and close them.
+
 ## Each release
 
-1. Make sure `main` is green on every Java version in CI.
+1. Make sure `main` is green on every Java version in CI. On the `release-x.y.z` branch, set the template's Abanico
+   version to x.y.z, in `templates/library/gradle/libs.versions.toml`: the tag's workflow refuses to publish a template that names another.
 2. **Rehearse it, as a user would.** The user docs speak of the released version from Maven Central only; the candidate goes to Maven
    local under that same version, unsigned, and a project of yours follows the docs word for word:
 
@@ -73,8 +92,8 @@ These need an account, a key or the domain, so an agent does not do them.
    ./gradlew build --init-script <abanico>/gradle/try-local.init.gradle.kts
    ```
 
-   Or start from the template: `TO=~/try-x.y.z templates/try.sh` makes a project from `templates/library` (set its Abanico version
-   to x.y.z first, in `gradle/libs.versions.toml`, on the release branch), publishes the candidate under that version and builds it.
+   Or start from the template: `TO=~/try-x.y.z templates/try.sh` makes a project from `templates/library` (at the version
+   set in step 1), publishes the candidate under that version and builds it.
 
    Go through the workflow there: the workbench, `abanicoCheck`, `abanicoMcp` with an agent, a look test. The docs for the version wait
    on the `release-x.y.z` branch (main publishes the site, which must not point at a version Central does not have yet); fix what the
@@ -102,7 +121,9 @@ These need an account, a key or the domain, so an agent does not do them.
    Nothing of a dropped deployment stays.
 5. Once search for `co.vimagox.abanico` on <https://central.sonatype.com> shows it, merge `release-x.y.z` into `main`: the site and the
    README now speak of the new version.
-6. Tag it: `git tag v0.1.0 && git push origin v0.1.0`, and set `version` in `gradle.properties` to the next `-SNAPSHOT`.
+6. Tag it: `git tag v0.1.0 && git push origin v0.1.0`, and set `version` in `gradle.properties` to the next `-SNAPSHOT`. The tag also
+   copies `templates/library` to `vimagox/abanico-template` (`.github/workflows/template.yml`), once it builds with Abanico from
+   Central. A failure there publishes nothing: run the workflow again, or fix the template on `main` and run it by hand from there.
 
 A version on Central can never be changed or taken back: a mistake is fixed by the next version.
 

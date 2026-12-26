@@ -52,6 +52,7 @@ repository these tests go in the workbench's tests, so the library itself depend
 ResolvedLook rest = ResolvedLook.of(field, "/com/acme/acme.css");
 ResolvedLook focused = ResolvedLook.read(field).stylesheets("/com/acme/acme.css").states("focused").look();
 ResolvedLook box = ResolvedLook.read(checkBox).part(".box").look();      // a part of a control: a check box's box
+// with .states("hover") too, the component is hovered, not the part: for the part's own, set the state on that node, then read it
 assertEquals("#C62828", ResolvedLook.of(invalidField).border());
 ResolvedLook.assertLooksApart(looksByState);                            // fails naming the two that look the same
 ```

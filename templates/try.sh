@@ -4,7 +4,7 @@
 # (AGENTS.md, CLAUDE.md), and the copy is built with gradle/try-local.init.gradle.kts, which adds Maven local for Abanico's
 # group alone. CI runs it to catch a template that no longer matches Abanico; a person runs it to go through the workflow.
 #
-#   templates/try.sh                          # templates/library, copied to build/try-template/library, built on Java 8
+#   templates/try.sh                          # templates/library, copied to build/try-template/library, built on Java 21
 #   TO=~/acme-ui templates/try.sh -Pjdk=25    # a copy of your choosing; what follows goes to its Gradle
 #
 # JAVA_HOME: Java 17 to 24, which both Gradles run on (Abanico's 8.14 and the template's 9). ABANICO_ARGS go to Abanico's
@@ -22,11 +22,7 @@ echo "Abanico, as it is now, as $version in Maven local"
 "$root/gradlew" -p "$root" -q publishLocal -Pversion="$version" ${ABANICO_ARGS:-}
 
 echo "The template, as a new project gets it: $to"
-rm -rf "$to"
-mkdir -p "$to"
-cp -R "$from/." "$to/"
-mv "$to/AGENTS.template.md" "$to/AGENTS.md"
-mv "$to/CLAUDE.template.md" "$to/CLAUDE.md"
+"$root/templates/copy.sh" "$template" "$to"
 
 echo "Its build"
 cd "$to"

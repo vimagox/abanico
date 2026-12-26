@@ -14,12 +14,21 @@ buildSrc/     java8-javafx: Java 8 bytecode whatever JDK builds it, JavaFX compi
 A component is written in place in `library/`, in its final package, with its tests; its variants and its look test go in
 `workbench/`, in the same package. Nothing is promoted: there are no pictures to approve.
 
+To add one, follow "A new component" in README.md: the five files, and the line in `META-INF/services`. Abanico's guide also describes
+repositories where a component starts in the workbench; here, skip its steps 1 and 6 and the approving of pictures. Never use
+`abanicoNew`, `abanicoPromote` or the MCP tools `new_component` and `promote_component`: they put the component in the workbench.
+Its step 3 tests with Abanico's `VariantContext`: such a test goes in `workbench/`, as `library/` never sees Abanico.
+
+If `com.example` has not been renamed yet, ask the person for the names before adding a component, or keep it if they say so.
+
 ## Build and test
 
 ```sh
-./gradlew build                         # Java 8 (gradle.properties: jdk=8); -Pjdk=25 for another
+./gradlew build                         # Java 21 (gradle.properties: jdk=21); -Pjdk=8 or 25 for another
 ./gradlew :workbench:run                # the workbench: every variant, live
 ./gradlew :workbench:abanicoCheck       # every variant builds and keeps the accessibility rules
+./gradlew :workbench:abanicoRender -Pvariant="Status/Tag/Any text" -Pset="Text=Late,Tone=WARNING"
+                                        # a variant as a picture (its path is printed): look at your work, with or without MCP
 ./gradlew :workbench:abanicoGuide       # how to build a component with Abanico: read it before the first one
 ./gradlew :workbench:abanicoMcp         # writes the MCP server .mcp.json names (once, and after Abanico's version changes)
 ```
@@ -34,7 +43,8 @@ A component is written in place in `library/`, in its final package, with its te
 - **Every state is a variant** (empty, filled, disabled, an error, a long text, right to left), named for what it shows, with a
   description that says why it is there.
 - **Every look is a look test** in the workbench, read with `ResolvedLook`: the states look apart, and the colours are the ones
-  meant. Run them on each JavaFX the library supports (`-Pjdk=8`, `17`, `21`, `25`).
+  meant. The default Java is enough while you work; before a release, on each JavaFX the library supports (`-Pjdk=8`, `17`, `21`,
+  `25`), as CI does.
 - **Accessibility findings are fixed in the component or the variant** (a label, an accessible text, a colour), not allowed away.
 - **Java 8 source** in `library/` and `workbench/`, as long as the library supports Java 8: no `var`, records, text blocks,
   `List.of`, switch expressions or `String.repeat`. **JavaFX API only**: no `com.sun.*`. JavaFX stays `compileOnly`.
