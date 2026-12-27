@@ -338,33 +338,55 @@ final class VariantCard extends VBox {
         panel.setManaged(shown != null);
     }
 
-    private TextArea sourcePane() {
+    /** The code that makes the variant, with a toggle for the whole file it is in; the file alone when that code cannot be told apart. */
+    private Node sourcePane() {
         source = new TextArea();
         source.setEditable(false);
         source.getStyleClass().add("abanico-source");
         Fonts.use(source, Fonts.MONO);
-        source.setPrefRowCount(16);
-        showSource(source);
-        return source;
+        String file = sourceText();
+        VariantCode code = VariantCode.of(variant, file);
+        if (code == null) {
+            showFile(file, file.indexOf("\"" + variant.title() + "\""));
+            return source;
+        }
+        ToggleButton whole = new ToggleButton("Whole file");
+        whole.getStyleClass().addAll("abanico-tab", "abanico-whole-file");
+        Fonts.use(whole, Fonts.TEXT);
+        whole.selectedProperty().addListener((o, was, now) -> {
+            if (now) showFile(file, code.start); else showCode(code);
+        });
+        showCode(code);
+        return new VBox(4, source, whole);
     }
 
-    /** Fills [area] with the variant's source, scrolled to the line that names the variant (its title in quotes) when there is one. */
-    private void showSource(TextArea area) {
-        String text = sourceText();
-        area.setText(text);
-        int at = text.indexOf("\"" + variant.title() + "\"");
+    private static final int SOURCE_ROWS = 16;
+
+    private void showCode(VariantCode code) {
+        source.setText(code.text);
+        source.setPrefRowCount(Math.min(SOURCE_ROWS, lines(code.text) + 1));
+        source.setScrollTop(0);
+    }
+
+    /** Shows the whole [file], scrolled to the line that has the place [at], when there is one (not negative). */
+    private void showFile(String file, int at) {
+        source.setText(file);
+        source.setPrefRowCount(SOURCE_ROWS);
         if (at < 0) return;
-        int line = 0;
-        for (int i = 0; i < at; i++) if (text.charAt(i) == '\n') line++;
+        final int target = Math.max(0, lines(file.substring(0, at)) - 2);
+        final int total = lines(file);
+        javafx.application.Platform.runLater(() -> {
+            if (!file.equals(source.getText())) return;
+            Node content = source.lookup(".content");
+            double h = content == null ? 0 : content.getBoundsInLocal().getHeight();
+            if (h > 0) source.setScrollTop(h * target / total);
+        });
+    }
+
+    private static int lines(String text) {
         int lines = 1;
         for (int i = 0; i < text.length(); i++) if (text.charAt(i) == '\n') lines++;
-        final int target = Math.max(0, line - 1);
-        final int total = lines;
-        javafx.application.Platform.runLater(() -> {
-            Node content = area.lookup(".content");
-            double h = content == null ? 0 : content.getBoundsInLocal().getHeight();
-            if (h > 0) area.setScrollTop(h * target / total);
-        });
+        return lines;
     }
 
     private String sourceText() {

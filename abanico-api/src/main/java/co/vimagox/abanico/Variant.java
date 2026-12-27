@@ -3,8 +3,8 @@ package co.vimagox.abanico;
 import javafx.scene.Node;
 
 /**
- * One variant of a component, as a class of its own: a named intent or state ("Disabled", "A long label", "An error"). The class is what the
- * variant's Source tab shows, so a variant that is a class is also an example to copy.
+ * One variant of a component, as a class of its own: a named intent or state ("Disabled", "A long label", "An error"). The variant's
+ * Source tab shows its {@code getComponent}, and the whole class when asked, so a variant that is a class is also an example to copy.
  *
  * <p>Register it with {@link ComponentSpec#variant(Variant)}. A variant that is a few lines is shorter as a lambda:
  * {@link ComponentSpec#variant(String, java.util.function.Supplier)}.

@@ -18,6 +18,7 @@ import javafx.scene.control.CheckBox;
 import javafx.scene.control.ChoiceBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
+import javafx.scene.control.ToggleButton;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
 import org.junit.After;
@@ -97,6 +98,7 @@ public class InputsOutputsPluginsTest extends FxTest {
                     .catalog(Catalog::new).add(new Set())
                     .theme("Red", "/co/vimagox/abanico/app/red-buttons.css")
                     .plugin(mark)
+                    .sourceRoot("src/test/java")
                     .window();
             stage.setScene(new Scene(w, 1100, 800));
             stage.show();
@@ -190,6 +192,20 @@ public class InputsOutputsPluginsTest extends FxTest {
         fx(() -> window.sourceShownProperty().set(false));
         assertEquals("Inputs", card(0).selected());
         assertNull(card(2).selected());
+    }
+
+    @Test
+    public void theSourceTab_showsTheVariantsOwnCode_andTheWholeFileWhenAsked() throws Exception {
+        window = show();
+        fx(() -> window.sourceShownProperty().set(true));
+        VariantCard plain = card(2);
+        assertEquals("new Label(\"No inputs\")", plain.source().getText());
+        assertTrue(card(0).source().getText().startsWith("Label label = new Label();"));
+        ToggleButton whole = (ToggleButton) plain.panel("Source").lookup(".abanico-whole-file");
+        fx(whole::fire);
+        assertTrue(plain.source().getText().contains("class InputsOutputsPluginsTest"));
+        fx(whole::fire);
+        assertEquals("new Label(\"No inputs\")", plain.source().getText());
     }
 
     @Test
