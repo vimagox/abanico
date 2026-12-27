@@ -22,6 +22,7 @@ import java.util.Map;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
@@ -188,6 +189,33 @@ public class McpServerTest {
         String second = text((Map<?, ?>) server.handle(in1));
         assertTrue(second, second.contains("Second") && !second.contains("First"));
         assertNull("not on the server's own classpath", getClass().getClassLoader().getResource("reload/ReloadVariants.class"));
+    }
+
+    @Test
+    public void readsAJarBuiltAgain_andWhatIsInIt() throws Exception {
+        Path jar = tmp.getRoot().toPath().resolve("library.jar");
+        jar(jar, "first");
+        McpServer server = new McpServer(new ByteArrayInputStream(new byte[0]), new PrintStream(new ByteArrayOutputStream()), System.err,
+                new Args("mcp", "--classpath", jar.toString()));
+        java.net.URL sheet = new java.net.URL("jar:" + jar.toUri() + "!/acme.css");
+        assertEquals("first", firstLine(sheet));
+        jar(jar, "the second, longer");
+        assertEquals("the second, longer", firstLine(sheet));
+        assertNotNull(server);
+    }
+
+    private static void jar(Path jar, String css) throws Exception {
+        try (java.util.zip.ZipOutputStream zip = new java.util.zip.ZipOutputStream(Files.newOutputStream(jar))) {
+            zip.putNextEntry(new java.util.zip.ZipEntry("acme.css"));
+            zip.write(css.getBytes(StandardCharsets.UTF_8));
+            zip.closeEntry();
+        }
+    }
+
+    private static String firstLine(java.net.URL url) throws Exception {
+        try (java.io.BufferedReader r = new java.io.BufferedReader(new java.io.InputStreamReader(url.openStream(), StandardCharsets.UTF_8))) {
+            return r.readLine();
+        }
     }
 
     @Test

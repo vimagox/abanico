@@ -66,6 +66,17 @@ final class McpServer {
         this.options = options;
         String cp = options.get("classpath", null);
         this.project = cp == null ? null : new ProjectLoader(cp, McpServer.class.getClassLoader());
+        if (project != null) readJarsAfresh();
+    }
+
+    /** A style sheet in a jar is read through a cache of open jars, which would go on giving the old one once the jar is built again. */
+    private void readJarsAfresh() {
+        try {
+            // sets it for every connection, though it is asked of one
+            new java.net.URL("jar:file:none.jar!/").openConnection().setDefaultUseCaches(false);
+        } catch (IOException e) {
+            log.println("abanico mcp: a jar built again may be read as it was (" + e + ")");
+        }
     }
 
     /** Answers messages until stdin ends; returns the exit code. */
