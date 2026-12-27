@@ -53,7 +53,7 @@ Other ways to start:
 
 ## Status
 
-`0.2.0`, on Maven Central. Early: the API may change before 1.0. What is here is phases 1 to 8 of the [roadmap](#roadmap). The docs are in [docs/](docs), and on [the site](https://vimagox.co/abanico/docs/getting-started.html).
+`0.2.1`, on Maven Central. Early: the API may change before 1.0. What is here is phases 1 to 8 of the [roadmap](#roadmap). The docs are in [docs/](docs), and on [the site](https://vimagox.co/abanico/docs/getting-started.html).
 
 ## Get it
 
@@ -63,15 +63,15 @@ On Maven Central, group `co.vimagox.abanico`; the Gradle plugin is there too, no
 // settings.gradle.kts
 pluginManagement {
     repositories { mavenCentral(); gradlePluginPortal() }
-    plugins { id("co.vimagox.abanico") version "0.2.0" }
+    plugins { id("co.vimagox.abanico") version "0.2.1" }
 }
 
 // build.gradle.kts
 plugins { id("co.vimagox.abanico") }
 repositories { mavenCentral() }
 dependencies {
-    implementation("co.vimagox.abanico:abanico-app:0.2.0")      // the window
-    testImplementation("co.vimagox.abanico:abanico-test:0.2.0") // the checks as JUnit tests, ResolvedLook
+    implementation("co.vimagox.abanico:abanico-app:0.2.1")      // the window
+    testImplementation("co.vimagox.abanico:abanico-test:0.2.1") // the checks as JUnit tests, ResolvedLook
 }
 ```
 
@@ -133,7 +133,7 @@ public final class BadgeVariants implements VariantSet {
 
 - A **component** has a path (its place in the tree; the last part is its name) and a description.
 - A **variant** is one named intent or state of it: a factory that makes a new node each time it is shown. A short one is a lambda; a longer
-  one is a class that implements `Variant`, and then its Source tab shows that class.
+  one is a class that implements `Variant`. Its Source tab shows the code that makes it: the lambda's body, or the class's `getComponent`.
 - A **catalog** holds them all. Register your `VariantSet`s in `META-INF/services/co.vimagox.abanico.VariantSet` (one class name a line), and
   `Catalog.discover()` finds them.
 
@@ -326,7 +326,8 @@ In the window:
 - **Fan or List**: the variants side by side, as many to a row as fit, or one under the other at the full width.
 - **Folding**: a card's title folds it. One icon folds every card to its title (and opens them again); the other keeps one variant open at
   a time, the others folded.
-- Under each variant, the tabs **Inputs**, **Outputs**, **Source** (scrolled to where the variant is described), **Checks** (see above),
+- Under each variant, the tabs **Inputs**, **Outputs**, **Source** (the code that makes the variant; **Whole file** shows the file it is in),
+  **Checks** (see above),
   **Compare** (the variant side by side as it starts, in each theme, at twice the text and right to left, each made again in it with the
   inputs' values) and **Inspect** (what the pointer is over: its place in the variant, id, style classes, pseudo-classes, size). The Source button opens
   every card's source.
