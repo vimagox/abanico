@@ -68,6 +68,12 @@ public abstract class McpScript extends DefaultTask {
     public abstract RegularFileProperty getWindowsScript();
 
     static void register(Project project, AbanicoExtension ext, Configuration tools) {
+        // the server reads the jars of the build's other modules (a library's), which the classes task leaves as they were
+        project.getTasks().register("abanicoClasses", t -> {
+            t.setGroup(AbanicoPlugin.GROUP);
+            t.setDescription("Builds all the MCP server reads: this project's classes, and the modules it depends on.");
+            t.dependsOn(project.getExtensions().getByType(SourceSetContainer.class).getByName("main").getRuntimeClasspath());
+        });
         project.getTasks().register("abanicoMcp", McpScript.class, t -> {
             t.setGroup(AbanicoPlugin.GROUP);
             t.setDescription("Writes build/abanico/mcp/abanico-mcp, which starts Abanico's MCP server for this project, for AI agents.");
@@ -93,7 +99,7 @@ public abstract class McpScript extends DefaultTask {
             t.getWorkingDir().set(project.getProjectDir().getAbsolutePath());
             boolean windows = System.getProperty("os.name").toLowerCase(Locale.ROOT).contains("win");
             File wrapper = new File(project.getRootDir(), windows ? "gradlew.bat" : "gradlew");
-            String classes = (project.getPath().equals(":") ? "" : project.getPath()) + ":classes";
+            String classes = (project.getPath().equals(":") ? "" : project.getPath()) + ":abanicoClasses";
             t.getCompile().set(wrapper.exists() ? quote(wrapper.getAbsolutePath()) + " -q --offline " + classes : "");
             t.getScript().set(project.getLayout().getBuildDirectory().file("abanico/mcp/abanico-mcp"));
             t.getWindowsScript().set(project.getLayout().getBuildDirectory().file("abanico/mcp/abanico-mcp.bat"));
