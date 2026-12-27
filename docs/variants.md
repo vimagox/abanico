@@ -28,7 +28,8 @@ public final class BadgeVariants implements VariantSet {
 
 - A **component** has a path (its place in the tree; the last part is its name) and a description.
 - A **variant** is a factory that makes a new node each time it is shown. A short one is a lambda; a longer one is a class that implements
-  `Variant`, and then its Source tab shows that class.
+  `Variant`. Its Source tab shows the code that makes it, the lambda's body or the class's `getComponent`, and the file it is in with
+  **Whole file**. (The file alone when that code cannot be told apart, as when the variant's title is not written as a literal.)
 - A **catalog** holds them all. Register each `VariantSet` in `META-INF/services/co.vimagox.abanico.VariantSet` (one class name a line),
   and `Catalog.discover()` finds them. `abanicoNew` does it for you.
 

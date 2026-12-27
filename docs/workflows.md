@@ -170,8 +170,8 @@ says what `ResolvedLook` reads. Then turn pictures off:
 plugins { id("co.vimagox.abanico") }
 dependencies {
     implementation(project(":library"))
-    implementation("co.vimagox.abanico:abanico-app:0.2.0")
-    testImplementation("co.vimagox.abanico:abanico-test:0.2.0")  // and ResolvedLook
+    implementation("co.vimagox.abanico:abanico-app:0.2.1")
+    testImplementation("co.vimagox.abanico:abanico-test:0.2.1")  // and ResolvedLook
 }
 abanico { pictures.set(false) }
 ```
