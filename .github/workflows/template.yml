@@ -55,7 +55,8 @@ jobs:
       - name: Copy, commit and push (only when the template changed)
         run: |
           abanico/templates/copy.sh library "$RUNNER_TEMP/template"
-          rsync -a --delete --exclude=/.git "$RUNNER_TEMP/template/" abanico-template/
+          # by content: a new version number can leave a file's size and time as they were
+          rsync -a --checksum --delete --exclude=/.git "$RUNNER_TEMP/template/" abanico-template/
           cd abanico-template
           git add -A
           if git diff --cached --quiet; then echo "The template has not changed."; exit 0; fi
