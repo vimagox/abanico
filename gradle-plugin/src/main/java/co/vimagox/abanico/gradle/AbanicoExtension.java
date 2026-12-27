@@ -16,6 +16,7 @@ import org.gradle.api.provider.Property;
  *     textScales.add(2.0)                    // and at twice the text size, where a text cut short warns
  *     toAccept.put("1.0", "abanico/1.0.txt")  // a list to accept; abanicoRequireAccepted fails until it is accepted
  *     requireAccepted.add("1.0")
+ *     library.set("../library")              // a library's repository: abanicoNew writes components there, variants here
  * }
  * </pre>
  */
@@ -101,6 +102,15 @@ public abstract class AbanicoExtension {
      * @return the property
      */
     public abstract ListProperty<String> getRequireAccepted();
+
+    /**
+     * The library's module, from the project's folder, in a repository that is the library itself ({@code ../library}): abanicoNew, and the
+     * MCP server's new_component, write a component, its style sheet and its test there, and its variants and look test in this project. Not
+     * set by default: a component starts in this project, and abanicoPromote moves it to its library.
+     *
+     * @return the property
+     */
+    public abstract Property<String> getLibrary();
 
     /**
      * The received pictures' folder. {@code build/abanico} by default.
