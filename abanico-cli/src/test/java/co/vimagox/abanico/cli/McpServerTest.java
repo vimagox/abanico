@@ -160,6 +160,18 @@ public class McpServerTest {
     }
 
     @Test
+    public void aLibrarysServer_startsComponentsInTheLibrary() throws Exception {
+        String missing = tmp.getRoot() + "/no-such-module";
+        List<Map<?, ?>> r = talk(options("--library", missing),
+                "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"initialize\",\"params\":{}}", "{\"jsonrpc\":\"2.0\",\"id\":2,\"method\":\"tools/list\"}",
+                call(3, "new_component", "{\"component\":\"Status/Pill\",\"package\":\"com.acme.pill\"}"));
+        assertTrue(String.valueOf(result(r.get(0)).get("instructions")).contains("Nothing is promoted here"));
+        assertTrue(String.valueOf(result(r.get(1)).get("tools")).contains("test go in the library's module"));
+        // the option reached the command, which found no module there and wrote nothing
+        assertTrue(text(r.get(2)), text(r.get(2)).contains("No library module at"));
+    }
+
+    @Test
     public void readsTheProjectsClassesAgain_whenTheyChange() throws Exception {
         Path classes = tmp.newFolder("classes").toPath(), src = tmp.newFolder("src").toPath();
         Files.createDirectories(classes.resolve("META-INF/services"));

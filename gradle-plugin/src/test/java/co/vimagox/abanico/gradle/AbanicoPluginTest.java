@@ -39,6 +39,18 @@ public class AbanicoPluginTest {
     }
 
     @Test
+    public void theLibrarysModule_reachesNew_andTheMcpServer_onlyWhenSet() {
+        Project p = project();
+        p.getExtensions().getExtraProperties().set("component", "Status/Pill");
+        p.getExtensions().getExtraProperties().set("package", "com.acme.pill");
+        assertFalse(args(p, "abanicoNew").contains("--library"));
+        p.getExtensions().getByType(AbanicoExtension.class).getLibrary().set("../library");
+        List<String> made = args(p, "abanicoNew");
+        assertEquals(made.toString(), "../library", made.get(made.indexOf("--library") + 1));
+        assertTrue(((McpScript) p.getTasks().getByName("abanicoMcp")).getArgs().get().contains("--library"));
+    }
+
+    @Test
     public void picturesOff_reachCheck_andTheMcpServer() {
         Project p = project();
         AbanicoExtension ext = p.getExtensions().getByType(AbanicoExtension.class);

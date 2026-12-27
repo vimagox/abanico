@@ -34,7 +34,8 @@ import java.util.Properties;
  *     <li>{@code abanicoAccepted}: which components a person accepted, which changed since, which are not yet, and the lists'.</li>
  *     <li>{@code abanicoRequireAccepted}: fails unless {@code abanico.requireAccepted} (all, by default) is accepted and unchanged: for a
  *     release to depend on.</li>
- *     <li>{@code abanicoNew -Pcomponent=Status/Badge -Ppackage=com.acme.badge}: a component's first files.</li>
+ *     <li>{@code abanicoNew -Pcomponent=Status/Badge -Ppackage=com.acme.badge}: a component's first files; in the library's module, when
+ *     {@code abanico.library} names it.</li>
  *     <li>{@code abanicoPromote -Ppackage=com.acme.badge -Pto=../library [-PdryRun=true] [-Pforce=true]}: a done component to its library.</li>
  *     <li>{@code abanicoExport [-Pout=dir] [-Ptitle=name]}: the catalog as a static web site, in {@code build/abanico/site}.</li>
  *     <li>{@code abanicoMcp}: writes {@code build/abanico/mcp/abanico-mcp} (and {@code .bat}), which starts Abanico's MCP server for this
@@ -155,6 +156,7 @@ public class AbanicoPlugin implements Plugin<Project> {
         for (Double s : ext.getTextScales().get()) a.addAll(list("--text-scale", String.valueOf(s)));
         a.addAll(list("--accepted", ext.getAccepted().get()));
         for (java.util.Map.Entry<String, String> l : ext.getToAccept().get().entrySet()) a.addAll(list("--list", l.getKey() + "=" + l.getValue()));
+        if (ext.getLibrary().isPresent()) a.addAll(list("--library", ext.getLibrary().get()));
         return a;
     }
 

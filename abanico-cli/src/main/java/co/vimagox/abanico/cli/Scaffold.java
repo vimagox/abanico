@@ -17,6 +17,9 @@ import java.util.Map;
  * {@code new <Section/Name> --package com.acme.name}: the files a new component starts from in the workbench. The component (a node with one
  * input, its text), its variants (one, with that input), their registration, and a test that makes the variant with a value of its own.
  * Nothing that exists is overwritten.
+ *
+ * <p>With {@code --library <module>}, for a library's repository, where a component is written in place: the component, its style sheet and a
+ * test on JavaFX alone go in that module; its variants and a look test in the workbench.
  */
 final class Scaffold {
     private Scaffold() {}
@@ -32,10 +35,24 @@ final class Scaffold {
         Path test = Paths.get(args.get("test", "src/test/java"));
         Path dir = src.resolve(pkg.replace('.', '/')), testDir = test.resolve(pkg.replace('.', '/'));
 
+        Path services = resources.resolve("META-INF/services/co.vimagox.abanico.VariantSet");
+        List<String> listed = Files.exists(services) ? Files.readAllLines(services, StandardCharsets.UTF_8) : new ArrayList<String>();
+        String library = args.get("library", null);
+
         Map<Path, String> files = new LinkedHashMap<>();
-        files.put(dir.resolve(name + ".java"), component(pkg, name));
-        files.put(dir.resolve(name + "Variants.java"), variants(pkg, name, path));
-        files.put(testDir.resolve(name + "Test.java"), test(pkg, name, path));
+        if (library == null) {
+            files.put(dir.resolve(name + ".java"), component(pkg, name));
+            files.put(dir.resolve(name + "Variants.java"), variants(pkg, name, path));
+            files.put(testDir.resolve(name + "Test.java"), test(pkg, name, path));
+        } else {
+            Path module = Paths.get(library), in = Paths.get(pkg.replace('.', '/'));
+            if (!Files.isDirectory(module)) throw new IOException("No library module at " + module.toAbsolutePath().normalize());
+            files.put(module.resolve("src/main/java").resolve(in).resolve(name + ".java"), LibraryScaffold.component(pkg, name));
+            files.put(module.resolve("src/main/resources").resolve(in).resolve(css(name) + ".css"), LibraryScaffold.css(name));
+            files.put(module.resolve("src/test/java").resolve(in).resolve(name + "Test.java"), LibraryScaffold.test(pkg, name));
+            files.put(dir.resolve(name + "Variants.java"), LibraryScaffold.variants(pkg, name, path, LibraryScaffold.named(src, listed)));
+            files.put(testDir.resolve(name + "LookTest.java"), LibraryScaffold.lookTest(pkg, name));
+        }
         for (Path f : files.keySet()) {
             if (Files.exists(f)) throw new IOException(f + " is there already: new makes only new files");
         }
@@ -44,9 +61,7 @@ final class Scaffold {
             Files.write(e.getKey(), e.getValue().getBytes(StandardCharsets.UTF_8));
             out.println("Wrote " + e.getKey());
         }
-        Path services = resources.resolve("META-INF/services/co.vimagox.abanico.VariantSet");
         String line = pkg + "." + name + "Variants";
-        List<String> listed = Files.exists(services) ? Files.readAllLines(services, StandardCharsets.UTF_8) : new ArrayList<String>();
         if (!listed.contains(line)) {
             Files.createDirectories(services.toAbsolutePath().getParent());
             String text = (Files.exists(services) && Files.size(services) > 0 && !new String(Files.readAllBytes(services), StandardCharsets.UTF_8).endsWith("\n")
@@ -75,14 +90,26 @@ final class Scaffold {
         return b.toString();
     }
 
-    private static String quoted(List<String> path) {
+    /** The style class of the component [name], and its sheet's name: {@code DatePicker}: {@code date-picker}. */
+    static String css(String name) {
+        return name.replaceAll("([a-z0-9])([A-Z])", "$1-$2").toLowerCase(java.util.Locale.ROOT);
+    }
+
+    /** The name of a variable that holds a [name]'s description: {@code datePicker}. */
+    static String variable(String name) {
+        String v = Character.toLowerCase(name.charAt(0)) + name.substring(1);
+        // a Switch cannot be described in a variable named switch, nor a Catalog in the one the set is given
+        return javax.lang.model.SourceVersion.isKeyword(v) || v.equals("catalog") ? v + "Spec" : v;
+    }
+
+    static String quoted(List<String> path) {
         List<String> q = new ArrayList<>();
         for (String p : path) q.add(JsonOut.quote(p.trim()));
         return String.join(", ", q);
     }
 
     static String component(String pkg, String name) {
-        String css = name.replaceAll("([a-z0-9])([A-Z])", "$1-$2").toLowerCase(java.util.Locale.ROOT);
+        String css = css(name);
         return "package " + pkg + ";\n"
                 + "\n"
                 + "import javafx.beans.property.SimpleStringProperty;\n"
@@ -125,7 +152,7 @@ final class Scaffold {
     }
 
     static String variants(String pkg, String name, List<String> path) {
-        String var = Character.toLowerCase(name.charAt(0)) + name.substring(1);
+        String var = variable(name);
         return "package " + pkg + ";\n"
                 + "\n"
                 + "import co.vimagox.abanico.Catalog;\n"

@@ -195,6 +195,51 @@ public class MainTest {
     }
 
     @Test
+    public void newInALibrary_writesTheComponentThere_andItsVariantsHere() throws Exception {
+        Path root = tmp.getRoot().toPath(), library = root.resolve("library"), work = root.resolve("workbench");
+        Path services = work.resolve("src/main/resources/META-INF/services/co.vimagox.abanico.VariantSet");
+        String[] cmd = {"new", "Input/Switch", "--package", "com.acme.toggle", "--library", library.toString(), "--src", work + "/src/main/java",
+                "--resources", work + "/src/main/resources", "--test", work + "/src/test/java"};
+        assertEquals("the module must be there", 1, run(cmd));
+        assertTrue(err, err.contains("No library module at"));
+        assertFalse(Files.exists(work));
+
+        Files.createDirectories(library);
+        // a set that names the library: the new one names it too
+        Files.createDirectories(services.getParent());
+        Files.write(services, "com.acme.tag.TagVariants".getBytes(StandardCharsets.UTF_8));
+        Path tag = Files.createDirectories(work.resolve("src/main/java/com/acme/tag"));
+        Files.write(tag.resolve("TagVariants.java"), "@Override\n    public String library() {\n        return \"Acme \\\"UI\\\"\";\n    }\n".getBytes(StandardCharsets.UTF_8));
+        assertEquals(err, 0, run(cmd));
+
+        Path component = library.resolve("src/main/java/com/acme/toggle/Switch.java");
+        Path sheet = library.resolve("src/main/resources/com/acme/toggle/switch.css");
+        Path variants = work.resolve("src/main/java/com/acme/toggle/SwitchVariants.java");
+        assertTrue(read(component), read(component).contains("getResource(\"switch.css\")"));
+        assertTrue(read(sheet), read(sheet).contains(".switch:disabled {"));
+        assertTrue(read(variants), read(variants).contains("return \"Acme \\\"UI\\\"\";"));
+        assertTrue(Files.exists(library.resolve("src/test/java/com/acme/toggle/SwitchTest.java")));
+        assertTrue(Files.exists(work.resolve("src/test/java/com/acme/toggle/SwitchLookTest.java")));
+        assertFalse("the component is in the library alone", Files.exists(work.resolve("src/main/java/com/acme/toggle/Switch.java")));
+        assertEquals("com.acme.tag.TagVariants\ncom.acme.toggle.SwitchVariants\n", read(services));
+
+        // the library's part compiles without the workbench's, and then the variants with it
+        Path classes = Files.createDirectories(root.resolve("classes"));
+        ByteArrayOutputStream errors = new ByteArrayOutputStream();
+        int compiled = javax.tools.ToolProvider.getSystemJavaCompiler().run(null, null, errors, "-d", classes.toString(), "-cp",
+                System.getProperty("java.class.path"), component.toString(), variants.toString());
+        assertEquals(new String(errors.toByteArray(), StandardCharsets.UTF_8), 0, compiled);
+
+        assertEquals(1, run(cmd));
+        assertTrue(err, err.contains("is there already"));
+        assertEquals("not listed twice", "com.acme.tag.TagVariants\ncom.acme.toggle.SwitchVariants\n", read(services));
+    }
+
+    private static String read(Path file) throws Exception {
+        return new String(Files.readAllBytes(file), StandardCharsets.UTF_8);
+    }
+
+    @Test
     public void promoteMovesADoneComponent_butNotOneThatIsNot() throws Exception {
         Path work = tmp.newFolder("workbench").toPath(), lib = tmp.newFolder("library").toPath();
         Path pkg = work.resolve("src/main/java/co/vimagox/abanico/cli/promo");

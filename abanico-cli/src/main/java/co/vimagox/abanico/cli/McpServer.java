@@ -43,9 +43,13 @@ final class McpServer {
             "and why they look right. A component moves to its library with promote_component once every variant passes and is approved.",
             "A person accepts a whole component in the workbench; acceptance says which are accepted, changed since, or not yet. You never",
             "accept one: say which are left, and make them ready for a person to try.");
+    /** Added when the server is told the library's module: what the rest says about promoting is not for this project. */
+    static final String IN_A_LIBRARY = String.join("\n",
+            "This project is a library's own repository: components are written in the library's module from the start (new_component does),",
+            "and only their variants and look tests are in the workbench. Nothing is promoted here: do not use promote_component.");
     /** Server options passed on to every command. */
     static final List<String> SHARED = Arrays.asList("variants", "stylesheet", "approved", "received", "width", "pictures", "accepted", "list",
-            "theme", "text-scale");
+            "theme", "text-scale", "library");
     static final int PICTURES = 4;
 
     private final BufferedReader in;
@@ -160,7 +164,7 @@ final class McpServer {
         info.put("title", "Abanico");
         info.put("version", version());
         m.put("serverInfo", info);
-        m.put("instructions", INSTRUCTIONS);
+        m.put("instructions", options.get("library", null) == null ? INSTRUCTIONS : INSTRUCTIONS + "\n" + IN_A_LIBRARY);
         return m;
     }
 
@@ -210,7 +214,8 @@ final class McpServer {
         return m;
     }
 
-    static List<Object> tools() {
+    private List<Object> tools() {
+        boolean library = options.get("library", null) != null;
         List<Object> t = new ArrayList<>();
         t.add(tool("guide", "How to build a component", "How to build a component with Abanico, step by step: read it first.", true, props()));
         t.add(tool("list_variants", "List variants", "The components and their variants' ids.", true,
@@ -232,7 +237,8 @@ final class McpServer {
                         "Leave out variants whose ids start with one of these.")));
         t.add(tool("new_component", "Start a component",
                 "Writes a new component's first files in the project: the component, its variants (registered in META-INF/services) and a "
-                        + "test. Never overwrites a file.", false,
+                        + "test. " + (library ? "In this project, the component, its style sheet and its test go in the library's module, and its "
+                        + "variants and a look test in the workbench. " : "") + "Never overwrites a file.", false,
                 props("component", "string", "Where it shows in the catalog, Section/Name, such as Status/Badge.", "package", "string",
                         "Its package, one per component, such as com.acme.badge."), "component", "package"));
         Map<String, Object> promote = tool("promote_component", "Move a done component to its library",
