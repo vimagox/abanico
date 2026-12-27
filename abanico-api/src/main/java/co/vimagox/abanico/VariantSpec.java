@@ -50,7 +50,7 @@ public final class VariantSpec {
         return this;
     }
 
-    /** The class whose source the Source tab shows: the variant's own class, or the set that described it; {@code null} for none. */
+    /** The class whose file the Source tab reads the variant's code from: the variant's own class, or the set that described it; {@code null} for none. */
     public Class<?> source() {
         return source;
     }

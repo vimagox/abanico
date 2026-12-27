@@ -13,8 +13,8 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 
 /**
- * The samples' variants, registered in {@code META-INF/services/co.vimagox.abanico.VariantSet}. Lambdas for short variants (the Source tab
- * shows this file), a class for a longer one ({@link BadgeLong}).
+ * The samples' variants, registered in {@code META-INF/services/co.vimagox.abanico.VariantSet}. Lambdas for short variants, a class
+ * for a longer one ({@link BadgeLong}): the Source tab shows the code that makes each.
  */
 public final class SampleVariants implements VariantSet {
 

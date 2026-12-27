@@ -4,7 +4,7 @@ import co.vimagox.abanico.Variant;
 import javafx.scene.Node;
 import javafx.scene.layout.VBox;
 
-/** A variant as a class of its own: the Source tab shows this file. */
+/** A variant as a class of its own: the Source tab shows its getComponent. */
 public class BadgeLong implements Variant {
 
     @Override
