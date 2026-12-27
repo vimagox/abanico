@@ -16,6 +16,8 @@ abanico {
     title.set("Example components")
     // no pictures: a look is checked from its resolved styles (the look tests), and by a person in the workbench
     pictures.set(false)
+    // abanicoNew writes a component there, and its variants and look test here
+    library.set("../library")
 }
 
 application {

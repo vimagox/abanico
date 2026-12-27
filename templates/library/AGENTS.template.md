@@ -14,9 +14,11 @@ buildSrc/     java8-javafx: Java 8 bytecode whatever JDK builds it, JavaFX compi
 A component is written in place in `library/`, in its final package, with its tests; its variants and its look test go in
 `workbench/`, in the same package. Nothing is promoted: there are no pictures to approve.
 
-To add one, follow "A new component" in README.md: the five files, and the line in `META-INF/services`. Abanico's guide also describes
-repositories where a component starts in the workbench; here, skip its steps 1 and 6 and the approving of pictures. Never use
-`abanicoNew`, `abanicoPromote` or the MCP tools `new_component` and `promote_component`: they put the component in the workbench.
+To add one, start it with `./gradlew :workbench:abanicoNew -Pcomponent=Section/Name -Ppackage=com.example.name` (or the MCP tool
+`new_component`): it writes the five files README.md lists under "A new component", each in its module, and the line in
+`META-INF/services`. Then make them the component asked for: no `TODO` stays. Abanico's guide also describes repositories where a
+component starts in the workbench; here, skip its step 6 and the approving of pictures, and never use `abanicoPromote` or
+`promote_component`.
 Its step 3 tests with Abanico's `VariantContext`: such a test goes in `workbench/`, as `library/` never sees Abanico.
 
 If `com.example` has not been renamed yet, ask the person for the names before adding a component, or keep it if they say so.

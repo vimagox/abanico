@@ -18,6 +18,7 @@ abanico {
     textScales.add(2.0)                       // and at twice the text size
     toAccept.put("1.0", "abanico/1.0.txt")    // a list of components to accept
     requireAccepted.add("1.0")                // what abanicoRequireAccepted requires
+    library.set("../library")                 // a library's own repository: abanicoNew writes components in that module
     // approved, received: src/test/abanico, build/abanico; accepted: abanico/accepted.txt; width: 640; headless: true;
     // variantSets: VariantSets to add
 }
@@ -32,7 +33,7 @@ abanico {
 | `abanicoApprove` | keeps a variant's received picture as approved: `-Pvariant=... [-Papprover=name]` |
 | `abanicoAccepted` | which components a person [accepted](accepting.md), which changed since, which are not yet; each list's too |
 | `abanicoRequireAccepted` | fails unless `requireAccepted` (lists, or `all`) is accepted and unchanged: for a release to depend on |
-| `abanicoNew` | a new component's files: `-Pcomponent=Status/Pill -Ppackage=com.acme.pill` |
+| `abanicoNew` | a new component's files: `-Pcomponent=Status/Pill -Ppackage=com.acme.pill`. With `library` set, the component is written there, its variants here |
 | `abanicoPromote` | moves a done component, with its tests, to its library: `-Ppackage=com.acme.pill -Pto=../acme-components [-PdryRun=true] [-Pforce=true]` |
 | `abanicoExport` | the catalog as a static web site, in `build/abanico/site`: `[-Ptitle=name]`; with `accepted.txt`, which components a person accepted |
 | `abanicoMcp` | writes `build/abanico/mcp/abanico-mcp`, an MCP server for agents: see [With AI agents](agents.md) |
@@ -59,8 +60,9 @@ abanico <command> [options]
   accepted [--accepted abanico/accepted.txt] [--list name=file]... [--require all|name,...] [--json]
                                 which components a person accepted, which changed since, which are not yet; with
                                 --require, fails unless all of them (or a list's) are accepted and unchanged
-  new <Section/Name> --package com.acme.name [--src dir] [--resources dir] [--test dir]
-                                the files of a new component: the component, its variants, a test
+  new <Section/Name> --package com.acme.name [--library module] [--src dir] [--resources dir]
+      [--test dir]              the files of a new component: the component, its variants, a test. With --library, the
+                                component, its style sheet and its test go in that module; its variants and a look test here
   promote --package com.acme.name --to <library module> [--from <workbench module>] [--dry-run] [--force]
                                 moves a checked and approved component, and its tests, to its library
   export [--out build/abanico/site] [--title name] [--home url --home-label text]

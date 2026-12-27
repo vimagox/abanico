@@ -11,6 +11,10 @@ at by a person, and then **promoted** to its library. Commands are shown for Gra
 writes the component (`Badge.java`), its variants (`BadgeVariants.java`, listed in `META-INF/services`) and a test. One package per
 component: what is in it is what is promoted.
 
+In a library's own repository, where components are written in the library and the workbench holds only variants, name the library's
+module once, in the workbench's build: `abanico { library.set("../library") }` (`--library` on the command line). Then the same command
+writes the component, its style sheet and a test on JavaFX alone in the library, and its variants and a look test in the workbench.
+
 ## 2. Describe every variant
 
 A variant is one state or intent the component has: empty, filled, disabled, an error, a long text, right to left. Name it for what it shows

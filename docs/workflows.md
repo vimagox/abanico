@@ -170,10 +170,13 @@ says what `ResolvedLook` reads. Then turn pictures off:
 plugins { id("co.vimagox.abanico") }
 dependencies {
     implementation(project(":library"))
-    implementation("co.vimagox.abanico:abanico-app:0.2.1")
-    testImplementation("co.vimagox.abanico:abanico-test:0.2.1")  // and ResolvedLook
+    implementation("co.vimagox.abanico:abanico-app:0.2.2")
+    testImplementation("co.vimagox.abanico:abanico-test:0.2.2")  // and ResolvedLook
 }
-abanico { pictures.set(false) }
+abanico {
+    pictures.set(false)
+    library.set("../library")       // where abanicoNew writes a component
+}
 ```
 
 ```java
@@ -185,6 +188,9 @@ public class WorkbenchChecksTest {}
 and open the workbench without `.checks(...)`: its Checks tab shows the accessibility rules only. `abanicoCheck` says `pictures: off`, and
 checks that every variant builds and keeps the accessibility rules; so does an agent's `check_variants`. Keep pictures where they are the
 best proof (a component that is drawn rather than styled, such as a chart), in a workbench of its own with pictures on.
+
+`./gradlew :workbench:abanicoNew -Pcomponent=Status/Pill -Ppackage=com.acme.pill` then writes `Pill`, its style sheet and its test (JUnit
+and TestFX, no Abanico) in the library, and its variants and look test in the workbench, listed in `META-INF/services`.
 
 The rest of this page still holds: variants for every state, an agent that never approves a look for a person, the catalog shared as a site.
 

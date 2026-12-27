@@ -53,7 +53,7 @@ Other ways to start:
 
 ## Status
 
-`0.2.1`, on Maven Central. Early: the API may change before 1.0. What is here is phases 1 to 8 of the [roadmap](#roadmap). The docs are in [docs/](docs), and on [the site](https://vimagox.co/abanico/docs/getting-started.html).
+`0.2.2`, on Maven Central. Early: the API may change before 1.0. What is here is phases 1 to 8 of the [roadmap](#roadmap). The docs are in [docs/](docs), and on [the site](https://vimagox.co/abanico/docs/getting-started.html).
 
 ## Get it
 
@@ -63,15 +63,15 @@ On Maven Central, group `co.vimagox.abanico`; the Gradle plugin is there too, no
 // settings.gradle.kts
 pluginManagement {
     repositories { mavenCentral(); gradlePluginPortal() }
-    plugins { id("co.vimagox.abanico") version "0.2.1" }
+    plugins { id("co.vimagox.abanico") version "0.2.2" }
 }
 
 // build.gradle.kts
 plugins { id("co.vimagox.abanico") }
 repositories { mavenCentral() }
 dependencies {
-    implementation("co.vimagox.abanico:abanico-app:0.2.1")      // the window
-    testImplementation("co.vimagox.abanico:abanico-test:0.2.1") // the checks as JUnit tests, ResolvedLook
+    implementation("co.vimagox.abanico:abanico-app:0.2.2")      // the window
+    testImplementation("co.vimagox.abanico:abanico-test:0.2.2") // the checks as JUnit tests, ResolvedLook
 }
 ```
 
@@ -284,7 +284,7 @@ abanico {
 | `abanicoApprove`    | keeps a variant's received picture as approved: `-Pvariant=... [-Papprover=name]`                              |
 | `abanicoAccepted`   | which components a person accepted, which changed since, which are not yet (below)                             |
 | `abanicoRequireAccepted` | fails unless the components of `abanico { requireAccepted }` are accepted and unchanged: for a release to depend on |
-| `abanicoNew`        | a new component's files (the component, its variants, their registration, a test): `-Pcomponent=Status/Badge -Ppackage=com.acme.badge` |
+| `abanicoNew`        | a new component's files (the component, its variants, their registration, a test): `-Pcomponent=Status/Badge -Ppackage=com.acme.badge`. In a library's own repository, set `library` and the component is written there |
 | `abanicoPromote`    | moves a component that passes its checks and has its pictures approved, with its tests, from the workbench to its library; its variants stay: `-Ppackage=com.acme.badge -Pto=../acme-components [-PdryRun=true]` |
 | `abanicoExport`     | the catalog as a static web site (`build/abanico/site`): every variant's picture, checks, inputs and outputs, and which components a person accepted: `[-Ptitle=name]` |
 | `abanicoMcp`        | writes `build/abanico/mcp/abanico-mcp`, an MCP server for AI agents (below)                                    |
