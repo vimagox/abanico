@@ -25,7 +25,8 @@ for Claude Code:
 ```
 
 Write it again after your build's dependencies change. Before each tool that reads your project, the server compiles it
-(`./gradlew -q --offline classes`) and reads its classes again when they changed, so the agent sees its last edit without a restart. A
+and the modules it depends on
+(`./gradlew -q --offline abanicoClasses`) and reads their classes again when they changed, so the agent sees its last edit without a restart. A
 compile error is the tool's answer.
 
 ## The tools
@@ -37,7 +38,7 @@ compile error is the tool's answer.
 | `manifest` | the catalog as JSON: each variant's description, source, inputs (kind, starting value, choices, range) and outputs |
 | `render_variant` | a variant as a picture, with input values of the agent's own: the agent sees it |
 | `check_variants` | the checks, as JSON, with a picture of each variant that changed or failed (the difference in pink) |
-| `new_component` | a new component's files |
+| `new_component` | a new component's files; in a [library's own repository](workflows.md#a-library-repository), each in its module |
 | `promote_component` | moves a done component to its library; refuses, and says why, until it is done |
 | `acceptance` | which components a person [accepted](accepting.md), which changed since (and which of their variants), which are not yet; it only reads |
 | `export_site` | the catalog as a static web site |

@@ -45,7 +45,7 @@ pluginManagement {
         gradlePluginPortal()
     }
     plugins {
-        id("co.vimagox.abanico") version "0.2.1"
+        id("co.vimagox.abanico") version "0.2.2"
     }
 }
 
@@ -63,8 +63,8 @@ plugins {
 repositories { mavenCentral() }
 
 dependencies {
-    implementation("co.vimagox.abanico:abanico-app:0.2.1")
-    testImplementation("co.vimagox.abanico:abanico-test:0.2.1")
+    implementation("co.vimagox.abanico:abanico-app:0.2.2")
+    testImplementation("co.vimagox.abanico:abanico-test:0.2.2")
 
     // headless JavaFX for the checks: TestFX and Monocle (the table above: 8u76-b04 on Java 8, 21.0.2 on Java 21 and up)
     testRuntimeOnly("org.testfx:testfx-core:4.0.18")

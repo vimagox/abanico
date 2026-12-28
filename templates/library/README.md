@@ -27,11 +27,15 @@ This repository was made from Abanico's library template. First:
 4. **For an AI agent**, write its MCP server once: `./gradlew :workbench:abanicoMcp`. `.mcp.json` already names it, and
    `AGENTS.md` (read through `CLAUDE.md` too) says how to work here.
 
-`Tag` is an example: a component, its test, its variants and its look test. Copy it for your first component, then delete it.
+`Tag` is an example: a component, its test, its variants and its look test. Read it for your first component, then delete it.
 
 ## A new component
 
-Each component has a package of its own and five files. For a `Pill`, copy `Tag`'s and rename them:
+```sh
+./gradlew :workbench:abanicoNew -Pcomponent=Status/Pill -Ppackage=com.example.pill
+```
+
+`Status/Pill` is its place in the workbench's tree. Each component has a package of its own, and the command writes its five files:
 
 | File                                                        | What it holds                                                        |
 |-------------------------------------------------------------|----------------------------------------------------------------------|
@@ -41,15 +45,16 @@ Each component has a package of its own and five files. For a `Pill`, copy `Tag`
 | `workbench/src/main/java/com/example/pill/PillVariants.java`| a variant for each state, with the inputs it reads and its outputs   |
 | `workbench/src/test/java/com/example/pill/PillLookTest.java`| how each state looks, and that no two look the same                  |
 
+It also lists `PillVariants` in `workbench/src/main/resources/META-INF/services/co.vimagox.abanico.VariantSet`: the workbench shows only
+what is listed there. It never overwrites a file. What it writes builds and passes the checks: a text in a box, to make your own.
+
 Then:
 
-1. **List** `com.example.pill.PillVariants`, on a line of its own, in
-   `workbench/src/main/resources/META-INF/services/co.vimagox.abanico.VariantSet`: the workbench shows only what is listed there.
-2. **Build it with the workbench open**: `./gradlew :workbench:run` in one terminal, `./gradlew -t classes` in another.
-3. **Check it**: `./gradlew build :workbench:abanicoCheck`.
-4. **Try it** in the workbench: each input, the keyboard alone, each theme, larger text. When it is right, **Accept** it on its page.
+1. **Build it with the workbench open**: `./gradlew :workbench:run` in one terminal, `./gradlew -t classes` in another.
+2. **Check it**: `./gradlew build :workbench:abanicoCheck`.
+3. **Try it** in the workbench: each input, the keyboard alone, each theme, larger text. When it is right, **Accept** it on its page.
 
-`Tag` only shows a text. A component that people act on declares its outputs too, in its variants:
+The new component only shows a text. One that people act on declares its outputs too, in its variants:
 
 ```java
 pill.variantWith("Dismissible", ctx -> {
@@ -61,8 +66,8 @@ pill.variantWith("Dismissible", ctx -> {
 });
 ```
 
-`abanicoNew` and `abanicoPromote` are for a repository where components grow in the workbench and then move to a library. Here they are
-written in the library from the start, so neither is used.
+`abanicoPromote` is for a repository where components grow in the workbench and then move to a library. Here they are written in the
+library from the start, so it is not used.
 
 With an agent, say what the component is for, its states, what it reads and what it gives:
 
