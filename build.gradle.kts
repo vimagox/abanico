@@ -33,8 +33,10 @@ val stageForCentral = tasks.register("stageForCentral") {
     doLast {
         val repo = root.get().dir("repository").asFile
         val bundle = root.get().file("abanico-$version.zip").asFile
-        // this version's files only: earlier versions staged in the same folder stay out
-        val files = repo.walkTopDown().filter { it.isFile && it.parentFile.name == version && !it.name.startsWith("maven-metadata") }.toList()
+        // this version's files only: earlier versions staged in the same folder stay out; and no checksums of the signatures,
+        // which Central does not ask for and counts against its monthly limit of files
+        val files = repo.walkTopDown().filter { it.isFile && it.parentFile.name == version && !it.name.startsWith("maven-metadata")
+                && !it.name.contains(".asc.") }.toList()
         if (files.isEmpty()) throw GradleException("Nothing staged for version $version in $repo")
         val problems = mutableListOf<String>()
         for (f in files.filter { it.extension in listOf("jar", "pom", "module") }) {
