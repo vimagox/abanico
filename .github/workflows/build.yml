@@ -54,7 +54,7 @@ jobs:
           printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{}}}' \
             '{"jsonrpc":"2.0","id":2,"method":"tools/list"}' | abanico-samples/build/abanico/mcp/abanico-mcp | tee mcp.out
           grep -q '"render_variant"' mcp.out
-      - name: The site (vimagox.co/abanico)
+      - name: The site (vimagox.dev/abanico)
         if: matrix.java == 21
         run: ./gradlew :abanico-site:site -Pabanico.java=21 -Porg.gradle.java.installations.auto-download=false
       - name: Keep the site
@@ -127,11 +127,11 @@ jobs:
           name: template-test-reports-java-${{ matrix.java }}
           path: 'build/try-template/**/build/reports/tests'
 
-  # Publishes the site built by the Java 21 job to vimagox.co/abanico: the site's files go into abanico/ in the
+  # Publishes the site built by the Java 21 job to vimagox.dev/abanico: the site's files go into abanico/ in the
   # vimagox/vimagox.co repository, and Vercel deploys that repository's main. Only for pushes to this
   # repository's main, after every Java version passed; the key (VIMAGOX_CO_DEPLOY_KEY) can write only to vimagox.co.
   publish:
-    name: Publish vimagox.co/abanico
+    name: Publish vimagox.dev/abanico
     needs: test
     if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'vimagox/abanico'
     runs-on: ubuntu-latest

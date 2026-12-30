@@ -104,7 +104,7 @@ A change to a shared style sheet can change many pictures at once. Look at each:
 
 `./gradlew abanicoExport -Ptitle="Acme components"` writes the catalog as a static web site: every variant's picture, what its checks say,
 its inputs and outputs. Publish it from CI on every change to your main branch, and designers, reviewers and other teams see the
-components as they are, without running anything. [The samples' catalog](https://vimagox.co/abanico/catalog/) is one.
+components as they are, without running anything. [The samples' catalog](https://vimagox.dev/abanico/catalog/) is one.
 
 ## A library repository
 

@@ -11,7 +11,7 @@
 
 A JavaFX library to develop, showcase, document and test UI components and all their variants.
 
-[Site](https://vimagox.co/abanico/) · [Getting started](https://vimagox.co/abanico/docs/getting-started.html) · [Workflows](https://vimagox.co/abanico/docs/workflows.html) · [A catalog](https://vimagox.co/abanico/catalog/)
+[Site](https://vimagox.dev/abanico/) · [Getting started](https://vimagox.dev/abanico/docs/getting-started.html) · [Workflows](https://vimagox.dev/abanico/docs/workflows.html) · [A catalog](https://vimagox.dev/abanico/catalog/)
 
 ---
 
@@ -48,12 +48,12 @@ Do not accept the component: I will look at it in the workbench.
 Other ways to start:
 
 - **You have a project already**: [Getting started](docs/getting-started.md) adds a workbench to it.
-- **You are starting a whole app**: [Cimiento](https://vimagox.co/cimiento/) makes one with a workbench already in it.
-- **You only want to look**: the samples' [catalog](https://vimagox.co/abanico/catalog/), online.
+- **You are starting a whole app**: [Cimiento](https://vimagox.dev/cimiento/) makes one with a workbench already in it.
+- **You only want to look**: the samples' [catalog](https://vimagox.dev/abanico/catalog/), online.
 
 ## Status
 
-`0.2.2`, on Maven Central. Early: the API may change before 1.0. What is here is phases 1 to 8 of the [roadmap](#roadmap). The docs are in [docs/](docs), and on [the site](https://vimagox.co/abanico/docs/getting-started.html).
+`0.2.2`, on Maven Central. Early: the API may change before 1.0. What is here is phases 1 to 8 of the [roadmap](#roadmap). The docs are in [docs/](docs), and on [the site](https://vimagox.dev/abanico/docs/getting-started.html).
 
 ## Get it
 
@@ -479,9 +479,9 @@ Abanico depends on JavaFX at compile time only: your application brings the Java
 | `abanico-samples` | A small component library shown with Abanico.                                      |
 | `abanico-site`    | Abanico's web site, from `site/` and `docs/`: `./gradlew :abanico-site:site`. Not published. |
 
-Sibling libraries, also on Maven Central: [Ladrillo](https://vimagox.co/ladrillo/), JavaFX components built and checked with Abanico;
-[Huella](https://vimagox.co/huella/), which records what a person does in a JavaFX app as readable steps and plays them back; and
-[Cimiento](https://vimagox.co/cimiento/), a command line that makes a JavaFX app with Ladrillo, Huella and Abanico wired together.
+Sibling libraries, also on Maven Central: [Ladrillo](https://vimagox.dev/ladrillo/), JavaFX components built and checked with Abanico;
+[Huella](https://vimagox.dev/huella/), which records what a person does in a JavaFX app as readable steps and plays them back; and
+[Cimiento](https://vimagox.dev/cimiento/), a command line that makes a JavaFX app with Ladrillo, Huella and Abanico wired together.
 
 ## Roadmap
 
@@ -494,7 +494,7 @@ Sibling libraries, also on Maven Central: [Ladrillo](https://vimagox.co/ladrillo
    (a component's files), `promote` (from the workbench to your library, once checked and approved), and a guide for people and agents.
    Done.
 5. **For AI agents, and to share**: an MCP server with the same commands, and `export`, the catalog as a static web site. Done.
-6. **A site**, at [vimagox.co/abanico](https://vimagox.co/abanico/): the docs (with [workflows](docs/workflows.md) for people and agents),
+6. **A site**, at [vimagox.dev/abanico](https://vimagox.dev/abanico/): the docs (with [workflows](docs/workflows.md) for people and agents),
    and the samples' catalog. Done.
 
 7. **For libraries**: checks without pictures (`pictures.set(false)`, `ResolvedLook` for each state's look), an app's own brand,

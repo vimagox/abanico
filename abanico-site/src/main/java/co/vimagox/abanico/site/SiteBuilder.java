@@ -26,7 +26,7 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 /**
- * Writes Abanico's web site, to be served at vimagox.co/abanico/ (or anywhere: every link is relative):
+ * Writes Abanico's web site, to be served at vimagox.dev/abanico/ (or anywhere: every link is relative):
  *
  * <ul>
  *     <li>{@code index.html}: {@code site/index.html} in the page template.</li>
@@ -37,7 +37,7 @@ import java.util.stream.Stream;
  * </ul>
  */
 public final class SiteBuilder {
-    static final String URL = "https://vimagox.co/abanico/";
+    static final String URL = "https://vimagox.dev/abanico/";
     static final String REPO = "https://github.com/vimagox/abanico";
     static final String NAME = "Abanico";
     static final String DESCRIPTION = "Abanico is a JavaFX library to develop, showcase, document and test UI components and all their variants.";

@@ -1,4 +1,4 @@
-// Abanico's web site (vimagox.co/abanico): the landing page and the docs, rendered from site/ and docs/, and the samples' catalog.
+// Abanico's web site (vimagox.dev/abanico): the landing page and the docs, rendered from site/ and docs/, and the samples' catalog.
 // Not published. ./gradlew :abanico-site:site writes it to abanico-site/build/site.
 plugins {
     id("abanico-java-library")

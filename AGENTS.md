@@ -112,7 +112,7 @@ Look at the PNGs after a change to the app's look: they are the quickest way to 
 
 ## The site and the docs
 
-- The docs are Markdown in `docs/`, read on GitHub and rendered for vimagox.co/abanico by `abanico-site`. `site/docs.txt` lists the pages
+- The docs are Markdown in `docs/`, read on GitHub and rendered for vimagox.dev/abanico by `abanico-site`. `site/docs.txt` lists the pages
   in order; a new page goes there too. Link between docs by file name (`workflows.md`); the site turns those into its pages, and any other
   file of the repository into a GitHub link.
 - `site/` is the page template, `site.css`, the landing page (`index.html`) and the fonts (OFL, with their licences). The logos come from

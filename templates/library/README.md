@@ -1,7 +1,7 @@
 # Example components
 
 A JavaFX component library, with a workbench that shows and checks every component in its variants with
-[Abanico](https://vimagox.co/abanico/). Java 8 bytecode, for JavaFX 8 to 25.
+[Abanico](https://vimagox.dev/abanico/). Java 8 bytecode, for JavaFX 8 to 25.
 
 | Module      | What it is                                                                                       |
 |-------------|--------------------------------------------------------------------------------------------------|
@@ -78,8 +78,8 @@ dismissed; its output is the dismissal, which it only reports: the app takes the
 I will look at it in the workbench.
 ```
 
-More: [variants, inputs and outputs](https://vimagox.co/abanico/docs/variants.html), [checks](https://vimagox.co/abanico/docs/checks.html),
-[a library's repository](https://vimagox.co/abanico/docs/workflows.html#a-library-repository).
+More: [variants, inputs and outputs](https://vimagox.dev/abanico/docs/variants.html), [checks](https://vimagox.dev/abanico/docs/checks.html),
+[a library's repository](https://vimagox.dev/abanico/docs/workflows.html#a-library-repository).
 
 ## What you need
 

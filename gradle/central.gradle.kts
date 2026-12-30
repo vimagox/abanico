@@ -43,7 +43,7 @@ configure<PublishingExtension> {
         pom {
             name.set(project.name)
             description.set(provider { project.description ?: "Abanico: develop, show, document and check JavaFX components in all their variants." })
-            url.set("https://vimagox.co/abanico/")
+            url.set("https://vimagox.dev/abanico/")
             inceptionYear.set("2026")
             licenses {
                 license {
